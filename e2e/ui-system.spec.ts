@@ -202,6 +202,35 @@ test.describe("mobile controls", () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
   });
+
+  test("GraphQL field toggles and remove action meet the touch target", async ({ page }) => {
+    await openTool(page, "graphql-schema");
+
+    const required = page.getByRole("checkbox", { name: "Mark id as required" });
+    const requiredTarget = required.locator("xpath=..");
+    const requiredBox = await requiredTarget.boundingBox();
+    expect(requiredBox?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(requiredBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+
+    const listTarget = page.getByRole("checkbox", { name: "Mark id as a list" }).locator("xpath=..");
+    const listBox = await listTarget.boundingBox();
+    expect(listBox?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(listBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+
+    const remove = page.getByRole("button", { name: "Remove field id" });
+    const removeBox = await remove.boundingBox();
+    expect(removeBox?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(removeBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+
+    await expect(required).toBeChecked();
+    await requiredTarget.click();
+    await expect(required).not.toBeChecked();
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
 });
 
 test.describe("reduced motion", () => {

@@ -72,13 +72,13 @@ const GraphqlSchemaTool = () => {
                 <SelectContent>{fieldTypes.map((ft) => <SelectItem key={ft} value={ft}>{ft}</SelectItem>)}</SelectContent>
               </Select>
               <div className="col-span-2 flex items-center gap-3 sm:contents">
-                <label className="flex items-center gap-1 text-xs font-mono text-muted-foreground">
-                  <input type="checkbox" checked={f.required} onChange={(e) => updateField(ti, fi, { required: e.target.checked })} />!
+                <label className="touch-target flex items-center justify-center gap-1 text-xs font-mono text-muted-foreground">
+                  <input type="checkbox" checked={f.required} onChange={(e) => updateField(ti, fi, { required: e.target.checked })} aria-label={`Mark ${f.name} as required`} />!
                 </label>
-                <label className="flex items-center gap-1 text-xs font-mono text-muted-foreground">
-                  <input type="checkbox" checked={f.isList} onChange={(e) => updateField(ti, fi, { isList: e.target.checked })} />[]
+                <label className="touch-target flex items-center justify-center gap-1 text-xs font-mono text-muted-foreground">
+                  <input type="checkbox" checked={f.isList} onChange={(e) => updateField(ti, fi, { isList: e.target.checked })} aria-label={`Mark ${f.name} as a list`} />[]
                 </label>
-                <Button size="icon" variant="ghost" onClick={() => removeField(ti, fi)} aria-label={`Remove field ${f.name}`} className="ml-auto shrink-0 sm:ml-0"><Trash2 className="h-3 w-3" /></Button>
+                <Button size="icon" variant="ghost" onClick={() => removeField(ti, fi)} aria-label={`Remove field ${f.name}`} className="ml-auto shrink-0 touch-target sm:ml-0"><Trash2 className="h-3 w-3" /></Button>
               </div>
             </div>
           ))}
