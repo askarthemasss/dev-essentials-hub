@@ -1,8 +1,8 @@
 {
-  "name": "dev-essentials-hub",
+  "name": "devtoolbox",
   "private": true,
   "version": "0.1.0",
-  "description": "129 private, browser-based developer tools: formatters, converters, encoders, generators, CSS helpers and more.",
+  "description": "DevToolbox — 129 private, browser-based developer tools: formatters, converters, encoders, generators, CSS helpers and more.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -135,3 +135,4 @@
     }
   }
 }
+
