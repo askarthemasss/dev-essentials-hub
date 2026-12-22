@@ -7,12 +7,12 @@
 JSON, YAML, Base64, JWTs, regex, colors, CSS, cron, subnets, hashes and more. Everything runs locally in your browser — no uploads, no accounts, no telemetry.
 
 [![CI](https://github.com/askarthemasss/dev-essentials-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/askarthemasss/dev-essentials-hub/actions/workflows/ci.yml)
-[![Live site](https://img.shields.io/badge/live-dev--essentials--hub.vercel.app-3ECF8E?style=flat)](https://dev-essentials-hub.vercel.app)
+[![Live site](https://img.shields.io/badge/live-dev--essentials--hub.vercel.app-3ECF8E?style=flat)](https://devtoolbox-hub.vercel.app)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Node](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](.nvmrc)
 
-[**Open the app**](https://dev-essentials-hub.vercel.app) · [Report a bug](https://github.com/askarthemasss/dev-essentials-hub/issues/new?template=bug_report.yml) · [Request a tool](https://github.com/askarthemasss/dev-essentials-hub/issues/new?template=feature_request.yml)
+[**Open the app**](https://devtoolbox-hub.vercel.app) · [Report a bug](https://github.com/askarthemasss/dev-essentials-hub/issues/new?template=bug_report.yml) · [Request a tool](https://github.com/askarthemasss/dev-essentials-hub/issues/new?template=feature_request.yml)
 
 <img src="public/og-image.png" alt="DevToolbox — 129 free online developer tools" width="100%" />
 
@@ -136,168 +136,168 @@ Tool components only render their controls and output. `src/pages/ToolPage.tsx` 
 
 ### Generators (21)
 
-- [UUID Generator](https://dev-essentials-hub.vercel.app/tool/uuid-generator) — Generate random UUIDs (v4)
-- [Password Generator](https://dev-essentials-hub.vercel.app/tool/password-generator) — Generate secure passwords
-- [Lorem Ipsum Generator](https://dev-essentials-hub.vercel.app/tool/lorem-ipsum) — Generate placeholder text
-- [Random Number Generator](https://dev-essentials-hub.vercel.app/tool/random-number) — Generate random numbers in range
-- [Hash Generator](https://dev-essentials-hub.vercel.app/tool/hash-generator) — Generate SHA-1, SHA-256, SHA-384 and SHA-512 hashes
-- [QR Code Generator](https://dev-essentials-hub.vercel.app/tool/qr-code) — Create QR codes from text/URLs
-- [Slug Generator](https://dev-essentials-hub.vercel.app/tool/slug-generator) — Convert text to URL-friendly slugs
-- [Color Palette Generator](https://dev-essentials-hub.vercel.app/tool/color-palette) — Generate color palettes
-- [Regex Generator](https://dev-essentials-hub.vercel.app/tool/regex-generator) — Build regular expressions
-- [Cron Expression Generator](https://dev-essentials-hub.vercel.app/tool/cron-generator) — Build cron schedule expressions
-- [Fake Data Generator](https://dev-essentials-hub.vercel.app/tool/fake-data) — Generate fake names, emails, etc.
-- [Timestamp Generator](https://dev-essentials-hub.vercel.app/tool/timestamp-generator) — Generate timestamps in formats
-- [JSON Schema Generator](https://dev-essentials-hub.vercel.app/tool/json-schema) — Generate JSON Schema from JSON data
-- [.gitignore Generator](https://dev-essentials-hub.vercel.app/tool/gitignore-gen) — Generate .gitignore for any stack
-- [Markdown Table Generator](https://dev-essentials-hub.vercel.app/tool/md-table) — Create markdown tables visually
-- [Docker Compose Generator](https://dev-essentials-hub.vercel.app/tool/docker-compose) — Generate docker-compose.yml files
-- [Nginx Config Generator](https://dev-essentials-hub.vercel.app/tool/nginx-config) — Generate Nginx server configurations
-- [.env File Generator](https://dev-essentials-hub.vercel.app/tool/env-generator) — Generate .env files from templates
-- [GraphQL Schema Builder](https://dev-essentials-hub.vercel.app/tool/graphql-schema) — Build GraphQL schemas visually
-- [API Mock Generator](https://dev-essentials-hub.vercel.app/tool/api-mock) — Generate mock API responses from schemas
-- [Dockerfile Generator](https://dev-essentials-hub.vercel.app/tool/dockerfile-gen) — Generate Dockerfiles for any stack
+- [UUID Generator](https://devtoolbox-hub.vercel.app/tool/uuid-generator) — Generate random UUIDs (v4)
+- [Password Generator](https://devtoolbox-hub.vercel.app/tool/password-generator) — Generate secure passwords
+- [Lorem Ipsum Generator](https://devtoolbox-hub.vercel.app/tool/lorem-ipsum) — Generate placeholder text
+- [Random Number Generator](https://devtoolbox-hub.vercel.app/tool/random-number) — Generate random numbers in range
+- [Hash Generator](https://devtoolbox-hub.vercel.app/tool/hash-generator) — Generate SHA-1, SHA-256, SHA-384 and SHA-512 hashes
+- [QR Code Generator](https://devtoolbox-hub.vercel.app/tool/qr-code) — Create QR codes from text/URLs
+- [Slug Generator](https://devtoolbox-hub.vercel.app/tool/slug-generator) — Convert text to URL-friendly slugs
+- [Color Palette Generator](https://devtoolbox-hub.vercel.app/tool/color-palette) — Generate color palettes
+- [Regex Generator](https://devtoolbox-hub.vercel.app/tool/regex-generator) — Build regular expressions
+- [Cron Expression Generator](https://devtoolbox-hub.vercel.app/tool/cron-generator) — Build cron schedule expressions
+- [Fake Data Generator](https://devtoolbox-hub.vercel.app/tool/fake-data) — Generate fake names, emails, etc.
+- [Timestamp Generator](https://devtoolbox-hub.vercel.app/tool/timestamp-generator) — Generate timestamps in formats
+- [JSON Schema Generator](https://devtoolbox-hub.vercel.app/tool/json-schema) — Generate JSON Schema from JSON data
+- [.gitignore Generator](https://devtoolbox-hub.vercel.app/tool/gitignore-gen) — Generate .gitignore for any stack
+- [Markdown Table Generator](https://devtoolbox-hub.vercel.app/tool/md-table) — Create markdown tables visually
+- [Docker Compose Generator](https://devtoolbox-hub.vercel.app/tool/docker-compose) — Generate docker-compose.yml files
+- [Nginx Config Generator](https://devtoolbox-hub.vercel.app/tool/nginx-config) — Generate Nginx server configurations
+- [.env File Generator](https://devtoolbox-hub.vercel.app/tool/env-generator) — Generate .env files from templates
+- [GraphQL Schema Builder](https://devtoolbox-hub.vercel.app/tool/graphql-schema) — Build GraphQL schemas visually
+- [API Mock Generator](https://devtoolbox-hub.vercel.app/tool/api-mock) — Generate mock API responses from schemas
+- [Dockerfile Generator](https://devtoolbox-hub.vercel.app/tool/dockerfile-gen) — Generate Dockerfiles for any stack
 
 ### Converters (18)
 
-- [JSON ↔ YAML](https://dev-essentials-hub.vercel.app/tool/json-yaml) — Convert between JSON and YAML
-- [JSON ↔ CSV](https://dev-essentials-hub.vercel.app/tool/json-csv) — Convert between JSON and CSV
-- [JSON ↔ XML](https://dev-essentials-hub.vercel.app/tool/json-xml) — Convert between JSON and XML
-- [Hex ↔ RGB Color](https://dev-essentials-hub.vercel.app/tool/hex-rgb) — Convert hex colors to RGB and back
-- [Unix Timestamp ↔ Date](https://dev-essentials-hub.vercel.app/tool/unix-timestamp) — Convert Unix timestamps to dates and back
-- [Number Base Converter](https://dev-essentials-hub.vercel.app/tool/number-base) — Convert between binary, octal, decimal, hex
-- [Markdown ↔ HTML](https://dev-essentials-hub.vercel.app/tool/markdown-html) — Convert Markdown to HTML and back
-- [PX ↔ REM Converter](https://dev-essentials-hub.vercel.app/tool/px-rem) — Convert between pixels and rem units
-- [Temperature Converter](https://dev-essentials-hub.vercel.app/tool/temperature) — Convert between °C, °F, K
-- [Length/Weight/Volume](https://dev-essentials-hub.vercel.app/tool/length-weight) — Convert measurement units
-- [Case Converter](https://dev-essentials-hub.vercel.app/tool/case-converter) — Convert camelCase, snake_case, kebab-case
-- [Roman Numeral Converter](https://dev-essentials-hub.vercel.app/tool/roman-numeral) — Convert to/from Roman numerals
-- [Binary ↔ Text](https://dev-essentials-hub.vercel.app/tool/binary-text) — Convert binary to text and back
-- [Octal ↔ Decimal](https://dev-essentials-hub.vercel.app/tool/octal-decimal) — Convert between octal and decimal
-- [Angle Converter](https://dev-essentials-hub.vercel.app/tool/angle-converter) — Convert degrees, radians, gradians
-- [JSON Diff](https://dev-essentials-hub.vercel.app/tool/json-diff) — Compare two JSON objects visually
-- [JSON to TypeScript](https://dev-essentials-hub.vercel.app/tool/json-to-ts) — Convert JSON to TypeScript interfaces
-- [TOML ↔ INI Converter](https://dev-essentials-hub.vercel.app/tool/toml-ini) — Convert between TOML and INI formats
+- [JSON ↔ YAML](https://devtoolbox-hub.vercel.app/tool/json-yaml) — Convert between JSON and YAML
+- [JSON ↔ CSV](https://devtoolbox-hub.vercel.app/tool/json-csv) — Convert between JSON and CSV
+- [JSON ↔ XML](https://devtoolbox-hub.vercel.app/tool/json-xml) — Convert between JSON and XML
+- [Hex ↔ RGB Color](https://devtoolbox-hub.vercel.app/tool/hex-rgb) — Convert hex colors to RGB and back
+- [Unix Timestamp ↔ Date](https://devtoolbox-hub.vercel.app/tool/unix-timestamp) — Convert Unix timestamps to dates and back
+- [Number Base Converter](https://devtoolbox-hub.vercel.app/tool/number-base) — Convert between binary, octal, decimal, hex
+- [Markdown ↔ HTML](https://devtoolbox-hub.vercel.app/tool/markdown-html) — Convert Markdown to HTML and back
+- [PX ↔ REM Converter](https://devtoolbox-hub.vercel.app/tool/px-rem) — Convert between pixels and rem units
+- [Temperature Converter](https://devtoolbox-hub.vercel.app/tool/temperature) — Convert between °C, °F, K
+- [Length/Weight/Volume](https://devtoolbox-hub.vercel.app/tool/length-weight) — Convert measurement units
+- [Case Converter](https://devtoolbox-hub.vercel.app/tool/case-converter) — Convert camelCase, snake_case, kebab-case
+- [Roman Numeral Converter](https://devtoolbox-hub.vercel.app/tool/roman-numeral) — Convert to/from Roman numerals
+- [Binary ↔ Text](https://devtoolbox-hub.vercel.app/tool/binary-text) — Convert binary to text and back
+- [Octal ↔ Decimal](https://devtoolbox-hub.vercel.app/tool/octal-decimal) — Convert between octal and decimal
+- [Angle Converter](https://devtoolbox-hub.vercel.app/tool/angle-converter) — Convert degrees, radians, gradians
+- [JSON Diff](https://devtoolbox-hub.vercel.app/tool/json-diff) — Compare two JSON objects visually
+- [JSON to TypeScript](https://devtoolbox-hub.vercel.app/tool/json-to-ts) — Convert JSON to TypeScript interfaces
+- [TOML ↔ INI Converter](https://devtoolbox-hub.vercel.app/tool/toml-ini) — Convert between TOML and INI formats
 
 ### Formatters (13)
 
-- [JSON Formatter](https://dev-essentials-hub.vercel.app/tool/json-formatter) — Format and validate JSON data
-- [XML Formatter](https://dev-essentials-hub.vercel.app/tool/xml-formatter) — Pretty-print XML documents
-- [SQL Formatter](https://dev-essentials-hub.vercel.app/tool/sql-formatter) — Format SQL queries
-- [CSS Beautifier](https://dev-essentials-hub.vercel.app/tool/css-beautifier) — Beautify CSS stylesheets
-- [HTML Beautifier](https://dev-essentials-hub.vercel.app/tool/html-beautifier) — Format HTML markup
-- [JavaScript Beautifier](https://dev-essentials-hub.vercel.app/tool/js-beautifier) — Beautify JavaScript code
-- [YAML Formatter](https://dev-essentials-hub.vercel.app/tool/yaml-formatter) — Format YAML documents
-- [TOML Formatter](https://dev-essentials-hub.vercel.app/tool/toml-formatter) — Format TOML config files
-- [Markdown Preview](https://dev-essentials-hub.vercel.app/tool/markdown-preview) — Preview Markdown as HTML
-- [CSV Viewer](https://dev-essentials-hub.vercel.app/tool/csv-viewer) — View CSV data in a table
-- [JavaScript Minifier](https://dev-essentials-hub.vercel.app/tool/js-minifier) — Minify JavaScript code
-- [HTML Minifier](https://dev-essentials-hub.vercel.app/tool/html-minifier) — Minify HTML markup
-- [YAML Validator](https://dev-essentials-hub.vercel.app/tool/yaml-validator) — Validate YAML syntax with error details
+- [JSON Formatter](https://devtoolbox-hub.vercel.app/tool/json-formatter) — Format and validate JSON data
+- [XML Formatter](https://devtoolbox-hub.vercel.app/tool/xml-formatter) — Pretty-print XML documents
+- [SQL Formatter](https://devtoolbox-hub.vercel.app/tool/sql-formatter) — Format SQL queries
+- [CSS Beautifier](https://devtoolbox-hub.vercel.app/tool/css-beautifier) — Beautify CSS stylesheets
+- [HTML Beautifier](https://devtoolbox-hub.vercel.app/tool/html-beautifier) — Format HTML markup
+- [JavaScript Beautifier](https://devtoolbox-hub.vercel.app/tool/js-beautifier) — Beautify JavaScript code
+- [YAML Formatter](https://devtoolbox-hub.vercel.app/tool/yaml-formatter) — Format YAML documents
+- [TOML Formatter](https://devtoolbox-hub.vercel.app/tool/toml-formatter) — Format TOML config files
+- [Markdown Preview](https://devtoolbox-hub.vercel.app/tool/markdown-preview) — Preview Markdown as HTML
+- [CSV Viewer](https://devtoolbox-hub.vercel.app/tool/csv-viewer) — View CSV data in a table
+- [JavaScript Minifier](https://devtoolbox-hub.vercel.app/tool/js-minifier) — Minify JavaScript code
+- [HTML Minifier](https://devtoolbox-hub.vercel.app/tool/html-minifier) — Minify HTML markup
+- [YAML Validator](https://devtoolbox-hub.vercel.app/tool/yaml-validator) — Validate YAML syntax with error details
 
 ### Encoders/Decoders (12)
 
-- [Base64 Encode/Decode](https://dev-essentials-hub.vercel.app/tool/base64) — Encode or decode Base64 strings
-- [URL Encode/Decode](https://dev-essentials-hub.vercel.app/tool/url-encode) — Encode or decode URL components
-- [HTML Entity Encode/Decode](https://dev-essentials-hub.vercel.app/tool/html-entity) — Convert HTML entities
-- [JWT Decoder](https://dev-essentials-hub.vercel.app/tool/jwt-decoder) — Decode and inspect JWT tokens
-- [Unicode Escape/Unescape](https://dev-essentials-hub.vercel.app/tool/unicode-escape) — Escape or unescape Unicode characters
-- [Hex Encode/Decode](https://dev-essentials-hub.vercel.app/tool/hex-encode) — Convert text to/from hexadecimal
-- [ROT13 Encoder](https://dev-essentials-hub.vercel.app/tool/rot13) — Apply ROT13 cipher to text
-- [Morse Code Translator](https://dev-essentials-hub.vercel.app/tool/morse-code) — Translate text to/from Morse code
-- [Punycode Converter](https://dev-essentials-hub.vercel.app/tool/punycode) — Convert international domain names
-- [Base32 Encode/Decode](https://dev-essentials-hub.vercel.app/tool/base32) — Encode or decode Base32 strings
-- [Hex Dump Viewer](https://dev-essentials-hub.vercel.app/tool/hex-dump) — View text as hex dump output
-- [Base58 Encode/Decode](https://dev-essentials-hub.vercel.app/tool/base58) — Encode or decode Base58 strings (Bitcoin)
+- [Base64 Encode/Decode](https://devtoolbox-hub.vercel.app/tool/base64) — Encode or decode Base64 strings
+- [URL Encode/Decode](https://devtoolbox-hub.vercel.app/tool/url-encode) — Encode or decode URL components
+- [HTML Entity Encode/Decode](https://devtoolbox-hub.vercel.app/tool/html-entity) — Convert HTML entities
+- [JWT Decoder](https://devtoolbox-hub.vercel.app/tool/jwt-decoder) — Decode and inspect JWT tokens
+- [Unicode Escape/Unescape](https://devtoolbox-hub.vercel.app/tool/unicode-escape) — Escape or unescape Unicode characters
+- [Hex Encode/Decode](https://devtoolbox-hub.vercel.app/tool/hex-encode) — Convert text to/from hexadecimal
+- [ROT13 Encoder](https://devtoolbox-hub.vercel.app/tool/rot13) — Apply ROT13 cipher to text
+- [Morse Code Translator](https://devtoolbox-hub.vercel.app/tool/morse-code) — Translate text to/from Morse code
+- [Punycode Converter](https://devtoolbox-hub.vercel.app/tool/punycode) — Convert international domain names
+- [Base32 Encode/Decode](https://devtoolbox-hub.vercel.app/tool/base32) — Encode or decode Base32 strings
+- [Hex Dump Viewer](https://devtoolbox-hub.vercel.app/tool/hex-dump) — View text as hex dump output
+- [Base58 Encode/Decode](https://devtoolbox-hub.vercel.app/tool/base58) — Encode or decode Base58 strings (Bitcoin)
 
 ### Text Tools (12)
 
-- [Word Counter](https://dev-essentials-hub.vercel.app/tool/word-counter) — Count words, characters, sentences
-- [Character Counter](https://dev-essentials-hub.vercel.app/tool/char-counter) — Count characters with/without spaces
-- [Line Counter](https://dev-essentials-hub.vercel.app/tool/line-counter) — Count lines in text
-- [Text Diff](https://dev-essentials-hub.vercel.app/tool/text-diff) — Compare two texts and show differences
-- [Find & Replace](https://dev-essentials-hub.vercel.app/tool/find-replace) — Find and replace text patterns
-- [Sort Lines](https://dev-essentials-hub.vercel.app/tool/sort-lines) — Sort lines alphabetically or numerically
-- [Remove Duplicates](https://dev-essentials-hub.vercel.app/tool/remove-duplicates) — Remove duplicate lines from text
-- [Reverse Text](https://dev-essentials-hub.vercel.app/tool/reverse-text) — Reverse characters or lines
-- [Text to ASCII Art](https://dev-essentials-hub.vercel.app/tool/ascii-art) — Convert text into ASCII art
-- [String Escape/Unescape](https://dev-essentials-hub.vercel.app/tool/string-escape) — Escape special characters in strings
-- [Whitespace Remover](https://dev-essentials-hub.vercel.app/tool/whitespace-remover) — Remove extra whitespace
-- [Text Case Changer](https://dev-essentials-hub.vercel.app/tool/text-case-changer) — Change text to upper, lower, title case
+- [Word Counter](https://devtoolbox-hub.vercel.app/tool/word-counter) — Count words, characters, sentences
+- [Character Counter](https://devtoolbox-hub.vercel.app/tool/char-counter) — Count characters with/without spaces
+- [Line Counter](https://devtoolbox-hub.vercel.app/tool/line-counter) — Count lines in text
+- [Text Diff](https://devtoolbox-hub.vercel.app/tool/text-diff) — Compare two texts and show differences
+- [Find & Replace](https://devtoolbox-hub.vercel.app/tool/find-replace) — Find and replace text patterns
+- [Sort Lines](https://devtoolbox-hub.vercel.app/tool/sort-lines) — Sort lines alphabetically or numerically
+- [Remove Duplicates](https://devtoolbox-hub.vercel.app/tool/remove-duplicates) — Remove duplicate lines from text
+- [Reverse Text](https://devtoolbox-hub.vercel.app/tool/reverse-text) — Reverse characters or lines
+- [Text to ASCII Art](https://devtoolbox-hub.vercel.app/tool/ascii-art) — Convert text into ASCII art
+- [String Escape/Unescape](https://devtoolbox-hub.vercel.app/tool/string-escape) — Escape special characters in strings
+- [Whitespace Remover](https://devtoolbox-hub.vercel.app/tool/whitespace-remover) — Remove extra whitespace
+- [Text Case Changer](https://devtoolbox-hub.vercel.app/tool/text-case-changer) — Change text to upper, lower, title case
 
 ### CSS Tools (11)
 
-- [CSS Gradient Generator](https://dev-essentials-hub.vercel.app/tool/css-gradient) — Create CSS gradient backgrounds
-- [Box Shadow Generator](https://dev-essentials-hub.vercel.app/tool/box-shadow) — Generate CSS box-shadow values
-- [Border Radius Preview](https://dev-essentials-hub.vercel.app/tool/border-radius) — Preview border-radius values
-- [Flexbox Playground](https://dev-essentials-hub.vercel.app/tool/flexbox-playground) — Interactive flexbox layout builder
-- [Grid Generator](https://dev-essentials-hub.vercel.app/tool/grid-generator) — Generate CSS grid layouts
-- [CSS Minifier](https://dev-essentials-hub.vercel.app/tool/css-minifier) — Minify CSS stylesheets
-- [CSS Units Converter](https://dev-essentials-hub.vercel.app/tool/css-units) — Convert between CSS units
-- [CSS Specificity Calculator](https://dev-essentials-hub.vercel.app/tool/css-specificity) — Calculate CSS selector specificity
-- [Color Contrast Checker](https://dev-essentials-hub.vercel.app/tool/color-contrast) — Check WCAG color contrast ratios
-- [CSS Clip Path Generator](https://dev-essentials-hub.vercel.app/tool/css-clip-path) — Generate CSS clip-path shapes
-- [Tailwind Class Converter](https://dev-essentials-hub.vercel.app/tool/tailwind-converter) — Convert CSS to Tailwind classes and vice versa
+- [CSS Gradient Generator](https://devtoolbox-hub.vercel.app/tool/css-gradient) — Create CSS gradient backgrounds
+- [Box Shadow Generator](https://devtoolbox-hub.vercel.app/tool/box-shadow) — Generate CSS box-shadow values
+- [Border Radius Preview](https://devtoolbox-hub.vercel.app/tool/border-radius) — Preview border-radius values
+- [Flexbox Playground](https://devtoolbox-hub.vercel.app/tool/flexbox-playground) — Interactive flexbox layout builder
+- [Grid Generator](https://devtoolbox-hub.vercel.app/tool/grid-generator) — Generate CSS grid layouts
+- [CSS Minifier](https://devtoolbox-hub.vercel.app/tool/css-minifier) — Minify CSS stylesheets
+- [CSS Units Converter](https://devtoolbox-hub.vercel.app/tool/css-units) — Convert between CSS units
+- [CSS Specificity Calculator](https://devtoolbox-hub.vercel.app/tool/css-specificity) — Calculate CSS selector specificity
+- [Color Contrast Checker](https://devtoolbox-hub.vercel.app/tool/color-contrast) — Check WCAG color contrast ratios
+- [CSS Clip Path Generator](https://devtoolbox-hub.vercel.app/tool/css-clip-path) — Generate CSS clip-path shapes
+- [Tailwind Class Converter](https://devtoolbox-hub.vercel.app/tool/tailwind-converter) — Convert CSS to Tailwind classes and vice versa
 
 ### Web Tools (9)
 
-- [HTTP Status Codes](https://dev-essentials-hub.vercel.app/tool/http-status) — Reference for HTTP status codes
-- [MIME Type Lookup](https://dev-essentials-hub.vercel.app/tool/mime-types) — Look up MIME types by extension
-- [Meta Tag Generator](https://dev-essentials-hub.vercel.app/tool/meta-tag) — Generate HTML meta tags
-- [Open Graph Preview](https://dev-essentials-hub.vercel.app/tool/og-preview) — Preview Open Graph meta tags
-- [Robots.txt Generator](https://dev-essentials-hub.vercel.app/tool/robots-txt) — Generate robots.txt files
-- [Sitemap Generator](https://dev-essentials-hub.vercel.app/tool/sitemap) — Generate XML sitemaps
-- [Favicon Generator](https://dev-essentials-hub.vercel.app/tool/favicon) — Generate favicon markup
-- [Viewport Size Checker](https://dev-essentials-hub.vercel.app/tool/viewport-checker) — Check current viewport dimensions
-- [URL Parser](https://dev-essentials-hub.vercel.app/tool/url-parser) — Parse and inspect URL components
+- [HTTP Status Codes](https://devtoolbox-hub.vercel.app/tool/http-status) — Reference for HTTP status codes
+- [MIME Type Lookup](https://devtoolbox-hub.vercel.app/tool/mime-types) — Look up MIME types by extension
+- [Meta Tag Generator](https://devtoolbox-hub.vercel.app/tool/meta-tag) — Generate HTML meta tags
+- [Open Graph Preview](https://devtoolbox-hub.vercel.app/tool/og-preview) — Preview Open Graph meta tags
+- [Robots.txt Generator](https://devtoolbox-hub.vercel.app/tool/robots-txt) — Generate robots.txt files
+- [Sitemap Generator](https://devtoolbox-hub.vercel.app/tool/sitemap) — Generate XML sitemaps
+- [Favicon Generator](https://devtoolbox-hub.vercel.app/tool/favicon) — Generate favicon markup
+- [Viewport Size Checker](https://devtoolbox-hub.vercel.app/tool/viewport-checker) — Check current viewport dimensions
+- [URL Parser](https://devtoolbox-hub.vercel.app/tool/url-parser) — Parse and inspect URL components
 
 ### Security (6)
 
-- [Password Strength Checker](https://dev-essentials-hub.vercel.app/tool/password-strength) — Check password strength
-- [CSP Header Generator](https://dev-essentials-hub.vercel.app/tool/csp-generator) — Generate Content Security Policy headers
-- [CORS Header Helper](https://dev-essentials-hub.vercel.app/tool/cors-helper) — Configure CORS headers
-- [HMAC Generator](https://dev-essentials-hub.vercel.app/tool/hmac-generator) — Generate HMAC signatures
-- [Checksum Validator](https://dev-essentials-hub.vercel.app/tool/checksum-validator) — Validate file checksums
-- [JWT Generator](https://dev-essentials-hub.vercel.app/tool/jwt-generator) — Create and sign JWT tokens
+- [Password Strength Checker](https://devtoolbox-hub.vercel.app/tool/password-strength) — Check password strength
+- [CSP Header Generator](https://devtoolbox-hub.vercel.app/tool/csp-generator) — Generate Content Security Policy headers
+- [CORS Header Helper](https://devtoolbox-hub.vercel.app/tool/cors-helper) — Configure CORS headers
+- [HMAC Generator](https://devtoolbox-hub.vercel.app/tool/hmac-generator) — Generate HMAC signatures
+- [Checksum Validator](https://devtoolbox-hub.vercel.app/tool/checksum-validator) — Validate file checksums
+- [JWT Generator](https://devtoolbox-hub.vercel.app/tool/jwt-generator) — Create and sign JWT tokens
 
 ### Math/Calc (7)
 
-- [Percentage Calculator](https://dev-essentials-hub.vercel.app/tool/percentage-calc) — Calculate percentages easily
-- [Aspect Ratio Calculator](https://dev-essentials-hub.vercel.app/tool/aspect-ratio) — Calculate aspect ratios
-- [Byte/Bit Calculator](https://dev-essentials-hub.vercel.app/tool/byte-calc) — Convert between bytes, KB, MB, GB
-- [Scientific Calculator](https://dev-essentials-hub.vercel.app/tool/scientific-calc) — Full scientific calculator
-- [Bitwise Calculator](https://dev-essentials-hub.vercel.app/tool/bitwise-calc) — Perform bitwise operations
-- [Matrix Calculator](https://dev-essentials-hub.vercel.app/tool/matrix-calc) — Matrix operations and transformations
-- [Timestamp Diff](https://dev-essentials-hub.vercel.app/tool/timestamp-diff) — Calculate difference between two dates
+- [Percentage Calculator](https://devtoolbox-hub.vercel.app/tool/percentage-calc) — Calculate percentages easily
+- [Aspect Ratio Calculator](https://devtoolbox-hub.vercel.app/tool/aspect-ratio) — Calculate aspect ratios
+- [Byte/Bit Calculator](https://devtoolbox-hub.vercel.app/tool/byte-calc) — Convert between bytes, KB, MB, GB
+- [Scientific Calculator](https://devtoolbox-hub.vercel.app/tool/scientific-calc) — Full scientific calculator
+- [Bitwise Calculator](https://devtoolbox-hub.vercel.app/tool/bitwise-calc) — Perform bitwise operations
+- [Matrix Calculator](https://devtoolbox-hub.vercel.app/tool/matrix-calc) — Matrix operations and transformations
+- [Timestamp Diff](https://devtoolbox-hub.vercel.app/tool/timestamp-diff) — Calculate difference between two dates
 
 ### Image/Media (6)
 
-- [Image to Base64](https://dev-essentials-hub.vercel.app/tool/image-base64) — Convert images to Base64 strings
-- [SVG to Data URI](https://dev-essentials-hub.vercel.app/tool/svg-data-uri) — Convert SVGs to data URIs
-- [Color Picker](https://dev-essentials-hub.vercel.app/tool/color-picker) — Pick and convert colors
-- [Image Dimension Viewer](https://dev-essentials-hub.vercel.app/tool/image-dimensions) — View image width and height
-- [Placeholder Image](https://dev-essentials-hub.vercel.app/tool/placeholder-image) — Generate placeholder images
-- [SVG Path Viewer](https://dev-essentials-hub.vercel.app/tool/svg-path-viewer) — Visualize SVG path data
+- [Image to Base64](https://devtoolbox-hub.vercel.app/tool/image-base64) — Convert images to Base64 strings
+- [SVG to Data URI](https://devtoolbox-hub.vercel.app/tool/svg-data-uri) — Convert SVGs to data URIs
+- [Color Picker](https://devtoolbox-hub.vercel.app/tool/color-picker) — Pick and convert colors
+- [Image Dimension Viewer](https://devtoolbox-hub.vercel.app/tool/image-dimensions) — View image width and height
+- [Placeholder Image](https://devtoolbox-hub.vercel.app/tool/placeholder-image) — Generate placeholder images
+- [SVG Path Viewer](https://devtoolbox-hub.vercel.app/tool/svg-path-viewer) — Visualize SVG path data
 
 ### Networking (5)
 
-- [IPv4/IPv6 Validator](https://dev-essentials-hub.vercel.app/tool/ip-validator) — Validate IP addresses
-- [Subnet Calculator](https://dev-essentials-hub.vercel.app/tool/subnet-calc) — Calculate subnet masks and ranges
-- [MAC Address Formatter](https://dev-essentials-hub.vercel.app/tool/mac-formatter) — Format MAC addresses
-- [Port Number Reference](https://dev-essentials-hub.vercel.app/tool/port-reference) — Common port numbers reference
-- [CIDR Calculator](https://dev-essentials-hub.vercel.app/tool/cidr-calc) — Calculate CIDR ranges
+- [IPv4/IPv6 Validator](https://devtoolbox-hub.vercel.app/tool/ip-validator) — Validate IP addresses
+- [Subnet Calculator](https://devtoolbox-hub.vercel.app/tool/subnet-calc) — Calculate subnet masks and ranges
+- [MAC Address Formatter](https://devtoolbox-hub.vercel.app/tool/mac-formatter) — Format MAC addresses
+- [Port Number Reference](https://devtoolbox-hub.vercel.app/tool/port-reference) — Common port numbers reference
+- [CIDR Calculator](https://devtoolbox-hub.vercel.app/tool/cidr-calc) — Calculate CIDR ranges
 
 ### Miscellaneous (9)
 
-- [Keyboard Shortcuts](https://dev-essentials-hub.vercel.app/tool/keyboard-shortcuts) — Common keyboard shortcuts reference
-- [Emoji Picker](https://dev-essentials-hub.vercel.app/tool/emoji-picker) — Search and copy emojis
-- [ASCII Table](https://dev-essentials-hub.vercel.app/tool/ascii-table) — Full ASCII character reference
-- [Git Cheatsheet](https://dev-essentials-hub.vercel.app/tool/git-cheatsheet) — Common Git commands reference
-- [Regex Tester](https://dev-essentials-hub.vercel.app/tool/regex-tester) — Test regular expressions
-- [Cron Schedule Viewer](https://dev-essentials-hub.vercel.app/tool/cron-viewer) — Visualize cron schedules
-- [Chmod Calculator](https://dev-essentials-hub.vercel.app/tool/chmod-calc) — Calculate file permissions
-- [JSON Path Evaluator](https://dev-essentials-hub.vercel.app/tool/jsonpath) — Evaluate JSONPath expressions
-- [Regex Explainer](https://dev-essentials-hub.vercel.app/tool/regex-explainer) — Explain regex patterns in plain English
+- [Keyboard Shortcuts](https://devtoolbox-hub.vercel.app/tool/keyboard-shortcuts) — Common keyboard shortcuts reference
+- [Emoji Picker](https://devtoolbox-hub.vercel.app/tool/emoji-picker) — Search and copy emojis
+- [ASCII Table](https://devtoolbox-hub.vercel.app/tool/ascii-table) — Full ASCII character reference
+- [Git Cheatsheet](https://devtoolbox-hub.vercel.app/tool/git-cheatsheet) — Common Git commands reference
+- [Regex Tester](https://devtoolbox-hub.vercel.app/tool/regex-tester) — Test regular expressions
+- [Cron Schedule Viewer](https://devtoolbox-hub.vercel.app/tool/cron-viewer) — Visualize cron schedules
+- [Chmod Calculator](https://devtoolbox-hub.vercel.app/tool/chmod-calc) — Calculate file permissions
+- [JSON Path Evaluator](https://devtoolbox-hub.vercel.app/tool/jsonpath) — Evaluate JSONPath expressions
+- [Regex Explainer](https://devtoolbox-hub.vercel.app/tool/regex-explainer) — Explain regex patterns in plain English
 
 </details>
 
@@ -322,7 +322,7 @@ cp .env.example .env
 npm run build
 ```
 
-`VITE_SITE_URL` drives canonical links, Open Graph URLs, the sitemap and robots.txt. When unset, the build falls back to `VERCEL_PROJECT_PRODUCTION_URL` on Vercel and then to `https://dev-essentials-hub.vercel.app`. On hosts that do not rewrite unknown paths, configure a fallback to `index.html` so client-side routes resolve.
+`VITE_SITE_URL` drives canonical links, Open Graph URLs, the sitemap and robots.txt. When unset, the build falls back to `VERCEL_PROJECT_PRODUCTION_URL` on Vercel and then to `https://devtoolbox-hub.vercel.app`. On hosts that do not rewrite unknown paths, configure a fallback to `index.html` so client-side routes resolve.
 
 The production site is deployed from `main` through Vercel; every pull request gets a preview deployment.
 
