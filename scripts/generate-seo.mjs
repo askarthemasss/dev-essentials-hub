@@ -12,7 +12,7 @@ const siteUrl = (
   process.env.VITE_SITE_URL ||
   fileEnv.VITE_SITE_URL ||
   vercelProductionUrl ||
-  "https://dev-essentials-hub.vercel.app"
+  "https://devtoolbox-hub.vercel.app"
 ).replace(/\/+$/, "");
 const today = new Date().toISOString().slice(0, 10);
 
