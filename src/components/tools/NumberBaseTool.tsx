@@ -26,7 +26,7 @@ const NumberBaseTool = () => {
               type="button"
               onClick={() => setInputBase(option.base)}
               aria-pressed={inputBase === option.base}
-              className={`rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
+              className={`touch-target-y focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-md border px-3 py-1.5 font-mono text-xs transition-colors duration-150 ${
                 inputBase === option.base
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-secondary text-muted-foreground hover:text-foreground"

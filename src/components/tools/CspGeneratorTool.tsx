@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 const directives = ["default-src","script-src","style-src","img-src","font-src","connect-src","media-src","frame-src"];
 const CspGeneratorTool = () => {

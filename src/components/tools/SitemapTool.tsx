@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
 import { escapeXml } from "@/lib/markup";
 
 const SitemapTool = () => {

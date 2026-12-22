@@ -28,7 +28,7 @@ const OctalDecimalTool = () => {
           type="button"
           onClick={() => switchMode("decimal-to-octal")}
           aria-pressed={mode === "decimal-to-octal"}
-          className={`rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
+          className={`touch-target-y focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-md border px-3 py-1.5 font-mono text-xs transition-colors duration-150 ${
             mode === "decimal-to-octal"
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border bg-secondary text-muted-foreground hover:text-foreground"
@@ -40,7 +40,7 @@ const OctalDecimalTool = () => {
           type="button"
           onClick={() => switchMode("octal-to-decimal")}
           aria-pressed={mode === "octal-to-decimal"}
-          className={`rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
+          className={`touch-target-y focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-md border px-3 py-1.5 font-mono text-xs transition-colors duration-150 ${
             mode === "octal-to-decimal"
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border bg-secondary text-muted-foreground hover:text-foreground"

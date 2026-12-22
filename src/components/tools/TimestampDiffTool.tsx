@@ -33,12 +33,12 @@ const TimestampDiffTool = () => {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
-        <div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="min-w-0">
           <span className="text-sm font-mono text-muted-foreground mb-1 block">Start</span>
           <Input type="datetime-local" value={d1} onChange={(e) => setD1(e.target.value)} aria-label="Start date and time" className="font-mono bg-secondary border-border" />
         </div>
-        <div>
+        <div className="min-w-0">
           <span className="text-sm font-mono text-muted-foreground mb-1 block">End</span>
           <Input type="datetime-local" value={d2} onChange={(e) => setD2(e.target.value)} aria-label="End date and time" className="font-mono bg-secondary border-border" />
         </div>

@@ -23,7 +23,7 @@ const MarkdownPreviewTool = () => {
       <div className="space-y-2">
         <span className="text-xs font-medium text-muted-foreground font-mono">Preview</span>
         <div
-          className="min-h-[400px] rounded-md border border-border bg-secondary p-4 prose prose-invert prose-sm max-w-none"
+          className="markdown-preview min-h-[400px] min-w-0 [overflow-wrap:anywhere] rounded-md border border-border bg-secondary p-4 text-sm leading-relaxed text-foreground"
           dangerouslySetInnerHTML={{ __html: markdownToSafeHtml(input) }}
         />
       </div>

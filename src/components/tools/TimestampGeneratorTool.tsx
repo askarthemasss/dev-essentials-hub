@@ -1,4 +1,3 @@
-import { useState } from "react";
 const TimestampGeneratorTool = () => {
   const now = new Date();
   const formats = [

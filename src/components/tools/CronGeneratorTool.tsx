@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 const fields = ["minute","hour","day","month","weekday"] as const;
 const CronGeneratorTool = () => {
   const [parts, setParts] = useState(["*","*","*","*","*"]);
