@@ -31,7 +31,7 @@ const UrlParserTool = () => {
               <tbody>
                 {rows.map(([key, val]) => (
                   <tr key={key} className="border-b border-border last:border-0">
-                    <td className="px-4 py-2 font-mono text-xs text-muted-foreground bg-secondary/50 w-32">{key}</td>
+                    <th scope="row" className="w-32 bg-secondary/50 px-4 py-2 text-left align-top font-mono text-xs font-normal text-muted-foreground">{key}</th>
                     <td className="px-4 py-2 font-mono text-sm text-foreground break-all">{val}</td>
                   </tr>
                 ))}
@@ -46,8 +46,8 @@ const UrlParserTool = () => {
                   <tbody>
                     {params.map(([k, v], i) => (
                       <tr key={i} className="border-b border-border last:border-0">
-                        <td className="px-4 py-2 font-mono text-xs text-primary bg-secondary/50 w-32">{k}</td>
-                        <td className="px-4 py-2 font-mono text-sm text-foreground">{v}</td>
+                        <th scope="row" className="w-32 break-all bg-secondary/50 px-4 py-2 text-left align-top font-mono text-xs font-normal text-primary">{k}</th>
+                        <td className="break-all px-4 py-2 font-mono text-sm text-foreground">{v}</td>
                       </tr>
                     ))}
                   </tbody>

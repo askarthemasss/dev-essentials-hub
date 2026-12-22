@@ -72,7 +72,7 @@ const JsonDiffTool = () => {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 md:grid-cols-2">
         <div>
           <span className="text-sm font-mono text-muted-foreground mb-1 block">Original</span>
           <Textarea value={left} onChange={(e) => setLeft(e.target.value)} aria-label="Original JSON" aria-invalid={error?.side === "left"} aria-describedby={error?.side === "left" ? "json-diff-error" : undefined} rows={8} className="font-mono text-sm bg-secondary border-border" />

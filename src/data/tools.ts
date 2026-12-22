@@ -12,9 +12,9 @@ import {
   Network, Scan, Usb, Radio, CircleDot,
   ShieldCheck, ShieldAlert, ShieldQuestion, KeySquare, CheckCircle,
   Keyboard, Smile, TableProperties, GitBranch, Regex, Settings, Brackets,
-  Contrast, Braces, Lock, FileX, StretchHorizontal, Scissors, FileCode as FileCodeAlt,
-  GitCompare, TimerReset, LinkIcon, Hexagon, Database, Container, ServerCog,
-  Filter, Waypoints, Webhook, TestTube, Bug, Workflow,
+  Contrast, Braces, Lock, FileX, StretchHorizontal, Scissors,
+  GitCompare, TimerReset, LinkIcon, Hexagon, Container, ServerCog,
+  Waypoints, Webhook, Bug,
   type LucideIcon,
 } from "lucide-react";
 

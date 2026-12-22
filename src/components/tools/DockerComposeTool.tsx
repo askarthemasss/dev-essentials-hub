@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
 import { Plus, Trash2 } from "lucide-react";
 import CopyButton from "@/components/CopyButton";
 
@@ -47,9 +46,9 @@ const DockerComposeTool = () => {
         <div key={idx} className="rounded-lg border border-border bg-secondary/50 p-4 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-mono text-sm font-bold text-foreground">Service #{idx + 1}</h3>
-            {services.length > 1 && <Button size="icon" variant="ghost" onClick={() => removeService(idx)}><Trash2 className="h-4 w-4" /></Button>}
+            {services.length > 1 && <Button size="icon" variant="ghost" onClick={() => removeService(idx)} aria-label={`Remove service ${idx + 1}`}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>}
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <Input value={s.name} onChange={(e) => updateService(idx, "name", e.target.value)} aria-label={`Service ${idx + 1} name`} placeholder="Service name" className="font-mono text-sm bg-secondary border-border" />
             <Input value={s.image} onChange={(e) => updateService(idx, "image", e.target.value)} aria-label={`Service ${idx + 1} image`} placeholder="Image" className="font-mono text-sm bg-secondary border-border" />
             <Input value={s.ports} onChange={(e) => updateService(idx, "ports", e.target.value)} aria-label={`Service ${idx + 1} ports`} placeholder="Ports (3000:3000)" className="font-mono text-sm bg-secondary border-border" />

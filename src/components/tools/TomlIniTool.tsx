@@ -28,10 +28,10 @@ allowed_origins = ["http://localhost", "https://example.com"]`);
   return (
     <div className="space-y-4">
       <div className="flex gap-2">
-        <button onClick={() => switchMode("toml-to-ini")} className={`px-3 py-1 rounded text-sm font-mono ${mode === "toml-to-ini" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>TOML → INI</button>
-        <button onClick={() => switchMode("ini-to-toml")} className={`px-3 py-1 rounded text-sm font-mono ${mode === "ini-to-toml" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>INI → TOML</button>
+        <button type="button" aria-pressed={mode === "toml-to-ini"} onClick={() => switchMode("toml-to-ini")} className={`touch-target-y focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded px-3 py-1 font-mono text-sm transition-colors duration-150 ${mode === "toml-to-ini" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:text-foreground"}`}>TOML → INI</button>
+        <button type="button" aria-pressed={mode === "ini-to-toml"} onClick={() => switchMode("ini-to-toml")} className={`touch-target-y focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded px-3 py-1 font-mono text-sm transition-colors duration-150 ${mode === "ini-to-toml" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:text-foreground"}`}>INI → TOML</button>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 md:grid-cols-2">
         <div>
           <span className="text-sm font-mono text-muted-foreground mb-1 block">{mode === "toml-to-ini" ? "TOML" : "INI"}</span>
           <Textarea value={input} onChange={(e) => setInput(e.target.value)} aria-label={mode === "toml-to-ini" ? "TOML input" : "INI input"} rows={14} className="font-mono text-sm bg-secondary border-border" />
