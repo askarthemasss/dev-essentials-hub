@@ -176,7 +176,16 @@ const Resources = () => {
                 {group.items.map((resource) => (
                   <li key={`${resource.category}-${resource.name}`} className="min-w-0">
                     <a href={resource.url} target="_blank" rel="noopener noreferrer" className={cardClass}>
-                      <span className="flex items-center gap-1.5 font-mono text-sm text-foreground">
+                      <span className="flex items-center gap-2 font-mono text-sm text-foreground">
+                        {resource.logo && (
+                          <span
+                            aria-hidden="true"
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-secondary font-mono text-[11px] font-bold"
+                            style={{ color: resource.logoColor ?? "inherit" }}
+                          >
+                            {resource.logo}
+                          </span>
+                        )}
                         {resource.name}
                         <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                         <span className="sr-only">(opens in a new tab)</span>
