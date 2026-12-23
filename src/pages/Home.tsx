@@ -1,13 +1,14 @@
 import { useId, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, CloudOff, Command, Search, ShieldCheck } from "lucide-react";
+import { ArrowRight, CloudOff, Command, ExternalLink, Search, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import CategoryIndexPanel from "@/components/CategoryIndexPanel";
 import SectionHeading from "@/components/SectionHeading";
 import ToolLink from "@/components/ToolLink";
 import { popularTools } from "@/data/curated";
-import { resourceCategories, resources } from "@/data/resources";
+import { resourceCategories, resources, wrappedResources } from "@/data/resources";
+import { isWrappedSeason } from "@/lib/wrapped";
 import { tools, type Tool } from "@/data/tools";
 import { useRecentTools } from "@/hooks/useRecentTools";
 import { useSEO } from "@/hooks/useSEO";
@@ -179,6 +180,38 @@ const Home = () => {
         )}
 
 
+        {isWrappedSeason() && (
+          <section aria-labelledby="wrapped-heading" className="mt-12 rounded-lg border border-primary/40 bg-card p-5 sm:p-6">
+            <p className="font-mono text-xs text-muted-foreground">Seasonal · until 31 January 2027</p>
+            <h2 id="wrapped-heading" className="mt-2 font-mono text-lg font-bold text-foreground">
+              Find your 2026 Dev Wrapped
+            </h2>
+            <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
+              Every developer year-in-review in one place: official Wrapped pages plus the best
+              unofficial GitHub ones, labelled as such.
+            </p>
+            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {wrappedResources.map((resource) => (
+                <li key={resource.name} className="min-w-0">
+                  <a
+                    href={resource.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-[52px] min-w-0 flex-col gap-1 rounded-md border border-border bg-background px-3 py-2.5 transition-colors duration-150 hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  >
+                    <span className="flex items-center gap-1.5 font-mono text-sm text-foreground">
+                      {resource.name}
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      <span className="sr-only">(opens in a new tab)</span>
+                    </span>
+                    <span className="text-xs leading-relaxed text-muted-foreground">{resource.description}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section aria-labelledby="resources-heading" className="mt-12 rounded-lg border border-border bg-card p-5 sm:p-6">
           <div className="sm:flex sm:items-center sm:justify-between sm:gap-6">
             <div className="min-w-0">
@@ -187,8 +220,9 @@ const Home = () => {
               </h2>
               <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
                 {resources.length} curated external tools across {resourceCategories.length}{" "}
-                categories — GitHub repo tools, IDEs, AI builders, design, performance, security
-                and deployment — plus a generator that turns one repo URL into every tool link
+                categories — GitHub repo tools, IDEs, AI development platforms, personal AI
+                agents, free AI APIs, design, performance, security and deployment — plus a
+                generator that turns one repo URL into every tool link
                 for it. Counted separately from the {tools.length} built-in tools.
               </p>
             </div>

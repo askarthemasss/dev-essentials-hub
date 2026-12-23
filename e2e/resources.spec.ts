@@ -55,4 +55,43 @@ test.describe("resources directory", () => {
   test("has no accessibility violations", async ({ page }) => {
     await expectNoAccessibilityViolations(page);
   });
+
+  test("filters to the new AI categories", async ({ page }) => {
+    await page.getByRole("button", { name: "AI Development Platforms", exact: true }).click();
+    await expect(page.getByRole("region", { name: "AI Development Platforms" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Google Antigravity/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Grok Build/ })).toBeVisible();
+
+    await page.getByRole("button", { name: "Personal AI Agents", exact: true }).click();
+    await expect(page.getByRole("link", { name: /Meta Muse/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /OpenClaw/ })).toBeVisible();
+
+    await page.getByRole("button", { name: "Free AI APIs", exact: true }).click();
+    await expect(page.getByRole("link", { name: /^Groq/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /OpenRouter/ })).toBeVisible();
+  });
+
+  test("wrapped category labels official and unofficial entries", async ({ page }) => {
+    await page.getByRole("button", { name: "2026 Dev Wrapped (seasonal)", exact: true }).click();
+
+    await expect(page.getByRole("link", { name: /Google AI Studio Wrapped/ })).toHaveAttribute(
+      "href",
+      "https://ai.studio/wrapped",
+    );
+    await expect(page.getByText(/Unofficial: popular GitHub/)).toBeVisible();
+    await expect(page.getByText(/check your Vercel account or email/)).toBeVisible();
+  });
+});
+
+test.describe("homepage wrapped section", () => {
+  test("shows in season and auto-hides after January 2027", async ({ page }) => {
+    await page.clock.install({ time: new Date(2026, 11, 23, 12, 0, 0) });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Find your 2026 Dev Wrapped" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Git Wrapped/ })).toBeVisible();
+
+    await page.clock.setFixedTime(new Date(2027, 1, 1, 12, 0, 0));
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Find your 2026 Dev Wrapped" })).toHaveCount(0);
+  });
 });
