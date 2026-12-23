@@ -3,7 +3,7 @@
  * than the default domain so canonical URLs, Open Graph URLs and the
  * generated sitemap all point at the real host.
  */
-export const SITE_URL = (import.meta.env.VITE_SITE_URL || "https://devtoolbox-hub.vercel.app").replace(
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || "https://devtoolbox-hub.pages.dev").replace(
   /\/+$/,
   ""
 );
