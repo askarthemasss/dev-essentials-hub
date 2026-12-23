@@ -12,6 +12,8 @@ export interface Resource {
   logo?: string;
   /** Brand colour for the logo chip (hex). */
   logoColor?: string;
+  /** Mail search phrase the card offers click-to-copy for, e.g. a Wrapped email subject. */
+  copyPhrase?: string;
 }
 
 export const resourceCategories = [
@@ -163,13 +165,11 @@ export const resources: Resource[] = [
 
   // 2026 Dev Wrapped (seasonal) — official where marked; unofficial ones labelled.
   { name: "Google AI Studio Wrapped", description: "Official: your 2026 in Google AI Studio, as a shareable story.", url: "https://ai.studio/wrapped", category: "2026 Dev Wrapped (seasonal)", logo: "✦", logoColor: "#4285f4" },
-  { name: "Lovable Wrapped", description: "Official: search \u201cYour 2026 Lovable Aura is here\u201d in your mail.", url: "https://lovable.dev/", category: "2026 Dev Wrapped (seasonal)", logo: "♥", logoColor: "#ff5c8a" },
-  { name: "Vercel Wrapped", description: "Official: search \u201cYour Vercel Wrapped 2026\u201d in your mail.", url: "https://vercel.com/", category: "2026 Dev Wrapped (seasonal)", logo: "▲", logoColor: "#ffffff" },
-  { name: "LeetCode Rewind", description: "Official: your 2026 LeetCode year; check your LeetCode account for Rewind.", url: "https://leetcode.com/", category: "2026 Dev Wrapped (seasonal)", logo: "LC", logoColor: "#ffa116" },
+  { name: "Lovable Wrapped", description: "Official: search \u201cYour 2026 Lovable Aura is here\u201d in your mail.", url: "https://lovable.dev/", category: "2026 Dev Wrapped (seasonal)", logo: "♥", logoColor: "#ff5c8a", copyPhrase: "Your 2026 Lovable Aura is here" },
+  { name: "Vercel Wrapped", description: "Official: search \u201cYour Vercel Wrapped 2026\u201d in your mail.", url: "https://vercel.com/", category: "2026 Dev Wrapped (seasonal)", logo: "▲", logoColor: "#ffffff", copyPhrase: "Your Vercel Wrapped 2026" },
+  { name: "LeetCode Rewind", description: "Official: your 2026 LeetCode year in review.", url: "https://leetcode.com/rewind/2026/?ref=home-banner", category: "2026 Dev Wrapped (seasonal)", logo: "LC", logoColor: "#ffa116" },
   { name: "Git Wrapped", description: "Unofficial: popular GitHub year-in-review from your public activity.", url: "https://git-wrapped.com/", category: "2026 Dev Wrapped (seasonal)", logo: "GH", logoColor: "#a371f7" },
   { name: "DevWrapped.26", description: "Unofficial: build your 2026 dev recap, with manual and LeetCode stats.", url: "https://dev-wrapped-26.vercel.app/", category: "2026 Dev Wrapped (seasonal)", logo: "26", logoColor: "#06d0f9" },
-  { name: "tokenwrapped", description: "Unofficial, open-source: your Claude Code, Codex, Cursor, Gemini and Antigravity token year.", url: "https://tokenwrapped.com/", category: "2026 Dev Wrapped (seasonal)", logo: "◉", logoColor: "#f59e0b" },
-  { name: "Agents Wrapped", description: "Unofficial, open-source: recap your year of AI coding agents.", url: "https://github.com/LaXnZ/agents-wrapped", category: "2026 Dev Wrapped (seasonal)", logo: "AI", logoColor: "#34d399" },
   { name: "Coder Stats Card", description: "Unofficial: coding year-in-review across Codeforces, LeetCode, AtCoder and CodeChef.", url: "https://coderstatscard.vercel.app/coding-year-in-review", category: "2026 Dev Wrapped (seasonal)", logo: "CS", logoColor: "#60a5fa" },
 ];
 
