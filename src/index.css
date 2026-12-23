@@ -247,6 +247,20 @@
   text-align: left;
 }
 
+/* Seasonal 2026 Dev Wrapped highlight: a slow cyan glow pulse around the
+   section and a gentle shimmer on its eyebrow. Explicitly requested;
+   disabled by the reduced-motion block below. */
+@keyframes wrapped-glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(6, 208, 249, 0.35), 0 0 22px rgba(6, 208, 249, 0.18); }
+  50% { box-shadow: 0 0 0 1px rgba(6, 208, 249, 0.7), 0 0 42px rgba(6, 208, 249, 0.38); }
+}
+.wrapped-glow { animation: wrapped-glow-pulse 3.2s ease-in-out infinite; }
+@keyframes wrapped-sparkle-shimmer {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; text-shadow: 0 0 12px rgba(6, 208, 249, 0.8); }
+}
+.wrapped-sparkle { animation: wrapped-sparkle-shimmer 2.4s ease-in-out infinite; }
+
 /* Respect the operating-system preference for every primitive and overlay. */
 @media (prefers-reduced-motion: reduce) {
   *,
