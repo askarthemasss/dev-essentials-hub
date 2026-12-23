@@ -286,7 +286,7 @@ test.describe("site footer", () => {
     ).toHaveAttribute("href", "https://github.com/askarthemasss");
     await expect(footer.getByRole("link", { name: /^Portfolio/ })).toHaveAttribute(
       "href",
-      "https://askar-codes.vercel.app",
+      "https://askar-codes.pages.dev",
     );
     await expect(footer.getByRole("link", { name: /Source on GitHub/ })).toHaveAttribute(
       "href",

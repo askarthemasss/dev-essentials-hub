@@ -120,7 +120,7 @@ const SiteFooter = () => {
               </li>
               <li>
                 <a
-                  href="https://askar-codes.vercel.app"
+                  href="https://askar-codes.pages.dev"
                   className={footerLinkClass}
                   target="_blank"
                   rel="noreferrer"
