@@ -8,6 +8,10 @@ export interface Resource {
   description: string;
   url: string;
   category: string;
+  /** Short brand mark shown in Wrapped cards, e.g. "▲" or "LC". */
+  logo?: string;
+  /** Brand colour for the logo chip (hex). */
+  logoColor?: string;
 }
 
 export const resourceCategories = [
@@ -158,13 +162,15 @@ export const resources: Resource[] = [
   { name: "roadmap.sh", description: "Learning roadmaps by role and skill.", url: "https://roadmap.sh/", category: "Docs & Reference" },
 
   // 2026 Dev Wrapped (seasonal) — official where marked; unofficial ones labelled.
-  { name: "Google AI Studio Wrapped", description: "Official: your 2026 in Google AI Studio, as a shareable story.", url: "https://ai.studio/wrapped", category: "2026 Dev Wrapped (seasonal)" },
-  { name: "WakaTime Wrapped", description: "Official: your coding year from WakaTime; yearly stats release in January.", url: "https://wakatime.com/wrapped", category: "2026 Dev Wrapped (seasonal)" },
-  { name: "Lovable Wrapped", description: "Official, in-app: check your Lovable account or email for your Wrapped.", url: "https://lovable.dev/", category: "2026 Dev Wrapped (seasonal)" },
-  { name: "Vercel Wrapped", description: "Official, in-app: check your Vercel account or email for your Wrapped.", url: "https://vercel.com/", category: "2026 Dev Wrapped (seasonal)" },
-  { name: "Git Wrapped", description: "Unofficial: popular GitHub year-in-review from your public activity.", url: "https://git-wrapped.com/", category: "2026 Dev Wrapped (seasonal)" },
-  { name: "GitHub Wrapped", description: "Unofficial, open-source: your GitHub year as a story.", url: "https://github-wrapped-red.vercel.app/", category: "2026 Dev Wrapped (seasonal)" },
-  { name: "DevWrapped.26", description: "Unofficial: build your 2026 dev recap, with manual and LeetCode stats.", url: "https://dev-wrapped-26.vercel.app/", category: "2026 Dev Wrapped (seasonal)" },
+  { name: "Google AI Studio Wrapped", description: "Official: your 2026 in Google AI Studio, as a shareable story.", url: "https://ai.studio/wrapped", category: "2026 Dev Wrapped (seasonal)", logo: "✦", logoColor: "#4285f4" },
+  { name: "Lovable Wrapped", description: "Official: search \u201cYour 2026 Lovable Aura is here\u201d in your mail.", url: "https://lovable.dev/", category: "2026 Dev Wrapped (seasonal)", logo: "♥", logoColor: "#ff5c8a" },
+  { name: "Vercel Wrapped", description: "Official: search \u201cYour Vercel Wrapped 2026\u201d in your mail.", url: "https://vercel.com/", category: "2026 Dev Wrapped (seasonal)", logo: "▲", logoColor: "#ffffff" },
+  { name: "LeetCode Rewind", description: "Official: your 2026 LeetCode year; check your LeetCode account for Rewind.", url: "https://leetcode.com/", category: "2026 Dev Wrapped (seasonal)", logo: "LC", logoColor: "#ffa116" },
+  { name: "Git Wrapped", description: "Unofficial: popular GitHub year-in-review from your public activity.", url: "https://git-wrapped.com/", category: "2026 Dev Wrapped (seasonal)", logo: "GH", logoColor: "#a371f7" },
+  { name: "DevWrapped.26", description: "Unofficial: build your 2026 dev recap, with manual and LeetCode stats.", url: "https://dev-wrapped-26.vercel.app/", category: "2026 Dev Wrapped (seasonal)", logo: "26", logoColor: "#06d0f9" },
+  { name: "tokenwrapped", description: "Unofficial, open-source: your Claude Code, Codex, Cursor, Gemini and Antigravity token year.", url: "https://tokenwrapped.com/", category: "2026 Dev Wrapped (seasonal)", logo: "◉", logoColor: "#f59e0b" },
+  { name: "Agents Wrapped", description: "Unofficial, open-source: recap your year of AI coding agents.", url: "https://github.com/LaXnZ/agents-wrapped", category: "2026 Dev Wrapped (seasonal)", logo: "AI", logoColor: "#34d399" },
+  { name: "Coder Stats Card", description: "Unofficial: coding year-in-review across Codeforces, LeetCode, AtCoder and CodeChef.", url: "https://coderstatscard.vercel.app/coding-year-in-review", category: "2026 Dev Wrapped (seasonal)", logo: "CS", logoColor: "#60a5fa" },
 ];
 
 export const wrappedResources = resources.filter(
