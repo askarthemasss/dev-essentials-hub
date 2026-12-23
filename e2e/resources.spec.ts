@@ -71,7 +71,8 @@ test.describe("resources directory", () => {
     await expect(page.getByRole("link", { name: /OpenRouter/ })).toBeVisible();
   });
 
-  test("wrapped category labels official and unofficial entries", async ({ page }) => {
+  test("wrapped category labels official and unofficial entries", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.getByRole("button", { name: "2026 Dev Wrapped (seasonal)", exact: true }).click();
 
     await expect(page.getByRole("link", { name: /Google AI Studio Wrapped/ })).toHaveAttribute(
@@ -79,21 +80,46 @@ test.describe("resources directory", () => {
       "https://ai.studio/wrapped",
     );
     await expect(page.getByText(/Unofficial: popular GitHub/)).toBeVisible();
-    await expect(page.getByText(/Your Vercel Wrapped 2026/)).toBeVisible();
-    await expect(page.getByText(/Your 2026 Lovable Aura is here/)).toBeVisible();
-    await expect(page.getByRole("link", { name: /LeetCode Rewind/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: /tokenwrapped/ })).toBeVisible();
+    await expect(page.getByText(/Your Vercel Wrapped 2026/).first()).toBeVisible();
+    await expect(page.getByText(/Your 2026 Lovable Aura is here/).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /LeetCode Rewind/ })).toHaveAttribute(
+      "href",
+      "https://leetcode.com/rewind/2026/?ref=home-banner",
+    );
+    await expect(page.getByRole("link", { name: /tokenwrapped/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Agents Wrapped/ })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /WakaTime/ })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Copy mail search phrase for Vercel Wrapped" }).click();
+    await expect(page.getByRole("button", { name: /Copied\. Copy mail search phrase for Vercel Wrapped/ })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "Your Vercel Wrapped 2026",
+    );
+
+    await page.getByRole("button", { name: "Copy mail search phrase for Lovable Wrapped" }).click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "Your 2026 Lovable Aura is here",
+    );
   });
 });
 
 test.describe("homepage wrapped section", () => {
-  test("shows in season and auto-hides after January 2027", async ({ page }) => {
+  test("shows in season and auto-hides after January 2027", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.clock.install({ time: new Date(2026, 11, 23, 12, 0, 0) });
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Find your 2026 Dev Wrapped" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Git Wrapped/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: /LeetCode Rewind/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /LeetCode Rewind/ })).toHaveAttribute(
+      "href",
+      "https://leetcode.com/rewind/2026/?ref=home-banner",
+    );
+    await expect(page.getByRole("link", { name: /tokenwrapped/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Agents Wrapped/ })).toHaveCount(0);
+    await page.getByRole("button", { name: "Copy mail search phrase for Lovable Wrapped" }).click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "Your 2026 Lovable Aura is here",
+    );
     // Wrapped is the first prominent section, above the hero heading.
     const wrappedBox = await page.getByRole("heading", { name: "Find your 2026 Dev Wrapped" }).boundingBox();
     const heroBox = await page.getByRole("heading", { name: /tools\. One local workbench/ }).boundingBox();
