@@ -71,24 +71,39 @@ test.describe("resources directory", () => {
     await expect(page.getByRole("link", { name: /OpenRouter/ })).toBeVisible();
   });
 
-  test("wrapped category labels official and unofficial entries", async ({ page }) => {
-    await page.getByRole("button", { name: "2026 Dev Wrapped (seasonal)", exact: true }).click();
-
-    await expect(page.getByRole("link", { name: /Google AI Studio Wrapped/ })).toHaveAttribute(
-      "href",
-      "https://ai.studio/wrapped",
-    );
-    await expect(page.getByText(/Unofficial: popular GitHub/)).toBeVisible();
-    await expect(page.getByText(/check your Vercel account or email/)).toBeVisible();
+  test("does not list the seasonal 2026 Dev Wrapped category", async ({ page }) => {
+    await expect(page.getByText("92 external resources · 16 categories")).toBeVisible();
+    await expect(page.getByRole("button", { name: "2026 Dev Wrapped (seasonal)", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "2026 Dev Wrapped (seasonal)" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Google AI Studio Wrapped|LeetCode Rewind|Git Wrapped/ })).toHaveCount(0);
+    await page.getByLabel("Search resources").fill("wrapped");
+    await expect(page.getByText(/No resources match/)).toBeVisible();
   });
 });
 
 test.describe("homepage wrapped section", () => {
-  test("shows in season and auto-hides after January 2027", async ({ page }) => {
+  test("shows in season and auto-hides after January 2027", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.clock.install({ time: new Date(2026, 11, 23, 12, 0, 0) });
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Find your 2026 Dev Wrapped" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Git Wrapped/ })).toBeVisible();
+    await expect(page.getByText(/Unofficial: popular GitHub/)).toBeVisible();
+    await expect(page.getByText(/Your Vercel Wrapped 2026/).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /LeetCode Rewind/ })).toHaveAttribute(
+      "href",
+      "https://leetcode.com/rewind/2026/?ref=home-banner",
+    );
+    await expect(page.getByRole("link", { name: /tokenwrapped/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Agents Wrapped/ })).toHaveCount(0);
+    await page.getByRole("button", { name: "Copy mail search phrase for Lovable Wrapped" }).click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "Your 2026 Lovable Aura is here",
+    );
+    // Wrapped is the first prominent section, above the hero heading.
+    const wrappedBox = await page.getByRole("heading", { name: "Find your 2026 Dev Wrapped" }).boundingBox();
+    const heroBox = await page.getByRole("heading", { name: /tools\. One local workbench/ }).boundingBox();
+    expect(wrappedBox && heroBox && wrappedBox.y < heroBox.y).toBe(true);
 
     await page.clock.setFixedTime(new Date(2027, 1, 1, 12, 0, 0));
     await page.reload();

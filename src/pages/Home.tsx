@@ -1,13 +1,14 @@
 import { useId, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, CloudOff, Command, ExternalLink, Search, ShieldCheck } from "lucide-react";
+import { ArrowRight, CloudOff, Command, Search, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import CategoryIndexPanel from "@/components/CategoryIndexPanel";
 import SectionHeading from "@/components/SectionHeading";
+import ResourceCard from "@/components/ResourceCard";
 import ToolLink from "@/components/ToolLink";
 import { popularTools } from "@/data/curated";
-import { resourceCategories, resources, wrappedResources } from "@/data/resources";
+import { directoryCategories, directoryResources, wrappedResources } from "@/data/resources";
 import { isWrappedSeason } from "@/lib/wrapped";
 import { tools, type Tool } from "@/data/tools";
 import { useRecentTools } from "@/hooks/useRecentTools";
@@ -59,6 +60,32 @@ const Home = () => {
 
   return (
     <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+      {isWrappedSeason() && (
+        <div className="mx-auto max-w-6xl px-4 pt-6">
+
+          <section aria-labelledby="wrapped-heading" className="wrapped-glow relative overflow-hidden rounded-xl border border-primary/50 bg-card p-5 sm:p-6">
+            <p className="wrapped-sparkle font-mono text-xs text-primary">✨ Seasonal · until 31 January 2027</p>
+            <h2 id="wrapped-heading" className="mt-2 font-mono text-lg font-bold text-foreground">
+              Find your 2026 Dev Wrapped
+            </h2>
+            <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
+              Every developer year-in-review in one place: official Wrapped pages plus the best
+              unofficial GitHub ones, labelled as such.
+            </p>
+            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {wrappedResources.map((resource) => (
+                <li key={resource.name} className="min-w-0">
+                  <ResourceCard
+                    resource={resource}
+                    className="h-full bg-background hover:border-primary/70 hover:shadow-[0_0_18px_rgba(6,208,249,0.25)]"
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      )}
+
       <section aria-labelledby="home-heading" className="border-b border-border">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-12 lg:gap-12 lg:py-16">
           <div className="min-w-0 lg:col-span-7">
@@ -180,38 +207,6 @@ const Home = () => {
         )}
 
 
-        {isWrappedSeason() && (
-          <section aria-labelledby="wrapped-heading" className="mt-12 rounded-lg border border-primary/40 bg-card p-5 sm:p-6">
-            <p className="font-mono text-xs text-muted-foreground">Seasonal · until 31 January 2027</p>
-            <h2 id="wrapped-heading" className="mt-2 font-mono text-lg font-bold text-foreground">
-              Find your 2026 Dev Wrapped
-            </h2>
-            <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
-              Every developer year-in-review in one place: official Wrapped pages plus the best
-              unofficial GitHub ones, labelled as such.
-            </p>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {wrappedResources.map((resource) => (
-                <li key={resource.name} className="min-w-0">
-                  <a
-                    href={resource.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex min-h-[52px] min-w-0 flex-col gap-1 rounded-md border border-border bg-background px-3 py-2.5 transition-colors duration-150 hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                  >
-                    <span className="flex items-center gap-1.5 font-mono text-sm text-foreground">
-                      {resource.name}
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                      <span className="sr-only">(opens in a new tab)</span>
-                    </span>
-                    <span className="text-xs leading-relaxed text-muted-foreground">{resource.description}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
         <section aria-labelledby="resources-heading" className="mt-12 rounded-lg border border-border bg-card p-5 sm:p-6">
           <div className="sm:flex sm:items-center sm:justify-between sm:gap-6">
             <div className="min-w-0">
@@ -219,7 +214,7 @@ const Home = () => {
                 Beyond the workbench
               </h2>
               <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
-                {resources.length} curated external tools across {resourceCategories.length}{" "}
+                {directoryResources.length} curated external tools across {directoryCategories.length}{" "}
                 categories — GitHub repo tools, IDEs, AI development platforms, personal AI
                 agents, free AI APIs, design, performance, security and deployment — plus a
                 generator that turns one repo URL into every tool link

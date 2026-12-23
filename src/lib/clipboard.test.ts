@@ -10,6 +10,7 @@ function setClipboard(writeText?: (text: string) => Promise<void>) {
 
 afterEach(() => {
   setClipboard(undefined);
+  vi.restoreAllMocks();
 });
 
 describe("copyText", () => {
@@ -21,14 +22,25 @@ describe("copyText", () => {
     expect(writeText).toHaveBeenCalledWith("hello");
   });
 
-  it("resolves false when the clipboard rejects", async () => {
+  it("falls back to the legacy copy command when the clipboard rejects", async () => {
     setClipboard(vi.fn().mockRejectedValue(new Error("denied")));
+    const execCommand = vi.fn().mockReturnValue(true);
+    document.execCommand = execCommand;
 
-    await expect(copyText("hello")).resolves.toBe(false);
+    await expect(copyText("hello")).resolves.toBe(true);
+    expect(execCommand).toHaveBeenCalledWith("copy");
   });
 
-  it("resolves false when the clipboard API is unavailable", async () => {
+  it("falls back when the clipboard API is unavailable", async () => {
     setClipboard(undefined);
+    document.execCommand = vi.fn().mockReturnValue(true);
+
+    await expect(copyText("hello")).resolves.toBe(true);
+  });
+
+  it("resolves false when every copy path fails", async () => {
+    setClipboard(undefined);
+    document.execCommand = vi.fn().mockReturnValue(false);
 
     await expect(copyText("hello")).resolves.toBe(false);
   });

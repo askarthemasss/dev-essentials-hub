@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { expectNoAccessibilityViolations, expectNamedControls, openTool } from "./helpers";
 
 const searchTools = (page: import("@playwright/test").Page) =>
-  page.getByRole("combobox", { name: "Search developer tools" });
+  page.getByRole("combobox", { name: "Search tools and resources" });
 
 test.describe("catalogue shell", () => {
   test("quick search is visible, labelled and returns focus on Escape", async ({ page }) => {
@@ -35,6 +35,23 @@ test.describe("catalogue shell", () => {
 
     await expect(page).toHaveURL(/\/tool\/uuid-generator$/);
     await expect(page.locator("#main-content")).toBeFocused();
+  });
+
+  test("quick search finds resources and opens them externally", async ({ page, context }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /Quick open/ }).click();
+
+    await searchTools(page).fill("excalidraw");
+    const option = page.getByRole("option", { name: /Excalidraw/ });
+    await expect(option).toBeVisible();
+    await expect(option).toContainText("Resource");
+
+    const popupPromise = context.waitForEvent("page");
+    await page.keyboard.press("Enter");
+    const popup = await popupPromise;
+    await expect(popup).toHaveURL(/excalidraw\.com/);
+    await popup.close();
+    await expect(page.getByRole("dialog")).toBeHidden();
   });
 
   test("skip link reveals and moves focus to the catalogue", async ({ page }) => {
@@ -70,6 +87,8 @@ test.describe("copy and validation feedback", () => {
         configurable: true,
         value: { writeText: () => Promise.reject(new Error("denied")) },
       });
+      // The legacy fallback must fail too, or the copy genuinely succeeds.
+      document.execCommand = () => false;
     });
     await openTool(page, "json-formatter");
 
