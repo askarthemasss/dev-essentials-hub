@@ -79,7 +79,11 @@ test.describe("resources directory", () => {
       "https://ai.studio/wrapped",
     );
     await expect(page.getByText(/Unofficial: popular GitHub/)).toBeVisible();
-    await expect(page.getByText(/check your Vercel account or email/)).toBeVisible();
+    await expect(page.getByText(/Your Vercel Wrapped 2026/)).toBeVisible();
+    await expect(page.getByText(/Your 2026 Lovable Aura is here/)).toBeVisible();
+    await expect(page.getByRole("link", { name: /LeetCode Rewind/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /tokenwrapped/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /WakaTime/ })).toHaveCount(0);
   });
 });
 
@@ -89,6 +93,11 @@ test.describe("homepage wrapped section", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Find your 2026 Dev Wrapped" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Git Wrapped/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /LeetCode Rewind/ })).toBeVisible();
+    // Wrapped is the first prominent section, above the hero heading.
+    const wrappedBox = await page.getByRole("heading", { name: "Find your 2026 Dev Wrapped" }).boundingBox();
+    const heroBox = await page.getByRole("heading", { name: /tools\. One local workbench/ }).boundingBox();
+    expect(wrappedBox && heroBox && wrappedBox.y < heroBox.y).toBe(true);
 
     await page.clock.setFixedTime(new Date(2027, 1, 1, 12, 0, 0));
     await page.reload();
