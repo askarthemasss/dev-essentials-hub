@@ -6,6 +6,9 @@ import { useSEO } from "@/hooks/useSEO";
 import { githubRepoLinks, parseGitHubRepo } from "@/lib/githubRepoLinks";
 import { cn } from "@/lib/utils";
 
+const categoryHeadingId = (name: string) =>
+  `resources-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+
 const cardClass =
   "group flex min-h-[52px] min-w-0 flex-col gap-1 rounded-md border border-border bg-card px-3 py-2.5 transition-colors duration-150 hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
@@ -165,8 +168,8 @@ const Resources = () => {
           </p>
         ) : (
           grouped.map((group) => (
-            <section key={group.name} aria-labelledby={`resources-${group.name}`} className="mt-8">
-              <h2 id={`resources-${group.name}`} className="border-b border-border pb-2 font-mono text-base font-bold text-foreground">
+            <section key={group.name} aria-labelledby={categoryHeadingId(group.name)} className="mt-8">
+              <h2 id={categoryHeadingId(group.name)} className="border-b border-border pb-2 font-mono text-base font-bold text-foreground">
                 {group.name}
               </h2>
               <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
