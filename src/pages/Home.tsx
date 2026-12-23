@@ -7,6 +7,7 @@ import CategoryIndexPanel from "@/components/CategoryIndexPanel";
 import SectionHeading from "@/components/SectionHeading";
 import ToolLink from "@/components/ToolLink";
 import { popularTools } from "@/data/curated";
+import { resourceCategories, resources } from "@/data/resources";
 import { tools, type Tool } from "@/data/tools";
 import { useRecentTools } from "@/hooks/useRecentTools";
 import { useSEO } from "@/hooks/useSEO";
@@ -176,6 +177,27 @@ const Home = () => {
             </div>
           </section>
         )}
+
+
+        <section aria-labelledby="resources-heading" className="mt-12 rounded-lg border border-border bg-card p-5 sm:p-6">
+          <div className="sm:flex sm:items-center sm:justify-between sm:gap-6">
+            <div className="min-w-0">
+              <h2 id="resources-heading" className="font-mono text-base font-bold text-foreground">
+                Beyond the workbench
+              </h2>
+              <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
+                {resources.length} curated external tools across {resourceCategories.length}{" "}
+                categories — GitHub repo tools, IDEs, AI builders, design, performance, security
+                and deployment — plus a generator that turns one repo URL into every tool link
+                for it. Counted separately from the {tools.length} built-in tools.
+              </p>
+            </div>
+            <Link to="/resources" className={`${guideLinkClass} mt-4 shrink-0 sm:mt-0`}>
+              Browse resources
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
 
         <section aria-labelledby="how-heading" className="mt-12">
           <SectionHeading

@@ -40,7 +40,8 @@ JSON, YAML, Base64, JWTs, regex, colors, CSS, cron, subnets, hashes and more. Ev
 ## Highlights
 
 - **129 tools across 12 categories** — encoding, formatting, conversion, generation, CSS, security, networking, math and reference.
-- **Four clear surfaces** — a searchable homepage, a filterable directory, a usage guide and focused tool pages with notes and related tools.
+- **Five clear surfaces** — a searchable homepage, a filterable directory, a usage guide, focused tool pages with notes and related tools, and a Resources page.
+- **Curated external resources** — [/resources](https://devtoolbox-hub.vercel.app/resources) lists 72 best-in-class external tools across 14 categories (GitHub, IDEs, AI builders, design, API, performance, security, deployment, docs and more), plus a generator that turns one pasted GitHub repo URL into diagram, wiki, editor, run and AI links for that repo. These are external links, counted separately from the 129 built-in tools.
 - **Instant search** — filter the directory by name, description or category, or press <kbd>⌘</kbd>+<kbd>K</kbd> (<kbd>Ctrl</kbd>+<kbd>K</kbd>) to jump to any tool from any page. Search, category and favourites views are URL-backed.
 - **Personal shortcuts** — favorites, recently used tools and most-used tools are stored locally.
 - **Live previews** — gradients, shadows, flexbox, grids, clip paths, color palettes and more update as you type.

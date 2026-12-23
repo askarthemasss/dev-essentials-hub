@@ -16,6 +16,7 @@ const navLinkClass = (active: boolean) =>
 const SiteHeader = () => {
   const { pathname } = useLocation();
   const toolsActive = pathname === "/tools" || pathname.startsWith("/tool/");
+  const resourcesActive = pathname === "/resources";
   const usageActive = pathname === "/usage";
 
   return (
@@ -33,6 +34,9 @@ const SiteHeader = () => {
         <nav aria-label="Primary" className="ml-1 flex items-center gap-1 sm:ml-3 sm:gap-2">
           <Link to="/tools" aria-current={toolsActive ? "page" : undefined} className={navLinkClass(toolsActive)}>
             Tools
+          </Link>
+          <Link to="/resources" aria-current={resourcesActive ? "page" : undefined} className={navLinkClass(resourcesActive)}>
+            Resources
           </Link>
           <Link to="/usage" aria-current={usageActive ? "page" : undefined} className={navLinkClass(usageActive)}>
             Usage
