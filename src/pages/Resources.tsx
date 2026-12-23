@@ -15,7 +15,7 @@ const cardClass =
 const Resources = () => {
   useSEO(
     "Developer Resources — DevToolbox",
-    "A curated directory of best-in-class external developer tools: GitHub repo tools, IDEs, AI builders, design, API, performance, security, deployment and docs.",
+    "A curated directory of best-in-class external developer tools: GitHub repo tools, IDEs, AI development platforms, personal AI agents, free AI APIs, design, performance, security, deployment, docs and 2026 Dev Wrapped.",
     "/resources",
   );
 
