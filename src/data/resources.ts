@@ -22,6 +22,7 @@ export const resourceCategories = [
   "Security",
   "Packages & Dependencies",
   "DevOps & Labs",
+  "Deployment",
   "Data & Text",
   "Docs & Reference",
 ] as const;
@@ -101,6 +102,18 @@ export const resources: Resource[] = [
   // DevOps & Labs
   { name: "Killercoda", description: "Browser Linux, Docker and Kubernetes labs, no install.", url: "https://killercoda.com/", category: "DevOps & Labs" },
   { name: "Play with Docker", description: "Free temporary Docker playground in the browser.", url: "https://labs.play-with-docker.com/", category: "DevOps & Labs" },
+
+  // Deployment
+  { name: "Vercel", description: "Frontend and full-stack hosting with preview deployments per PR.", url: "https://vercel.com/", category: "Deployment" },
+  { name: "Cloudflare Pages", description: "Static and full-stack sites on Cloudflare's edge network.", url: "https://pages.cloudflare.com/", category: "Deployment" },
+  { name: "Cloudflare Workers", description: "Serverless functions running at the edge, close to users.", url: "https://workers.cloudflare.com/", category: "Deployment" },
+  { name: "GitHub Pages", description: "Free static hosting straight from a GitHub repository.", url: "https://pages.github.com/", category: "Deployment" },
+  { name: "Netlify", description: "Static and full-stack hosting with deploy previews and forms.", url: "https://www.netlify.com/", category: "Deployment" },
+  { name: "Render", description: "Web services, workers, cron and databases from a Git repo.", url: "https://render.com/", category: "Deployment" },
+  { name: "Railway", description: "Deploy full-stack apps and databases with minimal config.", url: "https://railway.com/", category: "Deployment" },
+  { name: "Fly.io", description: "Run containers close to users in regions worldwide.", url: "https://fly.io/", category: "Deployment" },
+  { name: "Firebase Hosting", description: "Fast static hosting with CDN, previews and custom domains.", url: "https://firebase.google.com/docs/hosting", category: "Deployment" },
+  { name: "Supabase", description: "Hosted Postgres backend with auth, storage and realtime.", url: "https://supabase.com/", category: "Deployment" },
 
   // Data & Text
   { name: "JSON Crack", description: "Visualise JSON, YAML, XML and CSV as interactive graphs.", url: "https://jsoncrack.com/", category: "Data & Text" },
