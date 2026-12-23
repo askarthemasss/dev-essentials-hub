@@ -10,11 +10,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/askarthemasss/dev-essentials-hub.git"
+    "url": "git+https://github.com/askarthemasss/devtoolbox.git"
   },
   "homepage": "https://devtoolbox-hub.pages.dev",
   "bugs": {
-    "url": "https://github.com/askarthemasss/dev-essentials-hub/issues"
+    "url": "https://github.com/askarthemasss/devtoolbox/issues"
   },
   "keywords": [
     "developer-tools",
