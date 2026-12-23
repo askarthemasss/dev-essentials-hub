@@ -267,3 +267,32 @@ test.describe("reduced motion", () => {
     expect(duration).toBeLessThan(0.01);
   });
 });
+
+test.describe("site footer", () => {
+  test("developer credit links to X, GitHub and portfolio", async ({ page }) => {
+    await page.goto("/");
+
+    const footer = page.locator("footer");
+    await expect(footer.getByRole("heading", { name: "Developer" })).toBeVisible();
+    await expect(footer.getByText("Built by Mohamed Askar A")).toBeVisible();
+
+    const xLink = footer.getByRole("link", { name: /@askarthemass on X/ });
+    await expect(xLink).toHaveAttribute("href", "https://x.com/askarthemass");
+    await expect(xLink).toHaveAttribute("target", "_blank");
+    await expect(xLink).toHaveAttribute("rel", /noreferrer/);
+
+    await expect(
+      footer.getByRole("link", { name: /@askarthemasss on GitHub/ }),
+    ).toHaveAttribute("href", "https://github.com/askarthemasss");
+    await expect(footer.getByRole("link", { name: /^Portfolio/ })).toHaveAttribute(
+      "href",
+      "https://askar-codes.vercel.app",
+    );
+    await expect(footer.getByRole("link", { name: /Source on GitHub/ })).toHaveAttribute(
+      "href",
+      "https://github.com/askarthemasss/devtoolbox",
+    );
+
+    await expectNoAccessibilityViolations(page);
+  });
+});
