@@ -117,6 +117,26 @@ await writeStaticRoute(
   })
 );
 
+const resourcesTitle = "Developer Resources — DevToolbox";
+const resourcesDescription =
+  "A curated directory of best-in-class external developer tools: GitHub repo tools, IDEs, AI builders, design, API, performance, security, deployment and docs.";
+await writeStaticRoute(
+  "resources",
+  withMetadata(homeHtml, {
+    title: resourcesTitle,
+    description: resourcesDescription,
+    url: `${siteUrl}/resources`,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: resourcesTitle,
+      url: `${siteUrl}/resources`,
+      description: resourcesDescription,
+      isPartOf: { "@type": "WebApplication", name: "DevToolbox", url: `${siteUrl}/` },
+    },
+  })
+);
+
 const usageTitle = "How to Use DevToolbox — Shortcuts, Privacy and Tips";
 const usageDescription = `Find tools, work with inputs and outputs, keep favorites, learn keyboard shortcuts and understand what stays in your browser across ${tools.length} developer tools.`;
 await writeStaticRoute(
@@ -163,6 +183,7 @@ for (const tool of tools) {
 const urls = [
   `<url><loc>${siteUrl}/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
   `<url><loc>${siteUrl}/tools</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>`,
+  `<url><loc>${siteUrl}/resources</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
   `<url><loc>${siteUrl}/usage</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>`,
   ...tools.map(
     (tool) =>
@@ -193,5 +214,5 @@ const notFoundHtml = withMetadata(homeHtml, {
 await fs.writeFile(path.join(distDir, "404.html"), notFoundHtml);
 
 console.log(
-  `SEO: generated metadata for ${tools.length} tools, /tools, /usage, sitemap.xml, robots.txt and 404.html`
+  `SEO: generated metadata for ${tools.length} tools, /tools, /resources, /usage, sitemap.xml, robots.txt and 404.html`
 );
