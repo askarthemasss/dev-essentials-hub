@@ -70,6 +70,8 @@ test.describe("copy and validation feedback", () => {
         configurable: true,
         value: { writeText: () => Promise.reject(new Error("denied")) },
       });
+      // The legacy fallback must fail too, or the copy genuinely succeeds.
+      document.execCommand = () => false;
     });
     await openTool(page, "json-formatter");
 
