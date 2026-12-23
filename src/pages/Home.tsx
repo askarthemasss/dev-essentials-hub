@@ -1,10 +1,11 @@
 import { useId, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, CloudOff, Command, ExternalLink, Search, ShieldCheck } from "lucide-react";
+import { ArrowRight, CloudOff, Command, Search, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import CategoryIndexPanel from "@/components/CategoryIndexPanel";
 import SectionHeading from "@/components/SectionHeading";
+import ResourceCard from "@/components/ResourceCard";
 import ToolLink from "@/components/ToolLink";
 import { popularTools } from "@/data/curated";
 import { resourceCategories, resources, wrappedResources } from "@/data/resources";
@@ -74,26 +75,10 @@ const Home = () => {
             <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {wrappedResources.map((resource) => (
                 <li key={resource.name} className="min-w-0">
-                  <a
-                    href={resource.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex min-h-[52px] min-w-0 flex-col gap-1 rounded-md border border-border bg-background px-3 py-2.5 transition-colors duration-150 hover:border-primary/70 hover:shadow-[0_0_18px_rgba(6,208,249,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                  >
-                    <span className="flex items-center gap-2 font-mono text-sm text-foreground">
-                      <span
-                        aria-hidden="true"
-                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-secondary font-mono text-[11px] font-bold"
-                        style={{ color: resource.logoColor ?? "inherit" }}
-                      >
-                        {resource.logo ?? "◆"}
-                      </span>
-                      {resource.name}
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                      <span className="sr-only">(opens in a new tab)</span>
-                    </span>
-                    <span className="text-xs leading-relaxed text-muted-foreground">{resource.description}</span>
-                  </a>
+                  <ResourceCard
+                    resource={resource}
+                    className="h-full bg-background hover:border-primary/70 hover:shadow-[0_0_18px_rgba(6,208,249,0.25)]"
+                  />
                 </li>
               ))}
             </ul>

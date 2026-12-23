@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ExternalLink, Search } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import ResourceCard from "@/components/ResourceCard";
 import { resourceCategories, resources } from "@/data/resources";
 import { useSEO } from "@/hooks/useSEO";
 import { githubRepoLinks, parseGitHubRepo } from "@/lib/githubRepoLinks";
@@ -175,23 +176,7 @@ const Resources = () => {
               <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {group.items.map((resource) => (
                   <li key={`${resource.category}-${resource.name}`} className="min-w-0">
-                    <a href={resource.url} target="_blank" rel="noopener noreferrer" className={cardClass}>
-                      <span className="flex items-center gap-2 font-mono text-sm text-foreground">
-                        {resource.logo && (
-                          <span
-                            aria-hidden="true"
-                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-secondary font-mono text-[11px] font-bold"
-                            style={{ color: resource.logoColor ?? "inherit" }}
-                          >
-                            {resource.logo}
-                          </span>
-                        )}
-                        {resource.name}
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                        <span className="sr-only">(opens in a new tab)</span>
-                      </span>
-                      <span className="text-xs leading-relaxed text-muted-foreground">{resource.description}</span>
-                    </a>
+                    <ResourceCard resource={resource} className="h-full bg-card hover:border-primary/50" />
                   </li>
                 ))}
               </ul>
