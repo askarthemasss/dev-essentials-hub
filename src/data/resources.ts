@@ -176,3 +176,15 @@ export const resources: Resource[] = [
 export const wrappedResources = resources.filter(
   (resource) => resource.category === wrappedCategory,
 );
+
+/**
+ * The Resources directory excludes the seasonal Wrapped entries: those live
+ * only in the homepage section (and Quick Open search) until 31 Jan 2027.
+ */
+export const directoryCategories = resourceCategories.filter(
+  (category) => category !== wrappedCategory,
+);
+
+export const directoryResources = resources.filter(
+  (resource) => resource.category !== wrappedCategory,
+);
