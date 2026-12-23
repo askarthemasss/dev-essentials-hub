@@ -5,14 +5,10 @@ import { loadEnv } from "vite";
 const root = process.cwd();
 const distDir = path.join(root, "dist");
 const fileEnv = loadEnv(process.env.NODE_ENV || "production", root, "");
-const vercelProductionUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "";
 const siteUrl = (
   process.env.VITE_SITE_URL ||
   fileEnv.VITE_SITE_URL ||
-  vercelProductionUrl ||
-  "https://devtoolbox-hub.vercel.app"
+  "https://devtoolbox-hub.pages.dev"
 ).replace(/\/+$/, "");
 const today = new Date().toISOString().slice(0, 10);
 
