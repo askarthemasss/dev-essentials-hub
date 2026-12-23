@@ -13,7 +13,7 @@ const SiteFooter = () => {
   return (
     <footer className="border-t border-border bg-card/40">
       <div className="mx-auto max-w-6xl px-4 py-10">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div className="min-w-0">
             <Link
               to="/"
@@ -58,7 +58,7 @@ const SiteFooter = () => {
             <ul className="mt-3 space-y-1">
               <li>
                 <a
-                  href="https://github.com/askarthemasss/dev-essentials-hub"
+                  href="https://github.com/askarthemasss/devtoolbox"
                   className={footerLinkClass}
                   target="_blank"
                   rel="noreferrer"
@@ -70,7 +70,7 @@ const SiteFooter = () => {
               </li>
               <li>
                 <a
-                  href="https://github.com/askarthemasss/dev-essentials-hub/blob/main/LICENSE"
+                  href="https://github.com/askarthemasss/devtoolbox/blob/main/LICENSE"
                   className={footerLinkClass}
                   target="_blank"
                   rel="noreferrer"
@@ -84,6 +84,51 @@ const SiteFooter = () => {
                 <Link to="/tools?view=favorites" className={footerLinkClass}>
                   Your favorites
                 </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="font-mono text-xs font-medium text-foreground">Developer</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              Built by Mohamed Askar A
+            </p>
+            <ul className="mt-1 space-y-1">
+              <li>
+                <a
+                  href="https://x.com/askarthemass"
+                  className={footerLinkClass}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  @askarthemass on X
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://github.com/askarthemasss"
+                  className={footerLinkClass}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  @askarthemasss on GitHub
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://askar-codes.vercel.app"
+                  className={footerLinkClass}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Portfolio
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
               </li>
             </ul>
           </div>

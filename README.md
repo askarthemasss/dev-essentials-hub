@@ -6,13 +6,13 @@
 
 JSON, YAML, Base64, JWTs, regex, colors, CSS, cron, subnets, hashes and more. Everything runs locally in your browser — no uploads, no accounts, no telemetry.
 
-[![CI](https://github.com/askarthemasss/dev-essentials-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/askarthemasss/dev-essentials-hub/actions/workflows/ci.yml)
+[![CI](https://github.com/askarthemasss/devtoolbox/actions/workflows/ci.yml/badge.svg)](https://github.com/askarthemasss/devtoolbox/actions/workflows/ci.yml)
 [![Live site](https://img.shields.io/badge/live-devtoolbox--hub.pages.dev-3ECF8E?style=flat)](https://devtoolbox-hub.pages.dev)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Node](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](.nvmrc)
 
-[**Open the app**](https://devtoolbox-hub.pages.dev) · [Report a bug](https://github.com/askarthemasss/dev-essentials-hub/issues/new?template=bug_report.yml) · [Request a tool](https://github.com/askarthemasss/dev-essentials-hub/issues/new?template=feature_request.yml)
+[**Open the app**](https://devtoolbox-hub.pages.dev) · [Report a bug](https://github.com/askarthemasss/devtoolbox/issues/new?template=bug_report.yml) · [Request a tool](https://github.com/askarthemasss/devtoolbox/issues/new?template=feature_request.yml)
 
 <img src="public/og-image.png" alt="DevToolbox — 129 free online developer tools" width="100%" />
 
@@ -74,8 +74,8 @@ No state-management library, database or API server — just React, local storag
 Requirements: **Node.js 22.12+** (Node 22 LTS, pinned in `.nvmrc`) and npm.
 
 ```sh
-git clone https://github.com/askarthemasss/dev-essentials-hub.git
-cd dev-essentials-hub
+git clone https://github.com/askarthemasss/devtoolbox.git
+cd devtoolbox
 nvm use          # optional, uses Node 22
 npm ci
 npm run dev
@@ -333,7 +333,7 @@ Contributions are welcome — new tools, bug fixes, accessibility improvements, 
 
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tool-authoring and PR guidelines.
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md).
-- Browse [good first issues](https://github.com/askarthemasss/dev-essentials-hub/labels/good%20first%20issue) or open a [tool request](https://github.com/askarthemasss/dev-essentials-hub/issues/new?template=feature_request.yml).
+- Browse [good first issues](https://github.com/askarthemasss/devtoolbox/labels/good%20first%20issue) or open a [tool request](https://github.com/askarthemasss/devtoolbox/issues/new?template=feature_request.yml).
 - Before opening a PR, run `npm run typecheck && npm run typecheck:e2e && npm run lint && npm test && npm run test:e2e`.
 
 Please report security issues privately rather than in a public issue. See [CONTRIBUTING.md#reporting-security-issues](CONTRIBUTING.md#reporting-security-issues).

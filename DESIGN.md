@@ -265,7 +265,7 @@ There are four surfaces, all wrapped by one sticky header and one footer:
 Rules:
 
 - The header is global: brand, `Tools` and `Usage` navigation with a current-page underline, and the quick-open trigger. Do not duplicate search fields there; search belongs on the homepage and the directory.
-- The footer closes every route with a one-line description, the privacy statement, and links to Home, All tools, Usage, GitHub, the MIT license and favourites.
+- The footer closes every route with a one-line description, the privacy statement, links to Home, All tools, Usage, GitHub, the MIT license and favourites, and a Developer credit linking to the author's X, GitHub profile and portfolio.
 - Every surface starts with `<main id="main-content" tabIndex={-1}>`, so `RouteFocus` can move focus after client-side navigation.
 - Breadcrumbs appear on the directory, usage guide and tool pages. The homepage is the root and has none.
 - The directory and tool pages are the only places that render the 129-tool catalogue. The homepage only renders a curated index and short lists; do not eagerly mount every tool card there.
@@ -418,7 +418,7 @@ The header carries no search field and no favourites toggle; those live on the h
 
 ### Site footer
 
-A `card/40` band with a top border on every route. Three columns at `lg`: the brand mark, a one-line description and the local-only statement; Explore links (Home, All tools, Usage); Project links (GitHub, MIT license, favourites). A bottom rule carries the copyright and the mono `129 tools · no account · no telemetry` line. External links open in a new tab, include `rel="noreferrer"` and announce `(opens in a new tab)` to screen readers. Footer links may be 14px but still need a 44px vertical hit area on touch.
+A `card/40` band with a top border on every route. Four columns at `lg` (two at `sm`): the brand mark, a one-line description and the local-only statement; Explore links (Home, All tools, Usage); Project links (GitHub, MIT license, favourites); Developer credit (“Built by Mohamed Askar A”) with X, GitHub profile and portfolio links. A bottom rule carries the copyright and the mono `129 tools · no account · no telemetry` line. External links open in a new tab, include `rel="noreferrer"` and announce `(opens in a new tab)` to screen readers. Footer links may be 14px but still need a 44px vertical hit area on touch.
 
 ### Homepage
 
