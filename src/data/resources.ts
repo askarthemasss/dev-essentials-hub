@@ -13,7 +13,9 @@ export interface Resource {
 export const resourceCategories = [
   "GitHub",
   "IDE & Playgrounds",
-  "AI Builders",
+  "AI Development Platforms",
+  "Personal AI Agents",
+  "Free AI APIs",
   "Diagrams & Whiteboard",
   "Design & Frontend",
   "API & Backend",
@@ -25,7 +27,10 @@ export const resourceCategories = [
   "Deployment",
   "Data & Text",
   "Docs & Reference",
+  "2026 Dev Wrapped (seasonal)",
 ] as const;
+
+export const wrappedCategory = "2026 Dev Wrapped (seasonal)";
 
 export const resources: Resource[] = [
   // GitHub — use the repo link generator above for per-repository links.
@@ -50,10 +55,34 @@ export const resources: Resource[] = [
   { name: "OneCompiler", description: "Run snippets across 100+ languages in one editor.", url: "https://onecompiler.com/", category: "IDE & Playgrounds" },
   { name: "GitHub Codespaces", description: "Full cloud dev environment for a repository.", url: "https://codespaces.new/", category: "IDE & Playgrounds" },
 
-  // AI Builders
-  { name: "v0", description: "Prompt to polished React and Next.js interfaces, deployable to Vercel.", url: "https://v0.app/", category: "AI Builders" },
-  { name: "Bolt.new", description: "Code-first AI builder that writes, runs and deploys in the browser.", url: "https://bolt.new/", category: "AI Builders" },
-  { name: "Lovable", description: "Describe a full-stack app; database, auth and publishing handled.", url: "https://lovable.dev/", category: "AI Builders" },
+  // AI Development Platforms
+  { name: "Google AI Studio", description: "Prompt, prototype and build apps with Gemini; get your Gemini API key here.", url: "https://aistudio.google.com/", category: "AI Development Platforms" },
+  { name: "Grok Build", description: "AI IDE and cloud coding agents, formerly Cursor.", url: "https://grok.com/build", category: "AI Development Platforms" },
+  { name: "Google Antigravity", description: "Google's agent-first IDE and development platform.", url: "https://antigravity.google/", category: "AI Development Platforms" },
+  { name: "Claude Code", description: "Anthropic's agentic coding tool for terminal, IDE and web.", url: "https://claude.com/product/claude-code", category: "AI Development Platforms" },
+  { name: "Muse", description: "OpenAI's coding agent for writing, reviewing and shipping code.", url: "https://openai.com/codex/", category: "AI Development Platforms" },
+  { name: "v0", description: "Prompt to polished React and Next.js interfaces, deployable to Vercel.", url: "https://v0.app/", category: "AI Development Platforms" },
+  { name: "Bolt.new", description: "Code-first AI builder that writes, runs and deploys in the browser.", url: "https://bolt.new/", category: "AI Development Platforms" },
+  { name: "Lovable", description: "Describe a full-stack app; database, auth and publishing handled.", url: "https://lovable.dev/", category: "AI Development Platforms" },
+
+  // Personal AI Agents
+  { name: "ChatGPT Dots", description: "Hosted always-on agent inside ChatGPT; included with paid ChatGPT plans.", url: "https://chatgpt.com/dots", category: "Personal AI Agents" },
+  { name: "Grok Bot", description: "Hosted team of always-on agents sharing a cloud computer; paid plans.", url: "https://grok.com/product/bot", category: "Personal AI Agents" },
+  { name: "Claude Duet", description: "Hosted proactive agent for email, calendar and work; paid Claude plans.", url: "https://claude.com/changelog/claude-duet-out-of-research-preview", category: "Personal AI Agents" },
+  { name: "Meta Muse", description: "Hosted personal AI agent in its app and WhatsApp; free tier available.", url: "https://muse.ai/", category: "Personal AI Agents" },
+  { name: "Gemini Task", description: "Hosted always-on agent in the Gemini app, formerly Spark; region and plan limits apply.", url: "https://gemini.google.com/", category: "Personal AI Agents" },
+  { name: "OpenClaw", description: "Open-source personal AI agent you run and self-host yourself.", url: "https://openclaw.ai/", category: "Personal AI Agents" },
+  { name: "Hermes Agent", description: "Open-source agent framework you self-host with your own model keys.", url: "https://hermesagent.com/", category: "Personal AI Agents" },
+
+  // Free AI APIs — limits change often; check each console before building on them.
+  { name: "Groq", description: "Free API key, no card, for very fast open-model inference; check current limits.", url: "https://console.groq.com/", category: "Free AI APIs" },
+  { name: "Gemini API (AI Studio)", description: "Free tier for Gemini models via AI Studio, no card; check per-model limits.", url: "https://aistudio.google.com/", category: "Free AI APIs" },
+  { name: "OpenRouter", description: "One key for many models; models tagged :free cost nothing, with daily caps.", url: "https://openrouter.ai/", category: "Free AI APIs" },
+  { name: "Cloudflare Workers AI", description: "Free daily Neuron allowance for open models called from a Worker.", url: "https://developers.cloudflare.com/workers-ai/", category: "Free AI APIs" },
+  { name: "SambaNova Cloud", description: "Free tier on big open models, small daily cap; check current limits.", url: "https://cloud.sambanova.ai/", category: "Free AI APIs" },
+  { name: "Mistral AI", description: "Free Experiment plan for Mistral models; phone verification may apply.", url: "https://console.mistral.ai/", category: "Free AI APIs" },
+  { name: "Cohere", description: "Free trial API key with a monthly call allowance; check current limits.", url: "https://dashboard.cohere.com/", category: "Free AI APIs" },
+  { name: "Cerebras", description: "Fast inference trial; card may be required, not a permanent free tier.", url: "https://cloud.cerebras.ai/", category: "Free AI APIs" },
 
   // Diagrams & Whiteboard
   { name: "Excalidraw", description: "Hand-drawn architecture sketches and whiteboards.", url: "https://excalidraw.com/", category: "Diagrams & Whiteboard" },
@@ -127,4 +156,17 @@ export const resources: Resource[] = [
   { name: "MDN Web Docs", description: "The web platform reference for HTML, CSS and JavaScript.", url: "https://developer.mozilla.org/", category: "Docs & Reference" },
   { name: "DevDocs", description: "100+ API docs in one fast, searchable, offline-capable UI.", url: "https://devdocs.io/", category: "Docs & Reference" },
   { name: "roadmap.sh", description: "Learning roadmaps by role and skill.", url: "https://roadmap.sh/", category: "Docs & Reference" },
+
+  // 2026 Dev Wrapped (seasonal) — official where marked; unofficial ones labelled.
+  { name: "Google AI Studio Wrapped", description: "Official: your 2026 in Google AI Studio, as a shareable story.", url: "https://ai.studio/wrapped", category: "2026 Dev Wrapped (seasonal)" },
+  { name: "WakaTime Wrapped", description: "Official: your coding year from WakaTime; yearly stats release in January.", url: "https://wakatime.com/wrapped", category: "2026 Dev Wrapped (seasonal)" },
+  { name: "Lovable Wrapped", description: "Official, in-app: check your Lovable account or email for your Wrapped.", url: "https://lovable.dev/", category: "2026 Dev Wrapped (seasonal)" },
+  { name: "Vercel Wrapped", description: "Official, in-app: check your Vercel account or email for your Wrapped.", url: "https://vercel.com/", category: "2026 Dev Wrapped (seasonal)" },
+  { name: "Git Wrapped", description: "Unofficial: popular GitHub year-in-review from your public activity.", url: "https://git-wrapped.com/", category: "2026 Dev Wrapped (seasonal)" },
+  { name: "GitHub Wrapped", description: "Unofficial, open-source: your GitHub year as a story.", url: "https://github-wrapped-red.vercel.app/", category: "2026 Dev Wrapped (seasonal)" },
+  { name: "DevWrapped.26", description: "Unofficial: build your 2026 dev recap, with manual and LeetCode stats.", url: "https://dev-wrapped-26.vercel.app/", category: "2026 Dev Wrapped (seasonal)" },
 ];
+
+export const wrappedResources = resources.filter(
+  (resource) => resource.category === wrappedCategory,
+);
