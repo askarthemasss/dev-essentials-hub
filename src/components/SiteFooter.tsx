@@ -58,7 +58,7 @@ const SiteFooter = () => {
             <ul className="mt-3 space-y-1">
               <li>
                 <a
-                  href="https://github.com/askarthemasss/dev-essentials-hub"
+                  href="https://github.com/askarthemasss/devtoolbox"
                   className={footerLinkClass}
                   target="_blank"
                   rel="noreferrer"
@@ -70,7 +70,7 @@ const SiteFooter = () => {
               </li>
               <li>
                 <a
-                  href="https://github.com/askarthemasss/dev-essentials-hub/blob/main/LICENSE"
+                  href="https://github.com/askarthemasss/devtoolbox/blob/main/LICENSE"
                   className={footerLinkClass}
                   target="_blank"
                   rel="noreferrer"

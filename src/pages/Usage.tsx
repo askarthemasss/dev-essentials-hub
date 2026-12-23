@@ -404,7 +404,7 @@ const Usage = () => {
           <p className="text-xs text-muted-foreground">
             Still stuck? Open the{" "}
             <a
-              href="https://github.com/askarthemasss/dev-essentials-hub/issues"
+              href="https://github.com/askarthemasss/devtoolbox/issues"
               className={helpLinkClass}
               target="_blank"
               rel="noreferrer"
