@@ -8,7 +8,7 @@ import SectionHeading from "@/components/SectionHeading";
 import ResourceCard from "@/components/ResourceCard";
 import ToolLink from "@/components/ToolLink";
 import { popularTools } from "@/data/curated";
-import { resourceCategories, resources, wrappedResources } from "@/data/resources";
+import { directoryCategories, directoryResources, wrappedResources } from "@/data/resources";
 import { isWrappedSeason } from "@/lib/wrapped";
 import { tools, type Tool } from "@/data/tools";
 import { useRecentTools } from "@/hooks/useRecentTools";
@@ -214,7 +214,7 @@ const Home = () => {
                 Beyond the workbench
               </h2>
               <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
-                {resources.length} curated external tools across {resourceCategories.length}{" "}
+                {directoryResources.length} curated external tools across {directoryCategories.length}{" "}
                 categories — GitHub repo tools, IDEs, AI development platforms, personal AI
                 agents, free AI APIs, design, performance, security and deployment — plus a
                 generator that turns one repo URL into every tool link

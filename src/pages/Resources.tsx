@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { ExternalLink, Search } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ResourceCard from "@/components/ResourceCard";
-import { resourceCategories, resources } from "@/data/resources";
+import { directoryCategories, directoryResources } from "@/data/resources";
 import { useSEO } from "@/hooks/useSEO";
 import { githubRepoLinks, parseGitHubRepo } from "@/lib/githubRepoLinks";
 import { cn } from "@/lib/utils";
@@ -16,7 +16,7 @@ const cardClass =
 const Resources = () => {
   useSEO(
     "Developer Resources — DevToolbox",
-    "A curated directory of best-in-class external developer tools: GitHub repo tools, IDEs, AI development platforms, personal AI agents, free AI APIs, design, performance, security, deployment, docs and 2026 Dev Wrapped.",
+    "A curated directory of best-in-class external developer tools: GitHub repo tools, IDEs, AI development platforms, personal AI agents, free AI APIs, design, performance, security, deployment and docs.",
     "/resources",
   );
 
@@ -30,7 +30,7 @@ const Resources = () => {
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return resources.filter((resource) => {
+    return directoryResources.filter((resource) => {
       if (category !== "All" && resource.category !== category) return false;
       if (!needle) return true;
       return `${resource.name} ${resource.description} ${resource.category}`
@@ -41,7 +41,7 @@ const Resources = () => {
 
   const grouped = useMemo(
     () =>
-      resourceCategories
+      directoryCategories
         .map((name) => ({ name, items: visible.filter((r) => r.category === name) }))
         .filter((group) => group.items.length > 0),
     [visible],
@@ -64,7 +64,7 @@ const Resources = () => {
               you are trying to get done. Every link is the official site and opens in a new tab.
             </p>
             <p className="mt-4 font-mono text-xs text-muted-foreground">
-              {resources.length} external resources · {resourceCategories.length} categories
+              {directoryResources.length} external resources · {directoryCategories.length} categories
             </p>
           </div>
         </div>
@@ -141,7 +141,7 @@ const Resources = () => {
         </div>
 
         <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Filter by category">
-          {["All", ...resourceCategories].map((name) => (
+          {["All", ...directoryCategories].map((name) => (
             <button
               key={name}
               type="button"
@@ -160,7 +160,7 @@ const Resources = () => {
         </div>
 
         <p className="mt-4 font-mono text-xs text-muted-foreground" aria-live="polite">
-          {visible.length} of {resources.length} resources
+          {visible.length} of {directoryResources.length} resources
         </p>
 
         {grouped.length === 0 ? (
