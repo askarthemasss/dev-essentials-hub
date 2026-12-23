@@ -9,6 +9,7 @@ import ResourceCard from "@/components/ResourceCard";
 import ToolLink from "@/components/ToolLink";
 import { popularTools } from "@/data/curated";
 import { directoryCategories, directoryResources, wrappedResources } from "@/data/resources";
+import { skillCategories, skills } from "@/data/skills";
 import { isWrappedSeason } from "@/lib/wrapped";
 import { tools, type Tool } from "@/data/tools";
 import { useRecentTools } from "@/hooks/useRecentTools";
@@ -223,6 +224,25 @@ const Home = () => {
             </div>
             <Link to="/resources" className={`${guideLinkClass} mt-4 shrink-0 sm:mt-0`}>
               Browse resources
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+
+        <section aria-labelledby="skills-heading" className="mt-4 rounded-lg border border-border bg-card p-5 sm:p-6">
+          <div className="sm:flex sm:items-center sm:justify-between sm:gap-6">
+            <div className="min-w-0">
+              <h2 id="skills-heading" className="font-mono text-base font-bold text-foreground">
+                Agent skills, from the source
+              </h2>
+              <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
+                {skills.length} popular skills across {skillCategories.length} categories, from
+                official publishers only, each with its exact GitHub URL and a copyable install
+                command. Fake skills copy popular names, so verify the publisher before installing.
+              </p>
+            </div>
+            <Link to="/skills" className={`${guideLinkClass} mt-4 shrink-0 sm:mt-0`}>
+              Browse skills
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
