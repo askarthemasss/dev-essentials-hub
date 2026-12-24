@@ -68,5 +68,6 @@ export const securityTools: SecurityTool[] = [
 
   { name: "NeMo Guardrails", description: "NVIDIA's programmable guardrails for LLM and agent apps, including tool-call and tool-result validation for MCP.", url: "https://github.com/NVIDIA/NeMo-Guardrails", publisher: "NVIDIA (official)", category: "AI & agent", badge: "Free · open source", command: "pip install nemoguardrails" },
   { name: "PurpleLlama", description: "Meta's open safety stack: Llama Guard, Prompt Guard for injection detection, and LlamaFirewall for agent runs.", url: "https://github.com/meta-llama/PurpleLlama", publisher: "Meta (official)", category: "AI & agent", badge: "Free · open weights" },
+  { name: "NVIDIA SkillSpector", description: "Review AI agent skills before installation for malicious or over-permissioned behaviour, from NVIDIA.", url: "https://github.com/NVIDIA/SkillSpector/blob/main/skills/skill-inspector/SKILL.md", publisher: "NVIDIA (official)", category: "AI & agent", badge: "Free · open source" },
   { name: "Snyk Agent Scan", description: "Scan MCP servers and agent skills for tool poisoning, tool shadowing and hidden instructions before you install them.", url: "https://github.com/snyk/agent-scan", publisher: "Snyk (official)", category: "AI & agent", badge: "Free · open source", command: "uvx snyk-agent-scan@latest" },
 ];

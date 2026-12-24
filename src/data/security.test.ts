@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ghSecureCommands, securityCategories, securityChecklist, securityTools } from "./security";
 
 describe("security directory", () => {
-  it("lists 19 tools across 7 categories", () => {
-    expect(securityTools).toHaveLength(19);
+  it("lists 20 tools across 7 categories", () => {
+    expect(securityTools).toHaveLength(20);
     expect(securityCategories).toHaveLength(7);
     for (const category of securityCategories) {
       expect(securityTools.some((t) => t.category === category)).toBe(true);

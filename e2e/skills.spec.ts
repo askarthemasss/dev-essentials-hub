@@ -27,7 +27,7 @@ test.describe("skills directory", () => {
     await page.getByRole("button", { name: "All", exact: true }).click();
     await page.getByLabel("Search skills").fill("supabase");
     await expect(page.getByRole("link", { name: /Supabase Agent Skills/ })).toBeVisible();
-    await expect(page.getByText("1 of 32 skills")).toBeVisible();
+    await expect(page.getByText("1 of 33 skills")).toBeVisible();
   });
 
   test("copy install command writes the exact URL command", async ({ page, context }) => {

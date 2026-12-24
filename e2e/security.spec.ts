@@ -27,7 +27,7 @@ test.describe("security directory", () => {
     await page.getByRole("button", { name: "All", exact: true }).click();
     await page.getByLabel("Search security tools").fill("trufflehog");
     await expect(page.getByRole("link", { name: /TruffleHog/ })).toBeVisible();
-    await expect(page.getByText("1 of 19 tools")).toBeVisible();
+    await expect(page.getByText("1 of 20 tools")).toBeVisible();
   });
 
   test("copy command writes the exact command", async ({ page, context }) => {

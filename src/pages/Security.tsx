@@ -62,7 +62,7 @@ const ToolCard = ({ tool }: { tool: SecurityTool }) => (
 const Security = () => {
   useSEO(
     "Security Tools — DevToolbox",
-    "Secure your repo in two minutes with gh secure, plus 19 official security tools: secret scanning, code scanning, dependencies, containers, web testing and AI agent security.",
+    "Secure your repo in two minutes with gh secure, plus 20 official security tools: secret scanning, code scanning, dependencies, containers, web testing and AI agent security.",
     "/security",
   );
 
@@ -147,7 +147,7 @@ const Security = () => {
               href="https://github.com/GitHubSecurityLab/gh-secure"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               gh secure
             </a>{" "}
@@ -214,7 +214,7 @@ const Security = () => {
             the{" "}
             <Link
               to="/skills"
-              className="text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Skills directory
             </Link>
