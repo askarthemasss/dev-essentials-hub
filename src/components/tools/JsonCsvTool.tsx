@@ -33,10 +33,14 @@ const JsonCsvTool = () => {
         return { output: Papa.unparse({ fields: columns, data }, { quotes: (value) => value === "" }), error: "" };
       }
 
-      const parsed = Papa.parse<Record<string, string>>(input.replace(/\r?\n$/, ""), {
-        header: true,
-        skipEmptyLines: false,
-      });
+      const csv = input.replace(/\r?\n$/, "");
+      const parseOptions = { header: true, skipEmptyLines: false } as const;
+      let parsed = Papa.parse<Record<string, string>>(csv, parseOptions);
+      // Papa cannot auto-detect a delimiter when the CSV has only one
+      // column. Treat it as comma-separated instead of rejecting valid rows.
+      if (parsed.errors.some((error) => error.code === "UndetectableDelimiter")) {
+        parsed = Papa.parse<Record<string, string>>(csv, { ...parseOptions, delimiter: "," });
+      }
       if (parsed.errors.length > 0) {
         return { output: "", error: `Invalid CSV: ${parsed.errors[0].message}. Check delimiters and quoted fields.` };
       }
