@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { expectNoAccessibilityViolations, expectNamedControls, openTool } from "./helpers";
 
 const searchTools = (page: import("@playwright/test").Page) =>
-  page.getByRole("combobox", { name: "Search tools and resources" });
+  page.getByRole("combobox", { name: "Search tools, resources and skills" });
 
 test.describe("catalogue shell", () => {
   test("quick search is visible, labelled and returns focus on Escape", async ({ page }) => {

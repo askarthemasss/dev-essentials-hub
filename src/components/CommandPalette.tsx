@@ -1,8 +1,9 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { BookOpen, ExternalLink, Globe, Home, LayoutGrid } from "lucide-react";
+import { BookOpen, ExternalLink, Globe, Home, LayoutGrid, Sparkles } from "lucide-react";
 import { tools } from "@/data/tools";
 import { resources } from "@/data/resources";
+import { skills } from "@/data/skills";
 import { dedupeResources, quickOpenResourceValue } from "@/lib/quickOpen";
 import { OPEN_COMMAND_PALETTE_EVENT } from "@/lib/commandPalette";
 import {
@@ -35,6 +36,13 @@ const pages = [
     description: "Curated external tools by category",
     to: "/resources",
     icon: Globe,
+  },
+  {
+    id: "skills",
+    name: "Agent skills",
+    description: "Popular skills from official publishers",
+    to: "/skills",
+    icon: Sparkles,
   },
   {
     id: "usage",
@@ -142,14 +150,14 @@ const CommandPalette = () => {
       onCloseAutoFocus={handleCloseAutoFocus}
     >
       <CommandInput
-        aria-label="Search tools and resources"
-        placeholder={`Search ${tools.length} tools and ${quickOpenResources.length} resources…`}
+        aria-label="Search tools, resources and skills"
+        placeholder={`Search ${tools.length} tools, ${quickOpenResources.length} resources and ${skills.length} skills…`}
         autoComplete="off"
         spellCheck={false}
       />
       <CommandList>
         <CommandEmpty className="px-4 py-8 text-center text-sm text-muted-foreground">
-          No tools or resources match that search. Try a shorter term.
+          No tools, resources or skills match that search. Try a shorter term.
         </CommandEmpty>
         <CommandGroup heading="All tools">
           {tools.map((tool) => {
@@ -192,6 +200,25 @@ const CommandPalette = () => {
             </CommandItem>
           ))}
         </CommandGroup>
+        <CommandGroup heading="Skills">
+          {skills.map((skill) => (
+            <CommandItem
+              key={`${skill.name}|${skill.url}`}
+              value={`${skill.name} ${skill.description} ${skill.category} ${skill.publisher} skill agent`}
+              onSelect={() => handleOpenResource(skill.url)}
+              className="cursor-pointer gap-2"
+            >
+              <Sparkles
+                className="h-4 w-4 shrink-0 text-primary group-data-[selected=true]:text-primary-foreground"
+                aria-hidden="true"
+              />
+              <span className="min-w-0 flex-1 truncate font-mono text-sm">{skill.name}</span>
+              <span className="hidden shrink-0 text-xs text-muted-foreground group-data-[selected=true]:text-primary-foreground/80 sm:inline">
+                {skill.category} · Skill
+              </span>
+            </CommandItem>
+          ))}
+        </CommandGroup>
         <CommandGroup heading="Pages">
           {pages.map((page) => {
             const Icon = page.icon;
@@ -216,7 +243,7 @@ const CommandPalette = () => {
         </CommandGroup>
       </CommandList>
       <div className="flex items-center justify-between gap-3 border-t border-border px-3 py-2 text-[11px] text-muted-foreground">
-        <span>{tools.length} tools · {quickOpenResources.length} resources</span>
+        <span>{tools.length} tools · {quickOpenResources.length} resources · {skills.length} skills</span>
         <span className="sm:hidden">Type to filter, tap to open</span>
         <span className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
           <kbd className="rounded border border-border bg-secondary px-1 font-mono text-foreground">↑</kbd>
