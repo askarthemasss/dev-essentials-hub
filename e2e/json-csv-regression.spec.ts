@@ -1,0 +1,24 @@
+import { expect, test } from "@playwright/test";
+import { openTool } from "./helpers";
+
+test("JSON CSV direction changes preserve later columns and empty cells", async ({ page }) => {
+  await openTool(page, "json-csv");
+  const input = page.locator("textarea").nth(0);
+  const output = page.locator("textarea").nth(1);
+  await input.fill('[{"id":1},{"id":2,"email":"example@example.test"},{}]');
+  await expect(output).toHaveValue(/^id,email\r?\n1,""\r?\n2,example@example.test\r?\n"",""$/);
+  await page.getByRole("button", { name: "CSV → JSON" }).click();
+  expect(JSON.parse(await output.inputValue())).toEqual([
+    { id: "1", email: "" }, { id: "2", email: "example@example.test" }, { id: "", email: "" },
+  ]);
+  await page.getByRole("button", { name: "JSON → CSV" }).click();
+  await input.fill('[{"id":null}, {"id":""}, {"id":3}]');
+  await page.getByRole("button", { name: "CSV → JSON" }).click();
+  expect(JSON.parse(await output.inputValue())).toEqual([{ id: "" }, { id: "" }, { id: "3" }]);
+  await page.getByRole("button", { name: "JSON → CSV" }).click();
+  await input.fill('[{"nested":{"a":1}}]');
+  await expect(page.getByRole("alert")).toContainText("Flatten nested objects and arrays");
+  await expect(output).toHaveValue("");
+  await input.fill('[{"id":1},42]');
+  await expect(page.getByRole("alert")).toContainText("array of objects");
+});

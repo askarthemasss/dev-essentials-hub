@@ -17,16 +17,25 @@ const JsonCsvTool = () => {
     try {
       if (mode === "toCsv") {
         const parsed: unknown = JSON.parse(input);
-        if (!Array.isArray(parsed) || parsed.length === 0) {
+        if (!Array.isArray(parsed) || parsed.length === 0 || !parsed.every(isRecord)) {
           return { output: "", error: "JSON input must be a non-empty array of objects." };
         }
-        const rows = parsed.map((row) => (isRecord(row) ? row : { value: row }));
-        return { output: Papa.unparse(rows), error: "" };
+        const columns = [...new Set(parsed.flatMap((row) => Object.keys(row)))];
+        if (!columns.length) {
+          return { output: "", error: "JSON input must contain at least one object key." };
+        }
+        if (parsed.some((row) => Object.values(row).some((value) =>
+          value !== null && typeof value === "object"))) {
+          return { output: "", error: "CSV supports scalar cell values only. Flatten nested objects and arrays before converting." };
+        }
+        const data = parsed.map((row) => columns.map((key) =>
+          Object.prototype.hasOwnProperty.call(row, key) && row[key] != null ? String(row[key]) : ""));
+        return { output: Papa.unparse({ fields: columns, data }, { quotes: (value) => value === "" }), error: "" };
       }
 
-      const parsed = Papa.parse<Record<string, string>>(input, {
+      const parsed = Papa.parse<Record<string, string>>(input.replace(/\r?\n$/, ""), {
         header: true,
-        skipEmptyLines: "greedy",
+        skipEmptyLines: false,
       });
       if (parsed.errors.length > 0) {
         return { output: "", error: `Invalid CSV: ${parsed.errors[0].message}. Check delimiters and quoted fields.` };
@@ -49,6 +58,7 @@ const JsonCsvTool = () => {
   };
 
   return (
+    <div className="space-y-3">
     <DualPane
       input={input}
       output={output}
@@ -68,6 +78,8 @@ const JsonCsvTool = () => {
         </>
       }
     />
+    <p className="text-xs text-muted-foreground">CSV contains text cells only. All object keys are converted in first-seen order; missing keys, null and empty values become blank cells. Numbers and booleans are returned as strings when converting back to JSON.</p>
+    </div>
   );
 };
 
