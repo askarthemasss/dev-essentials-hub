@@ -38,6 +38,7 @@ const skill = (
 export const skills: Skill[] = [
   skill("Cloudflare security-audit", "Full-repo security audit with independent finding checks, findings.json and SARIF output.", "https://github.com/cloudflare/security-audit-skill", "Cloudflare (official)", "Security"),
   skill("Trail of Bits Skills", "Security research skills from the audit firm: static analysis, differential review and variant analysis.", "https://github.com/trailofbits/skills", "Trail of Bits (official)", "Security"),
+  skill("NVIDIA SkillSpector", "Review AI agent skills before installation for malicious or over-permissioned behaviour.", "https://github.com/NVIDIA/SkillSpector/blob/main/skills/skill-inspector/SKILL.md", "NVIDIA (official)", "Security"),
   skill("Semgrep", "Fast pattern-based security scanning; presents the scan plan for approval before running.", "https://github.com/trailofbits/skills/tree/main/plugins/static-analysis/skills/semgrep", "Trail of Bits (official)", "Security"),
 
   skill("Superpowers", "Spec, plan, test-first build and subagent review as one composable workflow.", "https://github.com/obra/superpowers", "obra", "Agent workflow"),

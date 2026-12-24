@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 const navLinkClass = (active: boolean) =>
   cn(
-    "touch-target-y inline-flex h-9 items-center border-b-2 px-2 text-xs font-medium",
+    "touch-target-y inline-flex h-9 shrink-0 items-center whitespace-nowrap border-b-2 px-2 text-xs font-medium",
     "transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
     active
       ? "border-primary text-foreground"
@@ -18,11 +18,12 @@ const SiteHeader = () => {
   const toolsActive = pathname === "/tools" || pathname.startsWith("/tool/");
   const resourcesActive = pathname === "/resources";
   const skillsActive = pathname === "/skills";
+  const securityActive = pathname === "/security";
   const usageActive = pathname === "/usage";
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-card/90 backdrop-blur-md">
-      <div className="mx-auto flex h-[52px] max-w-6xl items-center gap-2 px-4 sm:gap-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 px-4 py-1.5 sm:h-[52px] sm:flex-nowrap sm:gap-4 sm:py-0">
         <Link
           to="/"
           aria-label="DevToolbox home"
@@ -32,7 +33,10 @@ const SiteHeader = () => {
           <span className="hidden font-mono text-base font-bold sm:inline">DevToolbox</span>
         </Link>
 
-        <nav aria-label="Primary" className="ml-1 flex items-center gap-1 sm:ml-3 sm:gap-2">
+        <nav
+          aria-label="Primary"
+          className="order-3 flex w-full min-w-0 items-center gap-1 overflow-x-auto scrollbar-hide sm:order-none sm:ml-3 sm:w-auto sm:gap-2 sm:overflow-visible"
+        >
           <Link to="/tools" aria-current={toolsActive ? "page" : undefined} className={navLinkClass(toolsActive)}>
             Tools
           </Link>
@@ -41,6 +45,9 @@ const SiteHeader = () => {
           </Link>
           <Link to="/skills" aria-current={skillsActive ? "page" : undefined} className={navLinkClass(skillsActive)}>
             Skills
+          </Link>
+          <Link to="/security" aria-current={securityActive ? "page" : undefined} className={navLinkClass(securityActive)}>
+            Security
           </Link>
           <Link to="/usage" aria-current={usageActive ? "page" : undefined} className={navLinkClass(usageActive)}>
             Usage

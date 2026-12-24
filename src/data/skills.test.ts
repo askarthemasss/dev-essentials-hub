@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { skillCategories, skills } from "./skills";
 
 describe("skills directory", () => {
-  it("lists 32 skills across 8 categories", () => {
-    expect(skills).toHaveLength(32);
+  it("lists 33 skills across 8 categories", () => {
+    expect(skills).toHaveLength(33);
     expect(skillCategories).toHaveLength(8);
     for (const category of skillCategories) {
       expect(skills.some((s) => s.category === category)).toBe(true);

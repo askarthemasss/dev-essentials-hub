@@ -370,7 +370,7 @@ Do not put the full 129-tool grid on the homepage. Do not add a second global na
 - Spacing follows a **4px base**: 4, 8, 12, 16, 24, 32, 40, 64. Use 8px between tool cards; 12–16px inside compact controls; 24px between tool sections.
 - Tool grid: 2 columns below 640px, 3 at `sm`, 4 at `md`, 5 at `lg` and above. Cards are 52px tall with 8px gaps. This grid belongs to the directory, not the homepage.
 - The category row scrolls horizontally below `lg` and wraps at `lg` and above, so every category is visible without a hidden scroll gesture.
-- The sticky header is 52px tall, uses `bg-card/90`, `backdrop-blur-md` and a bottom border. It must not cover a focused element; add scroll margin when linking to in-page anchors.
+- The sticky header is 52px tall from `sm` up and wraps the primary nav onto a second row below `sm` so five links plus quick-open never overflow 360px; it uses `bg-card/90`, `backdrop-blur-md` and a bottom border. It must not cover a focused element; add scroll margin when linking to in-page anchors.
 - Homepage and guide section rules are full-width 1px `border` lines with 20–24px of space below, not enclosed cards. Reserve panels for the category index, the privacy band and the guide CTA.
 - Prefer flex/grid over JS measurement. Do not read `offsetWidth`, `getBoundingClientRect` or `scrollTop` during render.
 
@@ -412,9 +412,9 @@ Motion exists to explain a state change, not to decorate.
 
 ### Site header
 
-Sticky at 52px with `bg-card/90`, `backdrop-blur-md`, a bottom `border` and a 1152px container. Left: the 24px DevToolbox brand mark — a cyan tile with a dark terminal prompt — plus the mono `wordmark`, hidden below `sm` so the nav fits. Centre-left: `Tools` and `Usage` links with a 2px current-page underline in `primary` and `aria-current="page"`. Right: the visible quick-open trigger with a decorative `⌘&nbsp;K` keycap.
+Sticky, 52px from `sm` up and two rows below `sm` (brand + quick-open, then the nav), with `bg-card/90`, `backdrop-blur-md`, a bottom `border` and a 1152px container. Left: the 24px DevToolbox brand mark — a cyan tile with a dark terminal prompt — plus the mono `wordmark`, hidden below `sm` so the nav fits. Centre-left: `Tools`, `Resources`, `Skills`, `Security` and `Usage` links with a 2px current-page underline in `primary` and `aria-current="page"`. Right: the visible quick-open trigger with a decorative `⌘&nbsp;K` keycap.
 
-The header carries no search field and no favourites toggle; those live on the homepage and directory. Navigation links keep a 44px hit area on coarse pointers, a visible focus ring, and enough gap at 360px that the wordmark may disappear before the links wrap.
+The header carries no search field and no favourites toggle; those live on the homepage and directory. Navigation links keep a 44px hit area on coarse pointers, a visible focus ring, and no horizontal overflow at 360px: the wordmark hides below `sm` and the nav wraps to its own row instead of pushing quick-open off screen.
 
 ### Site footer
 

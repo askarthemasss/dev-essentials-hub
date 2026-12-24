@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { expectNoAccessibilityViolations, expectNamedControls, openTool } from "./helpers";
 
 const searchTools = (page: import("@playwright/test").Page) =>
-  page.getByRole("combobox", { name: "Search tools, resources and skills" });
+  page.getByRole("combobox", { name: "Search tools, resources, skills and security tools" });
 
 test.describe("catalogue shell", () => {
   test("quick search is visible, labelled and returns focus on Escape", async ({ page }) => {
@@ -215,6 +215,30 @@ test.describe("mobile controls", () => {
     const starBox = await star.boundingBox();
     expect(starBox?.width ?? 0).toBeGreaterThanOrEqual(44);
     expect(starBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test("header nav and quick open fit 360px without overflow", async ({ page }) => {
+    await page.goto("/security");
+
+    for (const name of ["Tools", "Resources", "Skills", "Security", "Usage"]) {
+      const link = page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name });
+      await expect(link).toBeVisible();
+      const box = await link.boundingBox();
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360);
+    }
+
+    const quickOpen = page.getByRole("button", { name: /Quick open/ });
+    await expect(quickOpen).toBeVisible();
+    const quickBox = await quickOpen.boundingBox();
+    expect(quickBox?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(quickBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+    expect((quickBox?.x ?? 0) + (quickBox?.width ?? 0)).toBeLessThanOrEqual(360);
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

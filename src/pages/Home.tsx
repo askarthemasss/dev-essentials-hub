@@ -10,6 +10,7 @@ import ToolLink from "@/components/ToolLink";
 import { popularTools } from "@/data/curated";
 import { directoryCategories, directoryResources, wrappedResources } from "@/data/resources";
 import { skillCategories, skills } from "@/data/skills";
+import { securityCategories, securityTools } from "@/data/security";
 import { isWrappedSeason } from "@/lib/wrapped";
 import { tools, type Tool } from "@/data/tools";
 import { useRecentTools } from "@/hooks/useRecentTools";
@@ -243,6 +244,25 @@ const Home = () => {
             </div>
             <Link to="/skills" className={`${guideLinkClass} mt-4 shrink-0 sm:mt-0`}>
               Browse skills
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+
+        <section aria-labelledby="security-heading" className="mt-4 rounded-lg border border-border bg-card p-5 sm:p-6">
+          <div className="sm:flex sm:items-center sm:justify-between sm:gap-6">
+            <div className="min-w-0">
+              <h2 id="security-heading" className="font-mono text-base font-bold text-foreground">
+                Secure your repo in two minutes
+              </h2>
+              <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
+                {securityTools.length} official security tools across {securityCategories.length}{" "}
+                categories, led by gh secure from GitHub Security Lab, plus a repo security
+                checklist you can tick off in your browser.
+              </p>
+            </div>
+            <Link to="/security" className={`${guideLinkClass} mt-4 shrink-0 sm:mt-0`}>
+              Browse security
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
