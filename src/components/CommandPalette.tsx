@@ -1,9 +1,10 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { BookOpen, ExternalLink, Globe, Home, LayoutGrid, Sparkles } from "lucide-react";
+import { BookOpen, ExternalLink, Globe, Home, LayoutGrid, ShieldCheck, Sparkles } from "lucide-react";
 import { tools } from "@/data/tools";
 import { resources } from "@/data/resources";
 import { skills } from "@/data/skills";
+import { securityTools } from "@/data/security";
 import { dedupeResources, quickOpenResourceValue } from "@/lib/quickOpen";
 import { OPEN_COMMAND_PALETTE_EVENT } from "@/lib/commandPalette";
 import {
@@ -43,6 +44,13 @@ const pages = [
     description: "Popular skills from official publishers",
     to: "/skills",
     icon: Sparkles,
+  },
+  {
+    id: "security",
+    name: "Security tools",
+    description: "Secure your repo, code and agents",
+    to: "/security",
+    icon: ShieldCheck,
   },
   {
     id: "usage",
@@ -150,14 +158,14 @@ const CommandPalette = () => {
       onCloseAutoFocus={handleCloseAutoFocus}
     >
       <CommandInput
-        aria-label="Search tools, resources and skills"
-        placeholder={`Search ${tools.length} tools, ${quickOpenResources.length} resources and ${skills.length} skills…`}
+        aria-label="Search tools, resources, skills and security tools"
+        placeholder={`Search ${tools.length} tools, ${quickOpenResources.length} resources, ${skills.length} skills and ${securityTools.length} security tools…`}
         autoComplete="off"
         spellCheck={false}
       />
       <CommandList>
         <CommandEmpty className="px-4 py-8 text-center text-sm text-muted-foreground">
-          No tools, resources or skills match that search. Try a shorter term.
+          No tools, resources, skills or security tools match that search. Try a shorter term.
         </CommandEmpty>
         <CommandGroup heading="All tools">
           {tools.map((tool) => {
@@ -219,6 +227,25 @@ const CommandPalette = () => {
             </CommandItem>
           ))}
         </CommandGroup>
+        <CommandGroup heading="Security">
+          {securityTools.map((tool) => (
+            <CommandItem
+              key={`${tool.name}|${tool.url}`}
+              value={`${tool.name} ${tool.description} ${tool.category} ${tool.publisher} security`}
+              onSelect={() => handleOpenResource(tool.url)}
+              className="cursor-pointer gap-2"
+            >
+              <ShieldCheck
+                className="h-4 w-4 shrink-0 text-primary group-data-[selected=true]:text-primary-foreground"
+                aria-hidden="true"
+              />
+              <span className="min-w-0 flex-1 truncate font-mono text-sm">{tool.name}</span>
+              <span className="hidden shrink-0 text-xs text-muted-foreground group-data-[selected=true]:text-primary-foreground/80 sm:inline">
+                {tool.category} · Security
+              </span>
+            </CommandItem>
+          ))}
+        </CommandGroup>
         <CommandGroup heading="Pages">
           {pages.map((page) => {
             const Icon = page.icon;
@@ -243,7 +270,7 @@ const CommandPalette = () => {
         </CommandGroup>
       </CommandList>
       <div className="flex items-center justify-between gap-3 border-t border-border px-3 py-2 text-[11px] text-muted-foreground">
-        <span>{tools.length} tools · {quickOpenResources.length} resources · {skills.length} skills</span>
+        <span>{tools.length} tools · {quickOpenResources.length} resources · {skills.length} skills · {securityTools.length} security</span>
         <span className="sm:hidden">Type to filter, tap to open</span>
         <span className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
           <kbd className="rounded border border-border bg-secondary px-1 font-mono text-foreground">↑</kbd>
