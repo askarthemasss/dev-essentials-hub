@@ -10,6 +10,7 @@ const RegexTesterTool = () => {
   const patternErrorId = useId();
 
   let matches: string[] = [];
+  let captures: Array<string | undefined> = [];
   let flagsError = "";
   let patternError = "";
 
@@ -21,7 +22,16 @@ const RegexTesterTool = () => {
 
   if (!flagsError) {
     try {
-      matches = text.match(new RegExp(pattern, flags)) || [];
+      const expression = new RegExp(pattern, flags);
+      if (expression.global) {
+        matches = text.match(expression) || [];
+      } else {
+        const match = expression.exec(text);
+        if (match) {
+          matches = [match[0]];
+          captures = match.slice(1);
+        }
+      }
     } catch (caught) {
       patternError =
         caught instanceof Error ? caught.message : "Invalid regular expression pattern";
@@ -93,9 +103,19 @@ const RegexTesterTool = () => {
         {patternError || flagsError
           ? "No matches while the expression is invalid."
           : matches.length > 0
-            ? `${matches.length} ${matches.length === 1 ? "match" : "matches"}: ${matches.join(", ")}`
+            ? `${matches.length} ${matches.length === 1 ? "match" : "matches"}: ${matches.map((match) => match || "(empty match)").join(", ")}`
             : "No matches."}
       </div>
+      {captures.length > 0 && (
+        <div className="rounded-md border border-border bg-secondary p-3 font-mono text-sm">
+          <p className="mb-2 font-medium">Capture groups (not counted as matches)</p>
+          <ul className="space-y-1">
+            {captures.map((capture, index) => (
+              <li key={index}>Group {index + 1}: {capture === undefined ? "(unmatched)" : capture || "(empty match)"}</li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 };
