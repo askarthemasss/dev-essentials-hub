@@ -22,6 +22,17 @@ describe("markdown helpers", () => {
     expect(html).toContain('rel="noopener noreferrer"');
   });
 
+  it("blocks external image sources by default and does not retain consent", () => {
+    const remote = "https://image-preview.example.test/fixture.png";
+    const source = `![external](${remote})\n\n<img alt="other" src="/og-image.png" srcset="${remote} 2x" style="background:url(${remote})">`;
+    const blocked = markdownToSafeHtml(source);
+    expect(blocked).not.toContain(remote);
+    expect(blocked).toContain('src="/og-image.png"');
+    expect(markdownToSafeHtml(source, true)).toContain(`src="${remote}"`);
+    expect(markdownToSafeHtml(source)).not.toContain(remote);
+    expect(markdownToSafeHtml(`<img src="data:image/png;base64,AAAA">`)).toContain("data:image/png;base64,AAAA");
+  });
+
   it("converts HTML back to Markdown", () => {
     const markdown = htmlToMarkdown("<h1>Title</h1><p><strong>Bold</strong> and <em>italic</em></p>");
     expect(markdown).toContain("# Title");

@@ -306,7 +306,7 @@ Tool components only render their controls and output. `src/pages/ToolPage.tsx` 
 
 ## Privacy
 
-Every tool runs entirely in the browser. Inputs, uploaded files and generated secrets are processed with browser APIs (Web Crypto, Canvas, FileReader, Blob URLs) and are never sent to a server. Favorites, recents and usage counts live in `localStorage` and can be cleared by wiping site data.
+Tools process inputs, files and generated secrets with browser APIs (Web Crypto, Canvas, FileReader, Blob URLs), without any upload endpoint, account or telemetry. Markdown and Open Graph previews display data and same-origin images by default; external HTTP(S) images are blocked until you enable them, which can reveal your IP address and image URL to the image host. Following links can also contact external sites. Favorites, recents and usage counts live in `localStorage` and can be cleared by wiping site data.
 
 ## SEO and deployment
 

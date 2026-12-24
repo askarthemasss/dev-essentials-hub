@@ -3,6 +3,7 @@ import { ImageOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import CopyButton from "@/components/CopyButton";
+import { isAllowedPreviewImage } from "@/lib/preview-images";
 
 function escapeAttribute(value: string): string {
   return value
@@ -18,10 +19,12 @@ const OgPreviewTool = () => {
   const [image, setImage] = useState("/og-image.png");
   const [url, setUrl] = useState("https://example.com");
   const [imageFailed, setImageFailed] = useState(false);
+  const [allowRemoteImages, setAllowRemoteImages] = useState(false);
+  const imageAllowed = isAllowedPreviewImage(image, allowRemoteImages);
 
   useEffect(() => {
     setImageFailed(false);
-  }, [image]);
+  }, [image, allowRemoteImages]);
 
   const output = [
     `<meta property="og:title" content="${escapeAttribute(title)}">`,
@@ -62,10 +65,16 @@ const OgPreviewTool = () => {
 
       <div className="space-y-2">
         <p className="text-xs text-muted-foreground">Preview</p>
+        <label className="flex items-start gap-2 text-sm text-foreground">
+          <input type="checkbox" checked={allowRemoteImages} onChange={(event) => setAllowRemoteImages(event.target.checked)} />
+          Load external images
+        </label>
+        <p className="text-xs text-muted-foreground">Local and data images work without opting in. External image previews can reveal your IP address and the image URL to its host. Generated tags are unchanged.</p>
         <div className="overflow-hidden rounded-md border border-border bg-card">
-          {image.trim() && !imageFailed ? (
+          {image.trim() && imageAllowed && !imageFailed ? (
             <img
               src={image}
+              referrerPolicy="no-referrer"
               alt={title ? `Social preview image for ${title}` : "Social preview image"}
               width={1200}
               height={630}
@@ -82,7 +91,9 @@ const OgPreviewTool = () => {
               <p className="font-mono text-xs text-muted-foreground">
                 {imageFailed
                   ? "Image could not load. Check the URL or use an absolute https:// address."
-                  : "Add an image URL to preview the card."}
+                  : image.trim() && !imageAllowed
+                    ? "Image loading is blocked. Enable external images for supported remote URLs."
+                    : "Add an image URL to preview the card."}
               </p>
             </div>
           )}

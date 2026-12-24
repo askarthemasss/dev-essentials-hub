@@ -78,7 +78,7 @@ const privacyPoints = [
   {
     icon: ShieldCheck,
     title: "Tool input stays in the browser",
-    body: "Input is processed with browser APIs. There is no upload endpoint, account system or remote storage.",
+    body: "Input is processed with browser APIs. There is no upload endpoint, account system or remote storage. Markdown and Open Graph previews block external images by default; enabling them contacts the image host and can expose your IP address and image URL. Opening external links also contacts their hosts.",
   },
   {
     icon: CloudOff,

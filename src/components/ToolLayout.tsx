@@ -63,8 +63,8 @@ const ToolLayout: React.FC<ToolLayoutProps> = ({ tool, children }) => {
             </h2>
             <div className="mt-2 space-y-2 text-sm leading-relaxed text-muted-foreground">
               <p>
-                This tool runs entirely in your browser. Input is not uploaded, stored on a server
-                or shared with another service.
+                This tool processes input in your browser without an upload endpoint. External image
+                previews require opt-in, and opening links may contact external hosts.
               </p>
               <p>
                 Part of{" "}
