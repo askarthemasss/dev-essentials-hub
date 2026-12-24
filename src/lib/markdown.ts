@@ -1,6 +1,7 @@
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 import TurndownService from "turndown";
+import { isAllowedPreviewImage } from "./preview-images";
 
 marked.setOptions({
   gfm: true,
@@ -12,6 +13,7 @@ DOMPurify.addHook("afterSanitizeAttributes", (node) => {
     node.setAttribute("target", "_blank");
     node.setAttribute("rel", "noopener noreferrer");
   }
+  if (node.tagName === "IMG") node.setAttribute("referrerpolicy", "no-referrer");
 });
 
 const turndown = new TurndownService({
@@ -25,10 +27,25 @@ export function markdownToHtml(markdown: string): string {
   return marked.parse(markdown, { async: false }) as string;
 }
 
-export function markdownToSafeHtml(markdown: string): string {
-  return DOMPurify.sanitize(markdownToHtml(markdown), {
-    USE_PROFILES: { html: true },
+export function markdownToSafeHtml(markdown: string, allowRemoteImages = false): string {
+  // The hook runs while markup is inert, before insertion into the preview.
+  // Scope the synchronous hook to this call so one preview's consent cannot
+  // affect other sanitization.
+  DOMPurify.addHook("uponSanitizeAttribute", (node, data) => {
+    if (data.attrName === "src") {
+      data.keepAttr = node.nodeName === "IMG" && isAllowedPreviewImage(data.attrValue, allowRemoteImages);
+    }
   });
+  try {
+    return DOMPurify.sanitize(markdownToHtml(markdown), {
+      USE_PROFILES: { html: true },
+      FORBID_TAGS: ["style", "link", "base", "meta", "iframe", "object", "embed", "video", "audio", "source", "track", "form", "picture"],
+      // Prevent secondary image URLs or CSS from bypassing the src policy.
+      FORBID_ATTR: ["srcset", "style", "poster", "background", "ping", "action", "formaction", "autofocus"],
+    });
+  } finally {
+    DOMPurify.removeHook("uponSanitizeAttribute");
+  }
 }
 
 /**

@@ -306,11 +306,11 @@ const Home = () => {
             </span>
             <div className="min-w-0">
               <h2 id="privacy-heading" className="font-mono text-base font-bold text-foreground">
-                Your input stays in this tab.
+                Local processing, no upload endpoint.
               </h2>
               <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
-                No account, no upload endpoint and no telemetry. Favorites and recent tools live in
-                this browser’s local storage.
+                No account, upload endpoint or telemetry. External image previews are off by default;
+                enabling them or following links contacts external hosts. Favorites and recent tools stay in local storage.
               </p>
             </div>
           </div>
