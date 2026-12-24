@@ -18,6 +18,7 @@ const SiteHeader = () => {
   const toolsActive = pathname === "/tools" || pathname.startsWith("/tool/");
   const resourcesActive = pathname === "/resources";
   const skillsActive = pathname === "/skills";
+  const securityActive = pathname === "/security";
   const usageActive = pathname === "/usage";
 
   return (
@@ -41,6 +42,9 @@ const SiteHeader = () => {
           </Link>
           <Link to="/skills" aria-current={skillsActive ? "page" : undefined} className={navLinkClass(skillsActive)}>
             Skills
+          </Link>
+          <Link to="/security" aria-current={securityActive ? "page" : undefined} className={navLinkClass(securityActive)}>
+            Security
           </Link>
           <Link to="/usage" aria-current={usageActive ? "page" : undefined} className={navLinkClass(usageActive)}>
             Usage
