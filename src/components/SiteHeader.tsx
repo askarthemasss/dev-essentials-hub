@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 const navLinkClass = (active: boolean) =>
   cn(
-    "touch-target-y inline-flex h-9 shrink-0 items-center whitespace-nowrap border-b-2 px-2 text-xs font-medium",
+    "touch-target-y inline-flex h-9 shrink-0 items-center whitespace-nowrap border-b-2 px-1.5 text-xs sm:px-2 font-medium",
     "transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
     active
       ? "border-primary text-foreground"
@@ -15,6 +15,7 @@ const navLinkClass = (active: boolean) =>
 /** Shared sticky site header used by every route. */
 const SiteHeader = () => {
   const { pathname } = useLocation();
+  const agentsActive = pathname === "/agents";
   const toolsActive = pathname === "/tools" || pathname.startsWith("/tool/");
   const resourcesActive = pathname === "/resources";
   const skillsActive = pathname === "/skills";
@@ -35,8 +36,11 @@ const SiteHeader = () => {
 
         <nav
           aria-label="Primary"
-          className="order-3 flex w-full min-w-0 items-center gap-1 overflow-x-auto scrollbar-hide sm:order-none sm:ml-3 sm:w-auto sm:gap-2 sm:overflow-visible"
+          className="order-3 flex w-full min-w-0 items-center gap-0 overflow-x-auto scrollbar-hide sm:order-none sm:ml-3 sm:w-auto sm:gap-2 sm:overflow-visible"
         >
+          <Link to="/agents" aria-current={agentsActive ? "page" : undefined} className={navLinkClass(agentsActive)}>
+            Agents
+          </Link>
           <Link to="/tools" aria-current={toolsActive ? "page" : undefined} className={navLinkClass(toolsActive)}>
             Tools
           </Link>

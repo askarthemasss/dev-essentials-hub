@@ -42,7 +42,7 @@ test("home page renders the workbench", async ({ page }) => {
 
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("129 tools. One local workbench.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("One toolbox. For people and agents.");
   await expect(page.getByRole("textbox", { name: /Search \d+ developer tools/ })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
   await expectNoAccessibilityViolations(page);

@@ -23,12 +23,12 @@ const SiteFooter = () => {
               <span className="font-mono text-base font-bold">AIToolbox</span>
             </Link>
             <p className="mt-3 max-w-sm text-pretty text-sm leading-relaxed text-muted-foreground">
-              {tools.length} browser-based developer tools for formatting, encoding, converting and
-              inspecting data. No account, no uploads, no telemetry.
+              A local-first workbench for people and agents. {tools.length} browser tools plus a local
+              MCP server. No account, hosted upload endpoint or telemetry.
             </p>
             <p className="mt-3 flex items-center gap-2 font-mono text-xs text-muted-foreground">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-              Tool input stays in this tab.
+              Browser tools run in this tab.
             </p>
           </div>
 
@@ -38,6 +38,11 @@ const SiteFooter = () => {
               <li>
                 <Link to="/" className={footerLinkClass}>
                   Home
+                </Link>
+              </li>
+              <li>
+                <Link to="/agents" className={footerLinkClass}>
+                  Agent Hub
                 </Link>
               </li>
               <li>

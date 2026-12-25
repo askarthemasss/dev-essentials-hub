@@ -78,7 +78,7 @@ const privacyPoints = [
   {
     icon: ShieldCheck,
     title: "Tool input stays in the browser",
-    body: "Input is processed with browser APIs. There is no upload endpoint, account system or remote storage. Markdown and Open Graph previews block external images by default; enabling them contacts the image host and can expose your IP address and image URL. Opening external links also contacts their hosts.",
+    body: "Browser input is processed with browser APIs. There is no hosted upload endpoint, account system or remote storage. The separate local MCP server processes tool arguments on your machine; your agent host may send model context to its provider. Markdown and Open Graph previews block external images by default; enabling them contacts the image host and can expose your IP address and image URL. Opening external links also contacts their hosts.",
   },
   {
     icon: CloudOff,
@@ -150,7 +150,7 @@ const Usage = () => {
             </h1>
             <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
               AIToolbox is a set of {tools.length} small, single-purpose tools. This guide covers
-              finding one, reading its controls, keeping the result and what stays on your machine.
+              using the browser workbench, keeping the result and what stays on your machine. For local MCP setup, visit the <Link to="/agents" className={proseLinkClass}>Agent Hub</Link>.
             </p>
             <p className="mt-4 font-mono text-xs text-muted-foreground">
               {tools.length} tools · {categories.length} categories · runs in your browser

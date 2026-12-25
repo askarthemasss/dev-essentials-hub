@@ -94,6 +94,13 @@ async function writeStaticRoute(route, html) {
   await fs.writeFile(path.join(distDir, `${route}.html`), html);
 }
 
+const agentTitle = "Agent Hub — Local MCP Tools & Resources — AIToolbox";
+const agentDescription = "Connect an AI agent to deterministic tools and discover the AIToolbox browser, resource, skill and security catalogs through a local Model Context Protocol server.";
+await writeStaticRoute("agents", withMetadata(homeHtml, {
+  title: agentTitle, description: agentDescription, url: `${siteUrl}/agents`,
+  jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: agentTitle, url: `${siteUrl}/agents`, description: agentDescription, isPartOf: { "@type": "WebApplication", name: "AIToolbox", url: `${siteUrl}/` } },
+}));
+
 const toolsTitle = `All ${tools.length} Developer Tools — AIToolbox`;
 const toolsDescription = `Browse all ${tools.length} browser-based developer tools by category. Formatters, encoders, generators, converters and more — every tool runs locally in your browser.`;
 await writeStaticRoute(
@@ -218,6 +225,7 @@ for (const tool of tools) {
 
 const urls = [
   `<url><loc>${siteUrl}/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
+  `<url><loc>${siteUrl}/agents</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>`,
   `<url><loc>${siteUrl}/tools</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>`,
   `<url><loc>${siteUrl}/skills</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
   `<url><loc>${siteUrl}/security</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
@@ -252,5 +260,5 @@ const notFoundHtml = withMetadata(homeHtml, {
 await fs.writeFile(path.join(distDir, "404.html"), notFoundHtml);
 
 console.log(
-  `SEO: generated metadata for ${tools.length} tools, /tools, /resources, /skills, /security, /usage, sitemap.xml, robots.txt and 404.html`
+  `SEO: generated metadata for ${tools.length} tools, /agents, /tools, /resources, /skills, /security, /usage, sitemap.xml, robots.txt and 404.html`
 );

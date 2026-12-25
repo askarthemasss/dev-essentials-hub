@@ -12,6 +12,7 @@ import { directoryCategories, directoryResources, wrappedResources } from "@/dat
 import { skillCategories, skills } from "@/data/skills";
 import { securityCategories, securityTools } from "@/data/security";
 import { isWrappedSeason } from "@/lib/wrapped";
+import { agentCapabilities } from "@/data/agent-capabilities";
 import { tools, type Tool } from "@/data/tools";
 import { useRecentTools } from "@/hooks/useRecentTools";
 import { useSEO } from "@/hooks/useSEO";
@@ -93,19 +94,19 @@ const Home = () => {
           <div className="min-w-0 lg:col-span-7">
             <p className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-              Local-first developer tools
+              Local-first tools for people and agents
             </p>
 
             <h1
               id="home-heading"
               className="mt-4 text-balance font-mono text-4xl font-bold leading-[1.08] text-foreground sm:text-5xl lg:text-[3.25rem]"
             >
-              {tools.length} tools. One local workbench.
+              One toolbox. For people and agents.
             </h1>
 
             <p className="mt-4 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground">
-              Format, encode, convert, generate and inspect data without pasting it into someone
-              else’s server. Every tool runs in this tab.
+              Give your AI agent a local MCP toolbox, or open one of {tools.length} browser utilities
+              yourself. Format, validate, convert and inspect data without a hosted upload endpoint.
             </p>
 
             <form role="search" onSubmit={handleSearch} className="mt-6 flex max-w-xl flex-col gap-2 sm:flex-row">
@@ -153,6 +154,13 @@ const Home = () => {
                 </span>
               </li>
             </ul>
+
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <Button asChild variant="outline" className="touch-target">
+                <Link to="/agents">Connect an AI agent <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              </Button>
+              <span className="font-mono text-xs text-muted-foreground">{agentCapabilities.length} callable MCP operations</span>
+            </div>
 
             <Link
               to="/usage"
@@ -309,7 +317,7 @@ const Home = () => {
                 Local processing, no upload endpoint.
               </h2>
               <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
-                No account, upload endpoint or telemetry. External image previews are off by default;
+                No account, hosted upload endpoint or telemetry. The optional MCP server runs separately on your machine. External image previews are off by default;
                 enabling them or following links contacts external hosts. Favorites and recent tools stay in local storage.
               </p>
             </div>
