@@ -86,6 +86,7 @@ npm run preview
 Then open the preview URL (default `http://localhost:4173`) and check the changed surface plus these anchor routes:
 
 - `/` — homepage statement, working search, category index, popular/recent tools, privacy band.
+- `/agents` — local MCP setup, actual registry counts, URL-backed search and type filters, expandable examples, resource URIs, copy feedback and pagination.
 - `/tools` — directory grid, search, category chips, favourites, most-used and empty states.
 - `/tools?category=Formatters&q=json` — URL-backed filter combination and Clear filters.
 - `/usage` — guide layout, side index, shortcuts table, troubleshooting and privacy sections.

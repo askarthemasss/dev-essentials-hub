@@ -27,7 +27,7 @@ npm ci
 npm run dev      # http://localhost:8080
 ```
 
-Do not commit `.env` files or credentials. The app has no backend and needs no API keys.
+Do not commit `.env` files or credentials. The website is static and the local MCP runtime needs no API keys.
 
 ## Project conventions
 
@@ -36,7 +36,7 @@ Do not commit `.env` files or credentials. The app has no backend and needs no A
 - Keep the terminal-inspired visual language: mono type for data, muted surfaces, a single primary accent.
 - Icons come from `lucide-react`.
 - Put reusable, testable logic in `src/lib/`, not inside components.
-- No network calls for tool inputs. Everything must work locally in the browser.
+- No network calls for tool inputs. Browser utilities must work locally in the browser; MCP operations must run locally with bounded inputs and a shared manifest.
 
 ## Adding a tool
 
@@ -115,7 +115,7 @@ Open a [bug report](https://github.com/askarthemasss/devtoolbox/issues/new?templ
 
 ## Requesting a tool
 
-Open a [feature request](https://github.com/askarthemasss/devtoolbox/issues/new?template=feature_request.yml) describing the use case. Explain what the tool should do, example inputs and outputs, and whether it can run fully client-side. Tools that require a server or external API are out of scope.
+Open a [feature request](https://github.com/askarthemasss/devtoolbox/issues/new?template=feature_request.yml) describing the use case. Explain what the tool should do, example inputs and outputs, and whether it can run fully client-side or as a bounded deterministic local MCP operation. Hosted or arbitrary external API access is out of scope without explicit design review.
 
 ## Reporting security issues
 

@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: AIToolbox
-description: A dense, dark-only, terminal-inspired workspace for 129 browser-based developer tools.
+description: A dense, dark-only, local-first workspace for browser tools and AI agent MCP capabilities.
 colors:
   background: "#0b0d13"
   foreground: "#e7ebef"
@@ -236,7 +236,7 @@ components:
 
 ## Overview
 
-AIToolbox is a **dense, dark-only utility workspace** with a small editorial front door. Developers arrive with a task, get to the right tool in seconds and leave. The catalogue is still the product, but it now has a proper entry sequence: a homepage that explains the workbench and indexes the catalogue, a directory for search and filtering, a short usage guide, and tool pages that stay focused on the work.
+AIToolbox is a **dense, dark-only local utility workspace** for people and AI agents. Developers arrive with a task, get to the right tool in seconds and leave. The homepage indexes the original browser catalogue and points to Agent Hub for local MCP setup, deterministic operations and read-only resource discovery. The directory, guide and tool pages remain focused on doing the work.
 
 The interface should feel **precise, quiet and fast**, like a well-organised terminal field guide. Information density is a feature. Chrome recedes so data, labels and results can lead. The visual identity comes from three things: a near-black surface stack, a single cyan accent, and the pairing of Inter for UI copy with JetBrains Mono for machine data and headings.
 
@@ -412,19 +412,25 @@ Motion exists to explain a state change, not to decorate.
 
 ### Site header
 
-Sticky, 52px from `sm` up and two rows below `sm` (brand + quick-open, then the nav), with `bg-card/90`, `backdrop-blur-md`, a bottom `border` and a 1152px container. Left: the 24px AIToolbox brand mark — a cyan tile with a dark terminal prompt — plus the mono `wordmark`, hidden below `sm` so the nav fits. Centre-left: `Tools`, `Resources`, `Skills`, `Security` and `Usage` links with a 2px current-page underline in `primary` and `aria-current="page"`. Right: the visible quick-open trigger with a decorative `⌘&nbsp;K` keycap.
+Sticky, 52px from `sm` up and two rows below `sm` (brand + quick-open, then the nav), with `bg-card/90`, `backdrop-blur-md`, a bottom `border` and a 1152px container. Left: the 24px AIToolbox brand mark — a cyan tile with a dark terminal prompt — plus the mono `wordmark`, hidden below `sm` so the nav fits. Centre-left: `Agents`, `Tools`, `Resources`, `Skills`, `Security` and `Usage` links with a 2px current-page underline in `primary` and `aria-current="page"`. Right: the visible quick-open trigger with a decorative `⌘&nbsp;K` keycap.
 
 The header carries no search field and no favourites toggle; those live on the homepage and directory. Navigation links keep a 44px hit area on coarse pointers, a visible focus ring, and no horizontal overflow at 360px: the wordmark hides below `sm` and the nav wraps to its own row instead of pushing quick-open off screen.
 
 ### Site footer
 
-A `card/40` band with a top border on every route. Four columns at `lg` (two at `sm`): the brand mark, a one-line description and the local-only statement; Explore links (Home, All tools, Usage); Project links (GitHub, MIT license, favourites); Developer credit (“Built by Mohamed Askar A”) with X, GitHub profile and portfolio links. A bottom rule carries the copyright and the mono `129 tools · no account · no telemetry` line. External links open in a new tab, include `rel="noreferrer"` and announce `(opens in a new tab)` to screen readers. Footer links may be 14px but still need a 44px vertical hit area on touch.
+A `card/40` band with a top border on every route. Four columns at `lg` (two at `sm`): the brand mark, a one-line description and the local-only statement; Explore links (Home, Agent Hub, All tools, Usage); Project links (GitHub, MIT license, favourites); Developer credit (“Built by Mohamed Askar A”) with X, GitHub profile and portfolio links. A bottom rule carries the copyright and the mono `129 tools · no account · no telemetry` line. External links open in a new tab, include `rel="noreferrer"` and announce `(opens in a new tab)` to screen readers. Footer links may be 14px but still need a 44px vertical hit area on touch.
 
 ### Homepage
 
-The opening section is a **typeset statement**, not a marketing hero: an eyebrow with a cyan dot (“Local-first developer tools”), a display mono H1 (“129 tools. One local workbench.”), a `lead` paragraph, a working search form and three inline assurances (runs locally, no uploads, quick open). Search submits to `/tools?q=…`; it has a real label and a 44px button. Below the statement, the right column holds the category index.
+The opening section is a **typeset statement**, not a marketing hero: an eyebrow with a cyan dot (“Local-first tools for people and agents”), a display mono H1 (“One toolbox. For people and agents.”), a `lead` paragraph, a working search form and three inline assurances (runs locally, no uploads, quick open). Search submits to `/tools?q=…`; it has a real label and a 44px button. Below the statement, a secondary action opens Agent Hub with the actual callable operation count; the right column holds the category index.
 
 The rest of the page is a sequence of rule-separated sections: eight popular tools in a two-column list, recent tools when local history exists, a three-step explanation of find / work / keep, and a privacy band. Use `SectionHeading` for the rule-and-title treatment and `ToolLink` for dense rows. Do not render the full catalogue, feature-card grids or testimonials.
+
+### Agent Hub
+
+The `/agents` route follows the page-header band and 1152px container with breadcrumb, a clear heading, local MCP connection action and a compact numeric summary derived from the shared capability registry and existing catalogs. The rest is a sequence of bordered or rule-separated sections: copyable setup commands and config, a short workflow, URL-backed capability filters, paginated results, read-only resource URIs, and safety/roadmap notes.
+
+Callable operations display their **real** MCP operation IDs and an expandable input schema/example. Reference rows link out to publisher material; browser-only rows disclose that the associated tool's metadata is discoverable but its controls cannot run via MCP. No fake tool outputs, counts, hosted endpoints, shell execution affordances or secret entry fields. Long URIs and code scroll or wrap inside their cards. Use shared button, input, heading and copy primitives; keep 44px coarse-pointer targets, polite result counts and keyboard-accessible native details. The public app stays static; the optional MCP process runs on the user's machine.
 
 ### Directory
 
@@ -526,7 +532,7 @@ Every page starts with a “Skip to main content” link that becomes visible on
 - **Do** honour `prefers-reduced-motion`. **Don't** add scroll reveals, parallax or looping decoration.
 - **Do** use `…`, curly quotes and specific button labels. **Don't** use “...” or “Submit” / “Click here”.
 - **Do** test at 360px and 200% zoom. **Don't** introduce page-level horizontal scrolling or clipped text.
-- **Do** keep every tool local to the browser. **Don't** add a network call for user input.
+- **Do** keep browser tools local to the browser and MCP operations local to a separate process. **Don't** add a hosted execution endpoint or network call for user input.
 
 ## Verification
 

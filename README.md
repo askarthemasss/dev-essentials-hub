@@ -2,9 +2,9 @@
 
 # AIToolbox
 
-**129 browser-based developer utilities in one fast, private, terminal-themed workspace.**
+**An agent-first, local toolbox for developers and AI agents.**
 
-JSON, YAML, Base64, JWTs, regex, colors, CSS, cron, subnets, hashes and more. Everything runs locally in your browser — no uploads, no accounts, no telemetry.
+Connect your agent using Model Context Protocol (MCP), or use the original 129 browser utilities for JSON, YAML, Base64, JWTs, regex, colors, CSS, cron, subnets and more. Browser inputs stay in the tab; MCP runs separately on your machine. No hosted upload endpoint, account or analytics.
 
 [![CI](https://github.com/askarthemasss/devtoolbox/actions/workflows/ci.yml/badge.svg)](https://github.com/askarthemasss/devtoolbox/actions/workflows/ci.yml)
 [![Live site](https://img.shields.io/badge/live-devtoolbox--hub.pages.dev-3ECF8E?style=flat)](https://devtoolbox-hub.pages.dev)
@@ -12,13 +12,15 @@ JSON, YAML, Base64, JWTs, regex, colors, CSS, cron, subnets, hashes and more. Ev
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Node](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](.nvmrc)
 
-[**Open the app**](https://devtoolbox-hub.pages.dev) · [Report a bug](https://github.com/askarthemasss/devtoolbox/issues/new?template=bug_report.yml) · [Request a tool](https://github.com/askarthemasss/devtoolbox/issues/new?template=feature_request.yml)
+[**Open the app**](https://devtoolbox-hub.pages.dev) · [**Agent Hub**](https://devtoolbox-hub.pages.dev/agents) · [MCP setup](docs/MCP.md) · [Report a bug](https://github.com/askarthemasss/devtoolbox/issues/new?template=bug_report.yml) · [Request a tool](https://github.com/askarthemasss/devtoolbox/issues/new?template=feature_request.yml)
 
-<img src="public/og-image.png" alt="AIToolbox — 129 free online developer tools" width="100%" />
+<img src="public/og-image.png" alt="AIToolbox — tools for people and AI agents" width="100%" />
 
 </div>
 
 ## Screenshots
+
+These browser workbench screenshots predate the AIToolbox rename; the original layout and tool routes remain available.
 
 <img src="docs/screenshots/home.png" alt="AIToolbox home page with search, category filters and the full tool grid" width="100%" />
 
@@ -40,14 +42,15 @@ JSON, YAML, Base64, JWTs, regex, colors, CSS, cron, subnets, hashes and more. Ev
 ## Highlights
 
 - **129 tools across 12 categories** — encoding, formatting, conversion, generation, CSS, security, networking, math and reference.
-- **Five clear surfaces** — a searchable homepage, a filterable directory, a usage guide, focused tool pages with notes and related tools, a Resources page, a Skills page, and a Security page.
+- **Agent Hub** — [/agents](https://devtoolbox-hub.pages.dev/agents) exposes copyable local MCP setup, a searchable capability catalog, actual operation input schemas and examples, workflow guidance, and read-only discovery of the existing resources.
+- **Browser workbench** — the existing searchable homepage, filterable directory, usage guide, focused tool pages, Resources, Skills and Security pages remain intact.
 - **Curated external resources** — [/resources](https://devtoolbox-hub.pages.dev/resources) lists 92 best-in-class external tools across 16 categories (GitHub, IDEs, AI development platforms, personal AI agents, free AI APIs, design, API, performance, security, deployment and docs), plus a generator that turns one pasted GitHub repo URL into diagram, wiki, editor, run and AI links for that repo. These are external links, counted separately from the 129 built-in tools. The homepage separately surfaces 7 seasonal 2026 Dev Wrapped links at the top until 31 January 2027, then hides them automatically; they are not part of the Resources directory count.
 - **Agent skills directory** — [/skills](https://devtoolbox-hub.pages.dev/skills) lists 33 popular agent skills across 8 categories (security, agent workflow, design, testing, backend, cloud, AI/media, mobile/MCP/docs) from official publishers or proven authors only. Every card links the exact GitHub URL (skill folder where one exists) with a copyable install command pinned to it, plus a safety note: fake skills copy popular names to spread malware, so verify the publisher and read the SKILL.md and scripts before installing. Counted separately from the 129 built-in tools and the Resources directory.
 - **Security directory** — [/security](https://devtoolbox-hub.pages.dev/security) lists 20 official or best-in-class security tools across 7 categories (repo & CI, secrets, code scanning, dependencies, containers, web, AI/agent), led by gh secure from GitHub Security Lab with copyable commands and a repo security checklist saved in your browser. Counted separately from the 129 built-in tools, Resources and Skills.
 - **Instant search** — filter the directory by name, description or category, or press <kbd>⌘</kbd>+<kbd>K</kbd> (<kbd>Ctrl</kbd>+<kbd>K</kbd>) to jump to any tool from any page. Search, category and favourites views are URL-backed.
 - **Personal shortcuts** — favorites, recently used tools and most-used tools are stored locally.
 - **Live previews** — gradients, shadows, flexbox, grids, clip paths, color palettes and more update as you type.
-- **Private by design** — files, tokens, passwords and text never leave the page. There is no backend and no analytics.
+- **Local by design** — the browser workbench has no hosted upload endpoint or analytics; local MCP operations run on your machine. Your MCP host may send tool context or results to its model provider; check the host’s policies before sharing sensitive data.
 - **Shareable, crawlable pages** — every tool has its own URL, static HTML metadata, canonical link, Open Graph tags and JSON-LD.
 - **Fast by default** — the catalogue is static and every tool component is lazy-loaded on navigation.
 - **Accessible UI** — labelled controls, keyboard navigation, visible focus states and responsive layouts.
@@ -69,7 +72,7 @@ JSON, YAML, Base64, JWTs, regex, colors, CSS, cron, subnets, hashes and more. Ev
 | CI/CD | GitHub Actions + Cloudflare Pages (Vercel alias) |
 | Fonts | Inter + JetBrains Mono |
 
-No state-management library, database or API server — just React, local storage and browser APIs.
+The public web app is static: React, local storage and browser APIs. The optional MCP runtime is a separate local process; there is no hosted database or public execution endpoint.
 
 ## Quick start
 
@@ -84,6 +87,32 @@ npm run dev
 ```
 
 Open [http://localhost:8080](http://localhost:8080).
+
+### Connect an AI agent
+
+The [Agent Hub](https://devtoolbox-hub.pages.dev/agents) and [MCP setup guide](docs/MCP.md) describe the same shared capability manifest used by the local server. Install this repository, then configure your MCP host to launch its stdio process:
+
+```json
+{
+  "mcpServers": {
+    "aitoolbox": {
+      "command": "npm",
+      "args": ["--silent", "--prefix", "/absolute/path/to/devtoolbox", "run", "mcp"]
+    }
+  }
+}
+```
+
+Replace the placeholder with your absolute checkout path. The local host launches this process; a second server is not required. Alternatively, for compatible clients on the same machine, run `npm run mcp:http` and connect to `http://127.0.0.1:8765/mcp`. This is loopback-only, not an internet endpoint.
+
+| MCP primitive | What it exposes |
+| --- | --- |
+| `tools/list`, `tools/call` | Typed, bounded, deterministic operations: JSON and schema validation, YAML/CSV transforms, UTF-8 encoding, hashes, context chunking and estimation, text inspection, cron, addresses and calculations, plus catalog lookup. |
+| `resources/list`, `resources/read` | Original browser tool metadata, executable agent operations, curated external links, skills and security references. External content is not automatically retrieved. |
+| `search_catalog`, `read_catalog_item` | Search the local index, then resolve a specific resource URI. |
+| `prompts/list`, `prompts/get` | Reusable agent workflow templates. No automatic third-party execution. |
+
+Some browser utilities have one or more narrower MCP operations; others are browser-only and their metadata is still discoverable. The Agent Hub derives availability and counts from the actual registry rather than promoting every browser control as executable. Use the [agent roadmap](docs/AGENT_ROADMAP.md) for implementation priorities, coverage gaps and future authenticated hosted access.
 
 ### Scripts
 
@@ -306,14 +335,14 @@ Tool components only render their controls and output. `src/pages/ToolPage.tsx` 
 
 ## Privacy
 
-Tools process inputs, files and generated secrets with browser APIs (Web Crypto, Canvas, FileReader, Blob URLs), without any upload endpoint, account or telemetry. Markdown and Open Graph previews display data and same-origin images by default; external HTTP(S) images are blocked until you enable them, which can reveal your IP address and image URL to the image host. Following links can also contact external sites. Favorites, recents and usage counts live in `localStorage` and can be cleared by wiping site data.
+Tools process inputs, files and generated secrets with browser APIs (Web Crypto, Canvas, FileReader, Blob URLs), without any upload endpoint, account or telemetry. Markdown and Open Graph previews display data and same-origin images by default; external HTTP(S) images are blocked until you enable them, which can reveal your IP address and image URL to the image host. Following links can also contact external sites. Favorites, recents and usage counts live in `localStorage` and can be cleared by wiping site data. The separate MCP process handles bounded arguments locally; device/host permissions and your AI provider’s context policies still apply. AIToolbox never assumes that data sent to an AI client is private from its provider.
 
 ## SEO and deployment
 
-The app is a static Vite build and deploys to any static host. `npm run build` also runs `scripts/generate-seo.mjs`, which writes:
+The web app is a static Vite build and deploys to any static host. Hosting it does not expose the local MCP server. `npm run build` also runs `scripts/generate-seo.mjs`, which writes:
 
 - `dist/tool/<id>/index.html` for all 129 tools with their own title, description, canonical URL, Open Graph/Twitter tags and JSON-LD.
-- `dist/tools/index.html` and `dist/usage/index.html` with their own metadata.
+- `dist/agents/index.html`, `dist/tools/index.html` and other named pages with their own metadata.
 - a rewritten home page with matching metadata.
 - `dist/sitemap.xml`, `dist/robots.txt` and `dist/404.html`.
 
