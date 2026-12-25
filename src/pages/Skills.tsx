@@ -47,7 +47,7 @@ const SkillCard = ({ skill }: { skill: Skill }) => (
 
 const Skills = () => {
   useSEO(
-    "Agent Skills — DevToolbox",
+    "Agent Skills — AIToolbox",
     "Popular agent skills from official publishers only, with exact GitHub URLs and install commands: security, agent workflow, design, testing, backend, cloud, AI and MCP skills.",
     "/skills",
   );

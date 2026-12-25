@@ -78,7 +78,7 @@ const privacyPoints = [
   {
     icon: ShieldCheck,
     title: "Tool input stays in the browser",
-    body: "Input is processed with browser APIs. There is no upload endpoint, account system or remote storage. Markdown and Open Graph previews block external images by default; enabling them contacts the image host and can expose your IP address and image URL. Opening external links also contacts their hosts.",
+    body: "Browser input is processed with browser APIs. There is no hosted upload endpoint, account system or remote storage. The separate local MCP server processes tool arguments on your machine; your agent host may send model context to its provider. Markdown and Open Graph previews block external images by default; enabling them contacts the image host and can expose your IP address and image URL. Opening external links also contacts their hosts.",
   },
   {
     icon: CloudOff,
@@ -131,7 +131,7 @@ const troubleshooting = [
 
 const Usage = () => {
   useSEO(
-    "How to Use DevToolbox — Shortcuts, Privacy and Tips",
+    "How to Use AIToolbox — Shortcuts, Privacy and Tips",
     `Find tools, work with inputs and outputs, keep favorites, learn keyboard shortcuts and understand what stays in your browser across ${tools.length} developer tools.`,
     "/usage",
   );
@@ -146,11 +146,11 @@ const Usage = () => {
               id="usage-heading"
               className="text-balance font-mono text-3xl font-bold leading-tight text-foreground sm:text-4xl"
             >
-              How to use DevToolbox
+              How to use AIToolbox
             </h1>
             <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
-              DevToolbox is a set of {tools.length} small, single-purpose tools. This guide covers
-              finding one, reading its controls, keeping the result and what stays on your machine.
+              AIToolbox is a set of {tools.length} small, single-purpose tools. This guide covers
+              using the browser workbench, keeping the result and what stays on your machine. For local MCP setup, visit the <Link to="/agents" className={proseLinkClass}>Agent Hub</Link>.
             </p>
             <p className="mt-4 font-mono text-xs text-muted-foreground">
               {tools.length} tools · {categories.length} categories · runs in your browser
@@ -296,7 +296,7 @@ const Usage = () => {
             </p>
             <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full border-collapse text-left text-sm">
-                <caption className="sr-only">DevToolbox keyboard shortcuts</caption>
+                <caption className="sr-only">AIToolbox keyboard shortcuts</caption>
                 <thead>
                   <tr className="border-b border-border bg-secondary/50">
                     <th scope="col" className="px-4 py-2.5 font-medium text-foreground">
@@ -352,8 +352,7 @@ const Usage = () => {
               })}
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              The page loads its two typefaces from Google Fonts. That request does not include tool
-              input, results or preferences.
+              Inter and JetBrains Mono are self-hosted with the site. No third-party font requests are needed.
             </p>
           </GuideSection>
 

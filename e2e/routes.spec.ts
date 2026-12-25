@@ -42,7 +42,7 @@ test("home page renders the workbench", async ({ page }) => {
 
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("129 tools. One local workbench.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("One toolbox. For people and agents.");
   await expect(page.getByRole("textbox", { name: /Search \d+ developer tools/ })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
   await expectNoAccessibilityViolations(page);
@@ -66,7 +66,7 @@ test("usage guide renders", async ({ page }) => {
 
   await page.goto("/usage");
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How to use DevToolbox");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How to use AIToolbox");
   await expect(page.getByRole("heading", { name: "Keyboard shortcuts" })).toBeVisible();
   await expectNoAccessibilityViolations(page);
   expect(errors).toEqual([]);

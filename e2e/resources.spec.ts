@@ -100,10 +100,10 @@ test.describe("homepage wrapped section", () => {
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(
       "Your 2026 Lovable Aura is here",
     );
-    // Wrapped is the first prominent section, above the hero heading.
+    // The agent-first hero remains first; the seasonal section sits immediately below it.
     const wrappedBox = await page.getByRole("heading", { name: "Find your 2026 Dev Wrapped" }).boundingBox();
-    const heroBox = await page.getByRole("heading", { name: /tools\. One local workbench/ }).boundingBox();
-    expect(wrappedBox && heroBox && wrappedBox.y < heroBox.y).toBe(true);
+    const heroBox = await page.getByRole("heading", { name: "One toolbox. For people and agents." }).boundingBox();
+    expect(wrappedBox && heroBox && heroBox.y < wrappedBox.y).toBe(true);
 
     await page.clock.setFixedTime(new Date(2027, 1, 1, 12, 0, 0));
     await page.reload();

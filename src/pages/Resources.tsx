@@ -15,7 +15,7 @@ const cardClass =
 
 const Resources = () => {
   useSEO(
-    "Developer Resources — DevToolbox",
+    "Developer Resources — AIToolbox",
     "A curated directory of best-in-class external developer tools: GitHub repo tools, IDEs, AI development platforms, personal AI agents, free AI APIs, design, performance, security, deployment and docs.",
     "/resources",
   );
@@ -60,7 +60,7 @@ const Resources = () => {
               Developer resources
             </h1>
             <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
-              The best external tools for the jobs DevToolbox does not do itself, grouped by what
+              The best external tools for the jobs AIToolbox does not do itself, grouped by what
               you are trying to get done. Every link is the official site and opens in a new tab.
             </p>
             <p className="mt-4 font-mono text-xs text-muted-foreground">

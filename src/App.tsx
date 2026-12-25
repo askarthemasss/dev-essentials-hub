@@ -2,6 +2,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
 import Tools from "./pages/Tools";
+import AgentHub from "./pages/AgentHub";
 import Resources from "./pages/Resources";
 import Skills from "./pages/Skills";
 import Security from "./pages/Security";
@@ -26,6 +27,7 @@ const App = () => (
         <ErrorBoundary>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/agents" element={<AgentHub />} />
             <Route path="/tools" element={<Tools />} />
             <Route path="/resources" element={<Resources />} />
             <Route path="/skills" element={<Skills />} />

@@ -20,7 +20,7 @@ const isToolCategory = (value: string | null): value is ToolCategory =>
 
 const Tools = () => {
   useSEO(
-    `All ${tools.length} Developer Tools — DevToolbox`,
+    `All ${tools.length} Developer Tools — AIToolbox`,
     `Browse all ${tools.length} browser-based developer tools by category. Formatters, encoders, generators, converters and more — every tool runs locally in your browser.`,
     "/tools",
   );

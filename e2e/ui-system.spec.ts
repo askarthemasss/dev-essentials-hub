@@ -225,7 +225,7 @@ test.describe("mobile controls", () => {
   test("header nav and quick open fit 360px without overflow", async ({ page }) => {
     await page.goto("/security");
 
-    for (const name of ["Tools", "Resources", "Skills", "Security", "Usage"]) {
+    for (const name of ["Agents", "Tools", "Resources", "Skills", "Security", "Usage"]) {
       const link = page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name });
       await expect(link).toBeVisible();
       const box = await link.boundingBox();

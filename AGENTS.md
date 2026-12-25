@@ -1,15 +1,15 @@
 # AGENTS.md
 
-Repository-wide instructions for coding agents working on DevToolbox. Read this file first, then [DESIGN.md](DESIGN.md), [docs/UI-REVIEW.md](docs/UI-REVIEW.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before changing UI code.
+Repository-wide instructions for coding agents working on AIToolbox. Read this file first, then [DESIGN.md](DESIGN.md), [docs/UI-REVIEW.md](docs/UI-REVIEW.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before changing UI code.
 
 ## What this project is
 
-DevToolbox is a static, client-only React app with **129 browser-based developer tools** across 12 categories. Every input is processed locally: there is no backend, no account system, no telemetry and no network call for tool data. The catalogue is the product; it is a dense utility workspace, not a marketing site.
+AIToolbox is a local-first utility workspace for people and AI agents. The static, client-only React app keeps **129 browser-based developer tools** across 12 categories, alongside an Agent Hub and a separate local MCP runtime. Browser tool input is processed locally; callable agent operations execute in the local MCP process. There is no hosted upload endpoint, account system or telemetry.
 
 Non-negotiables:
 
 - Keep the MIT license and the existing README screenshots.
-- Do not add a backend, API key, analytics, tracking or remote storage.
+- Do not add a hosted execution backend, API key, analytics, tracking or remote storage. Local MCP is explicitly supported; do not add arbitrary code execution, external network access or automatic third-party actions. Keep web and server capability claims tied to the shared manifest.
 - Do not add Lovable artifacts, generated landing-page copy or unrelated branding.
 - Keep the current major versions: React 18, TypeScript 5, Tailwind CSS 3, Vite 8, React Router 7.
 - Do not redesign the product as part of a bug fix. Visual changes need an explicit request and a UI review.
