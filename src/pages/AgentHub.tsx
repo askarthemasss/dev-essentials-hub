@@ -118,8 +118,14 @@ const AgentHub = () => {
 
   function updateFilters(next: { q?: string; mode?: CatalogMode; page?: number }, replace = false) {
     const updated = new URLSearchParams(params);
-    if (next.q !== undefined) next.q ? updated.set("q", next.q) : updated.delete("q");
-    if (next.mode !== undefined) next.mode === "all" ? updated.delete("mode") : updated.set("mode", next.mode);
+    if (next.q !== undefined) {
+      if (next.q) updated.set("q", next.q);
+      else updated.delete("q");
+    }
+    if (next.mode !== undefined) {
+      if (next.mode === "all") updated.delete("mode");
+      else updated.set("mode", next.mode);
+    }
     if (next.page !== undefined && next.page > 1) updated.set("page", String(next.page));
     else updated.delete("page");
     setParams(updated, { replace, preventScrollReset: true });
