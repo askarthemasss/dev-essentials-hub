@@ -1,8 +1,8 @@
 {
-  "name": "devtoolbox",
+  "name": "aitoolbox",
   "private": true,
-  "version": "0.1.0",
-  "description": "DevToolbox — 129 private, browser-based developer tools: formatters, converters, encoders, generators, CSS helpers and more.",
+  "version": "0.2.0",
+  "description": "AIToolbox — local-first deterministic MCP operations, agent resources and 129 browser-based tools for people and AI agents.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -17,6 +17,10 @@
     "url": "https://github.com/askarthemasss/devtoolbox/issues"
   },
   "keywords": [
+    "ai-agents",
+    "mcp",
+    "model-context-protocol",
+    "local-first",
     "developer-tools",
     "devtools",
     "react",
