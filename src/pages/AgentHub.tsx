@@ -62,7 +62,7 @@ function CodeBlock({ value, label }: { value: string; label: string }) {
         <span className="text-xs font-medium text-foreground">{label}</span>
         <CopyButton value={value} label={`Copy ${label}`} className="touch-target" showLabel />
       </div>
-      <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed text-foreground"><code translate="no">{value}</code></pre>
+      <pre className="min-w-0 whitespace-pre-wrap break-words p-3 font-mono text-xs leading-relaxed text-foreground [overflow-wrap:anywhere]"><code translate="no">{value}</code></pre>
     </div>
   );
 }
