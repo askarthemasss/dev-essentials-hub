@@ -20,9 +20,11 @@ Connect your agent using Model Context Protocol (MCP), or use the original 129 b
 
 ## Screenshots
 
-These browser workbench screenshots predate the AIToolbox rename; the original layout and tool routes remain available.
+Real browser screenshots of the Agent Hub and browser workbench (catalog counts can change as operations are added).
 
-<img src="docs/screenshots/home.png" alt="AIToolbox home page with search, category filters and the full tool grid" width="100%" />
+<img src="docs/screenshots/agent-hub.png" alt="AIToolbox Agent Hub with MCP capability counts, local setup commands and configuration" width="100%" />
+
+<img src="docs/screenshots/home.png" alt="AIToolbox home page with search, agent setup and category index" width="100%" />
 
 <table>
   <tr>
