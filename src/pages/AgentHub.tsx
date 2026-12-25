@@ -32,6 +32,14 @@ const resourceGroups = [
   { title: "External resources", uri: "aitoolbox://catalog/resources", to: "/resources", detail: "Curated link metadata, not third-party page contents." },
   { title: "Agent skills", uri: "aitoolbox://catalog/skills", to: "/skills", detail: "Publisher, source and skill discovery; never auto-installed." },
   { title: "Security references", uri: "aitoolbox://catalog/security", to: "/security", detail: "Security tools and references; not remote scanning." },
+  { title: "Security checklist", uri: "aitoolbox://catalog/security/checklist", to: "/security", detail: "Existing repository security checklist and command references; read-only." },
+];
+const promptExamples = [
+  { name: "plan_task", arguments: { goal: "Plan a JSON data migration" } },
+  { name: "prepare_context", arguments: { task: "Prepare a large document for review" } },
+  { name: "review_structured_output", arguments: { contract: "Produce valid JSON with a status field" } },
+  { name: "research_catalog_safely", arguments: { need: "Find relevant official documentation" } },
+  { name: "preflight_sensitive_text", arguments: { destination: "An external service" } },
 ];
 const workflow = [
   { title: "Discover", body: "Use tools/list or search_catalog to find the narrowest operation that fits the task. Read an exact catalog URI when you need context." },
@@ -54,7 +62,7 @@ function CodeBlock({ value, label }: { value: string; label: string }) {
         <span className="text-xs font-medium text-foreground">{label}</span>
         <CopyButton value={value} label={`Copy ${label}`} className="touch-target" showLabel />
       </div>
-      <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed text-foreground"><code>{value}</code></pre>
+      <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed text-foreground"><code translate="no">{value}</code></pre>
     </div>
   );
 }
@@ -67,7 +75,7 @@ function CatalogRow({ entry }: { entry: CatalogEntry }) {
         <h3 className="min-w-0 break-words font-mono text-sm font-bold text-foreground">{entry.title}</h3>
         <span className="shrink-0 rounded-full border border-border bg-secondary px-2 py-1 text-[11px] font-medium text-secondary-foreground">{badge}</span>
       </div>
-      {entry.mode === "callable" && <p className="mt-1 break-all font-mono text-xs text-primary">{entry.capability.name}</p>}
+      {entry.mode === "callable" && <p className="mt-1 break-all font-mono text-xs text-primary" translate="no">{entry.capability.name}</p>}
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{entry.description}</p>
       <p className="mt-2 text-xs text-muted-foreground">{entry.category}{entry.mode === "reference" && ` · ${entry.source}`}</p>
       {entry.mode === "callable" && (
@@ -88,7 +96,7 @@ function CatalogRow({ entry }: { entry: CatalogEntry }) {
         <div className="mt-2 flex flex-col items-start gap-2">
           <p className="text-xs text-muted-foreground">MCP can read this tool’s metadata, but cannot execute the browser controls.</p>
           <div className="flex w-full min-w-0 items-center justify-between gap-2">
-            <code className="min-w-0 break-all text-[11px] text-secondary-foreground">{entry.uri}</code>
+            <code translate="no" className="min-w-0 break-all text-[11px] text-secondary-foreground">{entry.uri}</code>
             <CopyButton label="Copy browser tool resource URI" value={entry.uri} size="icon" className="touch-target" />
           </div>
           <Link to={`/tool/${entry.toolId}`} className={`touch-target-y inline-flex items-center gap-1 text-xs ${focusLink}`}>Open browser tool <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
@@ -199,6 +207,21 @@ const AgentHub = () => {
               </li>
             ))}
           </ol>
+          <div className="mt-5 rounded-lg border border-border bg-card p-4">
+            <h3 className="font-mono text-sm font-bold text-foreground">Reusable MCP prompts</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Use prompts/list and prompts/get to retrieve these local instruction templates. They do not call a model or execute the task for you. Each accepts the named text argument.</p>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {promptExamples.map((prompt) => (
+                <li key={prompt.name} className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-1">
+                  <div className="min-w-0">
+                    <code translate="no" className="break-all font-mono text-xs text-foreground">{prompt.name}</code>
+                    <p className="mt-1 text-xs text-muted-foreground">Argument: <code translate="no">{Object.keys(prompt.arguments)[0]}</code></p>
+                  </div>
+                  <CopyButton label={`Copy ${prompt.name} prompt example`} value={JSON.stringify(prompt, null, 2)} size="icon" className="touch-target" />
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         <section aria-labelledby="catalog-heading" id="catalog" className="scroll-mt-28">
@@ -247,7 +270,7 @@ const AgentHub = () => {
                 <Link className={`touch-target-y inline-flex items-center gap-1 font-mono text-sm ${focusLink}`} to={resource.to}>{resource.title} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{resource.detail}</p>
                 <div className="mt-2 flex min-w-0 items-center justify-between gap-2">
-                  <code className="min-w-0 break-all font-mono text-xs text-secondary-foreground">{resource.uri}</code>
+                  <code translate="no" className="min-w-0 break-all font-mono text-xs text-secondary-foreground">{resource.uri}</code>
                   <CopyButton value={resource.uri} label={`Copy ${resource.title} resource URI`} size="icon" className="touch-target" />
                 </div>
               </li>
