@@ -125,7 +125,9 @@ const AgentHub = () => {
   const browserOnly = agentCatalog.filter((entry) => entry.mode === "browser").length;
 
   function updateFilters(next: { q?: string; mode?: CatalogMode; page?: number }, replace = false) {
-    const updated = new URLSearchParams(params);
+    // BrowserRouter updates the address synchronously, while a React render may lag.
+    // Read the current address here so rapid filter changes merge instead of replacing each other.
+    const updated = new URLSearchParams(window.location.search);
     if (next.q !== undefined) {
       if (next.q) updated.set("q", next.q);
       else updated.delete("q");

@@ -37,6 +37,36 @@ test("Agent Hub is reachable from the home page, filters real capabilities and s
   expect(errors).toEqual([]);
 });
 
+test("rapid mode and search changes accumulate before the next render", async ({ page }) => {
+  await page.goto("/agents");
+  await expect(page.getByRole("heading", { name: "Agent Hub" })).toBeVisible();
+
+  for (const [label, mode, query] of [
+    ["MCP callable", "callable", "json_format"],
+    ["Reference", "reference", "security"],
+    ["Browser only", "browser", "gradient"],
+  ]) {
+    // Dispatch both interactions in one browser task, before React can commit
+    // its next render. This models rapid typing immediately after a filter click.
+    await page.evaluate(({ label, query }) => {
+      const group = document.querySelector('[aria-label="Capability type"]');
+      const button = [...(group?.querySelectorAll("button") ?? [])].find((item) => item.textContent === label);
+      const input = document.querySelector<HTMLInputElement>("#agent-search");
+      if (!button || !input) throw new Error("Missing catalog controls");
+      button.click();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, query);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }, { label, query });
+    await expect(page).toHaveURL(new RegExp(`mode=${mode}`));
+    await expect(page).toHaveURL(new RegExp(`q=${query}`));
+    await expect(page.getByRole("button", { name: label, exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("searchbox", { name: "Search capabilities" })).toHaveValue(query);
+  }
+  await page.goBack();
+  await expect(page).toHaveURL(/mode=reference/);
+  await expect(page.getByRole("searchbox", { name: "Search capabilities" })).toHaveValue("security");
+});
+
 test("copyable stdio configuration matches the local server command", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/agents");
