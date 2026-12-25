@@ -34,10 +34,11 @@ export function inferSchema(value: unknown): Record<string, unknown> {
   const type = jsonType(value);
   if (Array.isArray(value)) {
     if (!value.length) return { type: "array", items: {} };
-    const first = inferSchema(value[0]);
+    const candidates = value.map(inferSchema);
+    const first = candidates[0];
     // Do not overfit heterogeneous arrays. A conservative unconstrained items
     // schema remains valid and is accepted by the bounded validator below.
-    return { type, items: value.every((item) => jsonEqual(first, inferSchema(item))) ? first : {} };
+    return { type, items: candidates.every((item) => jsonEqual(first, item)) ? first : {} };
   }
   if (isObject(value)) return {
     type: "object",
