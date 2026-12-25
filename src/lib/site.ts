@@ -7,4 +7,4 @@ export const SITE_URL = (import.meta.env.VITE_SITE_URL || "https://devtoolbox-hu
   /\/+$/,
   ""
 );
-export const SITE_NAME = "DevToolbox";
+export const SITE_NAME = "AIToolbox";

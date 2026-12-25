@@ -20,15 +20,15 @@ const SiteFooter = () => {
               className="inline-flex items-center gap-2 rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
             >
               <BrandMark className="h-6 w-6" />
-              <span className="font-mono text-base font-bold">DevToolbox</span>
+              <span className="font-mono text-base font-bold">AIToolbox</span>
             </Link>
             <p className="mt-3 max-w-sm text-pretty text-sm leading-relaxed text-muted-foreground">
-              {tools.length} browser-based developer tools for formatting, encoding, converting and
-              inspecting data. No account, no uploads, no telemetry.
+              A local-first workbench for people and agents. {tools.length} browser tools plus a local
+              MCP server. No account, hosted upload endpoint or telemetry.
             </p>
             <p className="mt-3 flex items-center gap-2 font-mono text-xs text-muted-foreground">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-              Tool input stays in this tab.
+              Browser tools run in this tab.
             </p>
           </div>
 
@@ -38,6 +38,11 @@ const SiteFooter = () => {
               <li>
                 <Link to="/" className={footerLinkClass}>
                   Home
+                </Link>
+              </li>
+              <li>
+                <Link to="/agents" className={footerLinkClass}>
+                  Agent Hub
                 </Link>
               </li>
               <li>
@@ -135,7 +140,7 @@ const SiteFooter = () => {
         </div>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-border pt-4 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} DevToolbox · MIT licensed</p>
+          <p>© {year} AIToolbox · MIT licensed</p>
           <p className="font-mono">
             {tools.length} tools · no account · no telemetry
           </p>

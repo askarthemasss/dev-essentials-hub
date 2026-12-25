@@ -12,6 +12,7 @@ import { directoryCategories, directoryResources, wrappedResources } from "@/dat
 import { skillCategories, skills } from "@/data/skills";
 import { securityCategories, securityTools } from "@/data/security";
 import { isWrappedSeason } from "@/lib/wrapped";
+import { agentCapabilities } from "@/data/agent-capabilities";
 import { tools, type Tool } from "@/data/tools";
 import { useRecentTools } from "@/hooks/useRecentTools";
 import { useSEO } from "@/hooks/useSEO";
@@ -41,8 +42,8 @@ const Home = () => {
   const { recent } = useRecentTools();
 
   useSEO(
-    `DevToolbox — ${tools.length} Free Browser-Based Developer Tools`,
-    `${tools.length} developer tools that run locally in your browser. Format JSON, encode Base64, generate UUIDs, test regex, check contrast and more. No account or uploads.`,
+    "AIToolbox — Local Developer Tools & AI Agent Utilities",
+    `${tools.length} browser-based developer tools and a local MCP workbench for AI agents. Format, validate, convert and inspect data without a hosted upload endpoint.`,
     "/",
   );
 
@@ -62,50 +63,24 @@ const Home = () => {
 
   return (
     <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-      {isWrappedSeason() && (
-        <div className="mx-auto max-w-6xl px-4 pt-6">
-
-          <section aria-labelledby="wrapped-heading" className="wrapped-glow relative overflow-hidden rounded-xl border border-primary/50 bg-card p-5 sm:p-6">
-            <p className="wrapped-sparkle font-mono text-xs text-primary">✨ Seasonal · until 31 January 2027</p>
-            <h2 id="wrapped-heading" className="mt-2 font-mono text-lg font-bold text-foreground">
-              Find your 2026 Dev Wrapped
-            </h2>
-            <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
-              Every developer year-in-review in one place: official Wrapped pages plus the best
-              unofficial GitHub ones, labelled as such.
-            </p>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {wrappedResources.map((resource) => (
-                <li key={resource.name} className="min-w-0">
-                  <ResourceCard
-                    resource={resource}
-                    className="h-full bg-background hover:border-primary/70 hover:shadow-[0_0_18px_rgba(6,208,249,0.25)]"
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-      )}
-
       <section aria-labelledby="home-heading" className="border-b border-border">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-12 lg:gap-12 lg:py-16">
           <div className="min-w-0 lg:col-span-7">
             <p className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-              Local-first developer tools
+              Local-first tools for people and agents
             </p>
 
             <h1
               id="home-heading"
               className="mt-4 text-balance font-mono text-4xl font-bold leading-[1.08] text-foreground sm:text-5xl lg:text-[3.25rem]"
             >
-              {tools.length} tools. One local workbench.
+              One toolbox. For people and agents.
             </h1>
 
             <p className="mt-4 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground">
-              Format, encode, convert, generate and inspect data without pasting it into someone
-              else’s server. Every tool runs in this tab.
+              Give your AI agent a local MCP toolbox, or open one of {tools.length} browser utilities
+              yourself. Format, validate, convert and inspect data without a hosted upload endpoint.
             </p>
 
             <form role="search" onSubmit={handleSearch} className="mt-6 flex max-w-xl flex-col gap-2 sm:flex-row">
@@ -154,6 +129,13 @@ const Home = () => {
               </li>
             </ul>
 
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <Button asChild variant="outline" className="touch-target">
+                <Link to="/agents">Connect an AI agent <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              </Button>
+              <span className="font-mono text-xs text-muted-foreground">{agentCapabilities.length} callable MCP operations</span>
+            </div>
+
             <Link
               to="/usage"
               className="mt-6 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -168,6 +150,32 @@ const Home = () => {
           </div>
         </div>
       </section>
+
+      {isWrappedSeason() && (
+        <div className="mx-auto max-w-6xl px-4 pt-6">
+
+          <section aria-labelledby="wrapped-heading" className="wrapped-glow relative overflow-hidden rounded-xl border border-primary/50 bg-card p-5 sm:p-6">
+            <p className="wrapped-sparkle font-mono text-xs text-primary">✨ Seasonal · until 31 January 2027</p>
+            <h2 id="wrapped-heading" className="mt-2 font-mono text-lg font-bold text-foreground">
+              Find your 2026 Dev Wrapped
+            </h2>
+            <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
+              Every developer year-in-review in one place: official Wrapped pages plus the best
+              unofficial GitHub ones, labelled as such.
+            </p>
+            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {wrappedResources.map((resource) => (
+                <li key={resource.name} className="min-w-0">
+                  <ResourceCard
+                    resource={resource}
+                    className="h-full bg-background hover:border-primary/70 hover:shadow-[0_0_18px_rgba(6,208,249,0.25)]"
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      )}
 
       <div className="mx-auto max-w-6xl px-4 py-10">
         <section aria-labelledby="popular-heading">
@@ -309,7 +317,7 @@ const Home = () => {
                 Local processing, no upload endpoint.
               </h2>
               <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
-                No account, upload endpoint or telemetry. External image previews are off by default;
+                No account, hosted upload endpoint or telemetry. The optional MCP server runs separately on your machine. External image previews are off by default;
                 enabling them or following links contacts external hosts. Favorites and recent tools stay in local storage.
               </p>
             </div>

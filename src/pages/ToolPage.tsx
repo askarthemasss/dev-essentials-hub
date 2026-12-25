@@ -14,7 +14,7 @@ const ToolPage: React.FC = () => {
   const Component = toolId ? getToolComponent(toolId) : undefined;
 
   useSEO(
-    tool ? `${tool.name} — DevToolbox` : "Page not found — DevToolbox",
+    tool ? `${tool.name} — AIToolbox` : "Page not found — AIToolbox",
     tool
       ? `${tool.description}. Free browser-based developer tool that runs locally without uploads.`
       : "",

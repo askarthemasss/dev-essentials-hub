@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { BookOpen, ExternalLink, Globe, Home, LayoutGrid, ShieldCheck, Sparkles } from "lucide-react";
+import { Bot, BookOpen, ExternalLink, Globe, Home, LayoutGrid, ShieldCheck, Sparkles } from "lucide-react";
 import { tools } from "@/data/tools";
 import { resources } from "@/data/resources";
 import { skills } from "@/data/skills";
@@ -20,9 +20,16 @@ const pages = [
   {
     id: "home",
     name: "Home",
-    description: "The DevToolbox homepage",
+    description: "The AIToolbox homepage",
     to: "/",
     icon: Home,
+  },
+  {
+    id: "agents",
+    name: "Agent Hub",
+    description: "Connect local MCP and explore agent capabilities",
+    to: "/agents",
+    icon: Bot,
   },
   {
     id: "tools",

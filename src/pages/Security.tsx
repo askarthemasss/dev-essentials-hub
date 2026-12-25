@@ -61,7 +61,7 @@ const ToolCard = ({ tool }: { tool: SecurityTool }) => (
 
 const Security = () => {
   useSEO(
-    "Security Tools — DevToolbox",
+    "Security Tools — AIToolbox",
     "Secure your repo in two minutes with gh secure, plus 20 official security tools: secret scanning, code scanning, dependencies, containers, web testing and AI agent security.",
     "/security",
   );

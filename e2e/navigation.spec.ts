@@ -5,6 +5,10 @@ test("primary navigation reaches every surface and marks the current page", asyn
   await page.goto("/");
 
   const primary = page.getByRole("navigation", { name: "Primary" });
+  await expect(primary.getByRole("link", { name: "Agents" })).toBeVisible();
+  await primary.getByRole("link", { name: "Agents" }).click();
+  await expect(page).toHaveURL(/\/agents$/);
+  await expect(primary.getByRole("link", { name: "Agents" })).toHaveAttribute("aria-current", "page");
   await expect(primary.getByRole("link", { name: "Tools" })).toBeVisible();
   await expect(primary.getByRole("link", { name: "Usage" })).toBeVisible();
 
@@ -134,7 +138,7 @@ test.describe("mobile surfaces", () => {
   test.use({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true });
 
   test("every surface avoids page-level horizontal scroll", async ({ page }) => {
-    for (const path of ["/", "/tools", "/usage", "/tool/json-formatter"]) {
+    for (const path of ["/", "/agents", "/tools", "/usage", "/tool/json-formatter"]) {
       await page.goto(path);
       await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
