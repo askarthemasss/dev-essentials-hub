@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { isScalar, parseDocument, stringify, visit } from "yaml";
 import Papa from "papaparse";
 import { agentCapabilities, type CapabilityInput } from "../src/data/agent-capabilities.ts";
-import { encodeBase64, decodeBase64, encodeHex, decodeHex } from "../src/lib/encoding.ts";
+import { encodeBase64, encodeHex } from "../src/lib/encoding.ts";
 import { countGraphemes, countWords } from "../src/lib/textStats.ts";
 import { evaluateJsonPath } from "../src/lib/jsonPath.ts";
 import { jsonToTypeScript } from "../src/lib/jsonToTs.ts";
@@ -20,6 +20,19 @@ type Handler = (input: CapabilityInput) => unknown;
 const s = (input: CapabilityInput, key: string) => input[key] as string;
 const n = (input: CapabilityInput, key: string) => input[key] as number;
 const value = (text: string) => ({ text });
+
+function decodeBase64Text(text: string): string {
+  const clean = text.replace(/\s+/g,"");
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(clean) || clean.length % 4 === 1 || (clean.includes("=") && clean.length % 4 !== 0)) return fail("Invalid Base64.");
+  const bytes = Buffer.from(clean,"base64");
+  if (bytes.toString("base64").replace(/=+$/,"") !== clean.replace(/=+$/,"")) return fail("Invalid Base64.");
+  return new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+}
+function decodeHexText(text: string): string {
+  const clean = text.replace(/\s+/g,"");
+  if (!/^[a-f0-9]*$/i.test(clean) || clean.length % 2 !== 0) return fail("Invalid hexadecimal.");
+  return new TextDecoder("utf-8",{fatal:true}).decode(Buffer.from(clean,"hex"));
+}
 
 function yamlToJson(text: string) {
   const document = parseDocument(text, { uniqueKeys: true, strict: true });
@@ -176,9 +189,9 @@ const operations: Record<string, Handler> = {
   csv_to_json: (a) => csvToJson(s(a,"text")),
   json_to_csv: (a) => jsonToCsv(s(a,"text")),
   base64_encode: (a) => value(encodeBase64(s(a,"text"))),
-  base64_decode: (a) => value(decodeBase64(s(a,"text"))),
+  base64_decode: (a) => value(decodeBase64Text(s(a,"text"))),
   hex_encode: (a) => value(encodeHex(s(a,"text"))),
-  hex_decode: (a) => value(decodeHex(s(a,"text"))),
+  hex_decode: (a) => value(decodeHexText(s(a,"text"))),
   url_encode: (a) => value(encodeURIComponent(s(a,"text"))),
   url_decode: (a) => value(decodeURIComponent(s(a,"text"))),
   hash_text: (a) => ({ algorithm: a.algorithm, digest: createHash(s(a,"algorithm")).update(s(a,"text"),"utf8").digest("hex") }),

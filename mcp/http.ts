@@ -94,6 +94,7 @@ export function createMcpHttpServer() {
       response.once("close",release);
       try {
         const body = await readBody(request);
+        if (response.destroyed || finished) return;
         mcp = createMcpServer();
         const transport = new StreamableHTTPServerTransport({
           sessionIdGenerator:undefined, enableJsonResponse:true, maxRequestBodySize:MAX_BODY,
