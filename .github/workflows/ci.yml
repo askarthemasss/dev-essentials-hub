@@ -30,6 +30,12 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Typecheck MCP
+        run: npm run typecheck:mcp
+
+      - name: MCP SDK integration tests
+        run: npm run test:mcp
+
       - name: Typecheck E2E
         run: npm run typecheck:e2e
 
