@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { parseDocument, stringify } from "yaml";
+import { isScalar, parseDocument, stringify, visit } from "yaml";
 import Papa from "papaparse";
 import { agentCapabilities, type CapabilityInput } from "../src/data/agent-capabilities.ts";
 import { encodeBase64, decodeBase64, encodeHex, decodeHex } from "../src/lib/encoding.ts";
@@ -24,6 +24,13 @@ const value = (text: string) => ({ text });
 function yamlToJson(text: string) {
   const document = parseDocument(text, { uniqueKeys: true, strict: true });
   if (document.errors.length || document.warnings.length) return fail("YAML syntax, tag or key validation failed.");
+  visit(document, {
+    Alias() { return fail("YAML aliases are not allowed."); },
+    Pair(_, pair) { if (!isScalar(pair.key) || typeof pair.key.value !== "string") return fail("YAML map keys must be strings."); },
+    Node(_, node) {
+      if ("tag" in node && node.tag) return fail("Explicit YAML tags are not allowed.");
+    },
+  });
   let data: unknown;
   try { data = document.toJS({ maxAliasCount: 0 }); } catch { return fail("YAML aliases or unsupported structures are not allowed."); }
   // YAML permits non-string keys, aliases and special values; only retain
