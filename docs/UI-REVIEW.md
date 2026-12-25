@@ -1,6 +1,6 @@
 # UI Review
 
-This is the interface review gate for DevToolbox. It checks that a change follows [DESIGN.md](../DESIGN.md), does not regress accessibility or density, and still works at the sizes and input modes the product supports.
+This is the interface review gate for AIToolbox. It checks that a change follows [DESIGN.md](../DESIGN.md), does not regress accessibility or density, and still works at the sizes and input modes the product supports.
 
 It complements the automated suite; it does not replace it. Tool logic, security and full WCAG audits are out of scope here.
 
@@ -58,7 +58,7 @@ If axe fails, fix the cause rather than excluding the rule. If a rule is a genui
 
 ## Gate 2 — live guideline pass
 
-Fetch the command file above and review the changed files against it. The sections that matter most for DevToolbox:
+Fetch the command file above and review the changed files against it. The sections that matter most for AIToolbox:
 
 - **Accessibility** — names for icon-only buttons and controls, semantic elements, heading order, decorative icons hidden, async updates announced.
 - **Focus states** — visible `focus-visible` ring, no bare `outline-none`, sticky header must not cover the focused element.

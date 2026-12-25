@@ -1,6 +1,6 @@
-# Contributing to DevToolbox
+# Contributing to AIToolbox
 
-Thanks for helping make DevToolbox better. This guide covers local setup, how tools are built, and what a good pull request looks like.
+Thanks for helping make AIToolbox better. This guide covers local setup, how tools are built, and what a good pull request looks like.
 
 By participating, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -20,8 +20,8 @@ For anything larger than a bug fix, open an issue first so we can agree on the a
 Requirements: Node.js 22.12+ (Node 22 LTS) and npm.
 
 ```sh
-git clone https://github.com/askarthemasss/dev-essentials-hub.git
-cd dev-essentials-hub
+git clone https://github.com/askarthemasss/devtoolbox.git
+cd devtoolbox
 nvm use          # optional, reads .nvmrc
 npm ci
 npm run dev      # http://localhost:8080
@@ -105,7 +105,7 @@ Small, well-tested pull requests are reviewed fastest. Please avoid unrelated re
 
 ## Reporting bugs
 
-Open a [bug report](https://github.com/askarthemasss/dev-essentials-hub/issues/new?template=bug_report.yml) and include:
+Open a [bug report](https://github.com/askarthemasss/devtoolbox/issues/new?template=bug_report.yml) and include:
 
 - the tool and URL,
 - what you expected and what happened,
@@ -115,11 +115,11 @@ Open a [bug report](https://github.com/askarthemasss/dev-essentials-hub/issues/n
 
 ## Requesting a tool
 
-Open a [feature request](https://github.com/askarthemasss/dev-essentials-hub/issues/new?template=feature_request.yml) describing the use case. Explain what the tool should do, example inputs and outputs, and whether it can run fully client-side. Tools that require a server or external API are out of scope.
+Open a [feature request](https://github.com/askarthemasss/devtoolbox/issues/new?template=feature_request.yml) describing the use case. Explain what the tool should do, example inputs and outputs, and whether it can run fully client-side. Tools that require a server or external API are out of scope.
 
 ## Reporting security issues
 
-Please do not open a public issue for security problems. Use GitHub's [private vulnerability reporting](https://github.com/askarthemasss/dev-essentials-hub/security/advisories/new) and include reproduction steps. We will acknowledge the report as soon as possible and coordinate a fix and disclosure.
+Please do not open a public issue for security problems. Use GitHub's [private vulnerability reporting](https://github.com/askarthemasss/devtoolbox/security/advisories/new) and include reproduction steps. We will acknowledge the report as soon as possible and coordinate a fix and disclosure.
 
 ## License
 

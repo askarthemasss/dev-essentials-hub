@@ -66,7 +66,7 @@ test("usage guide renders", async ({ page }) => {
 
   await page.goto("/usage");
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How to use DevToolbox");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How to use AIToolbox");
   await expect(page.getByRole("heading", { name: "Keyboard shortcuts" })).toBeVisible();
   await expectNoAccessibilityViolations(page);
   expect(errors).toEqual([]);

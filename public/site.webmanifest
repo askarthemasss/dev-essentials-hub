@@ -1,7 +1,7 @@
 {
-  "name": "DevToolbox",
-  "short_name": "DevToolbox",
-  "description": "129 free browser-based developer tools. Everything runs locally in your browser.",
+  "name": "AIToolbox",
+  "short_name": "AIToolbox",
+  "description": "Browser-based developer tools and local MCP utilities for AI agents.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

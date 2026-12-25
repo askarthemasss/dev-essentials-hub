@@ -20,7 +20,7 @@ const SiteFooter = () => {
               className="inline-flex items-center gap-2 rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
             >
               <BrandMark className="h-6 w-6" />
-              <span className="font-mono text-base font-bold">DevToolbox</span>
+              <span className="font-mono text-base font-bold">AIToolbox</span>
             </Link>
             <p className="mt-3 max-w-sm text-pretty text-sm leading-relaxed text-muted-foreground">
               {tools.length} browser-based developer tools for formatting, encoding, converting and
@@ -135,7 +135,7 @@ const SiteFooter = () => {
         </div>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-border pt-4 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} DevToolbox · MIT licensed</p>
+          <p>© {year} AIToolbox · MIT licensed</p>
           <p className="font-mono">
             {tools.length} tools · no account · no telemetry
           </p>

@@ -20,7 +20,7 @@ const pages = [
   {
     id: "home",
     name: "Home",
-    description: "The DevToolbox homepage",
+    description: "The AIToolbox homepage",
     to: "/",
     icon: Home,
   },

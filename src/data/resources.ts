@@ -1,7 +1,7 @@
 /**
  * Curated external developer resources. Every entry is a best-in-class tool
  * for its job with an official link; this is a directory, not a count.
- * Links open in a new tab and nothing here runs inside DevToolbox.
+ * Links open in a new tab and nothing here runs inside AIToolbox.
  */
 export interface Resource {
   name: string;

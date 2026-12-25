@@ -26,11 +26,11 @@ const SiteHeader = () => {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 px-4 py-1.5 sm:h-[52px] sm:flex-nowrap sm:gap-4 sm:py-0">
         <Link
           to="/"
-          aria-label="DevToolbox home"
+          aria-label="AIToolbox home"
           className="flex h-9 shrink-0 items-center gap-2 rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
         >
           <BrandMark className="h-6 w-6 shrink-0" />
-          <span className="hidden font-mono text-base font-bold sm:inline">DevToolbox</span>
+          <span className="hidden font-mono text-base font-bold sm:inline">AIToolbox</span>
         </Link>
 
         <nav

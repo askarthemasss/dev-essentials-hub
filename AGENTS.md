@@ -1,10 +1,10 @@
 # AGENTS.md
 
-Repository-wide instructions for coding agents working on DevToolbox. Read this file first, then [DESIGN.md](DESIGN.md), [docs/UI-REVIEW.md](docs/UI-REVIEW.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before changing UI code.
+Repository-wide instructions for coding agents working on AIToolbox. Read this file first, then [DESIGN.md](DESIGN.md), [docs/UI-REVIEW.md](docs/UI-REVIEW.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before changing UI code.
 
 ## What this project is
 
-DevToolbox is a static, client-only React app with **129 browser-based developer tools** across 12 categories. Every input is processed locally: there is no backend, no account system, no telemetry and no network call for tool data. The catalogue is the product; it is a dense utility workspace, not a marketing site.
+AIToolbox is a static, client-only React app with **129 browser-based developer tools** across 12 categories. Every input is processed locally: there is no backend, no account system, no telemetry and no network call for tool data. The catalogue is the product; it is a dense utility workspace, not a marketing site.
 
 Non-negotiables:
 

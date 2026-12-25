@@ -1,6 +1,6 @@
 ---
 version: alpha
-name: DevToolbox
+name: AIToolbox
 description: A dense, dark-only, terminal-inspired workspace for 129 browser-based developer tools.
 colors:
   background: "#0b0d13"
@@ -232,11 +232,11 @@ components:
     typography: "{typography.data-small}"
 ---
 
-# DevToolbox Design Contract
+# AIToolbox Design Contract
 
 ## Overview
 
-DevToolbox is a **dense, dark-only utility workspace** with a small editorial front door. Developers arrive with a task, get to the right tool in seconds and leave. The catalogue is still the product, but it now has a proper entry sequence: a homepage that explains the workbench and indexes the catalogue, a directory for search and filtering, a short usage guide, and tool pages that stay focused on the work.
+AIToolbox is a **dense, dark-only utility workspace** with a small editorial front door. Developers arrive with a task, get to the right tool in seconds and leave. The catalogue is still the product, but it now has a proper entry sequence: a homepage that explains the workbench and indexes the catalogue, a directory for search and filtering, a short usage guide, and tool pages that stay focused on the work.
 
 The interface should feel **precise, quiet and fast**, like a well-organised terminal field guide. Information density is a feature. Chrome recedes so data, labels and results can lead. The visual identity comes from three things: a near-black surface stack, a single cyan accent, and the pairing of Inter for UI copy with JetBrains Mono for machine data and headings.
 
@@ -332,7 +332,7 @@ Inter carries the interface; JetBrains Mono carries anything a developer would c
 | `display` | JetBrains Mono | 36–52 / 700 / 1.08 | Homepage statement only |
 | `section` | JetBrains Mono | 16 / 700 / 1.4 | Section rules and card headings |
 | `lead` | Inter | 16 / 400 / 1.6 | Homepage and guide standfirst |
-| `wordmark` | JetBrains Mono | 16 / 700 / 1.5 | “DevToolbox” header mark |
+| `wordmark` | JetBrains Mono | 16 / 700 / 1.5 | “AIToolbox” header mark |
 | `button` | Inter | 14 / 500 / 1.43 | Button labels |
 | `badge` | Inter | 12 / 600 / 1.33 | Badges and small status pills |
 
@@ -412,7 +412,7 @@ Motion exists to explain a state change, not to decorate.
 
 ### Site header
 
-Sticky, 52px from `sm` up and two rows below `sm` (brand + quick-open, then the nav), with `bg-card/90`, `backdrop-blur-md`, a bottom `border` and a 1152px container. Left: the 24px DevToolbox brand mark — a cyan tile with a dark terminal prompt — plus the mono `wordmark`, hidden below `sm` so the nav fits. Centre-left: `Tools`, `Resources`, `Skills`, `Security` and `Usage` links with a 2px current-page underline in `primary` and `aria-current="page"`. Right: the visible quick-open trigger with a decorative `⌘&nbsp;K` keycap.
+Sticky, 52px from `sm` up and two rows below `sm` (brand + quick-open, then the nav), with `bg-card/90`, `backdrop-blur-md`, a bottom `border` and a 1152px container. Left: the 24px AIToolbox brand mark — a cyan tile with a dark terminal prompt — plus the mono `wordmark`, hidden below `sm` so the nav fits. Centre-left: `Tools`, `Resources`, `Skills`, `Security` and `Usage` links with a 2px current-page underline in `primary` and `aria-current="page"`. Right: the visible quick-open trigger with a decorative `⌘&nbsp;K` keycap.
 
 The header carries no search field and no favourites toggle; those live on the homepage and directory. Navigation links keep a 44px hit area on coarse pointers, a visible focus ring, and no horizontal overflow at 360px: the wordmark hides below `sm` and the nav wraps to its own row instead of pushing quick-open off screen.
 

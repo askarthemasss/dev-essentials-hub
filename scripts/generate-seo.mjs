@@ -63,14 +63,14 @@ function withMetadata(html, { title, description, url, jsonLd }) {
 
 const baseHtml = await fs.readFile(path.join(distDir, "index.html"), "utf8");
 
-const homeTitle = `DevToolbox — ${tools.length} Free Browser-Based Developer Tools`;
-const homeDescription = `${tools.length} developer tools that run locally in your browser. Format JSON, encode Base64, generate UUIDs, test regex, check contrast and more. No account or uploads.`;
+const homeTitle = "AIToolbox — Local Developer Tools & AI Agent Utilities";
+const homeDescription = `${tools.length} browser-based developer tools and a local MCP workbench for AI agents. Format, validate, convert and inspect data without a hosted upload endpoint.`;
 const homeJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "DevToolbox",
+  name: "AIToolbox",
   url: `${siteUrl}/`,
-  description: `A free collection of ${tools.length} browser-based developer tools including encoders, formatters, generators, converters and more.`,
+  description: homeDescription,
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Any",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -94,7 +94,7 @@ async function writeStaticRoute(route, html) {
   await fs.writeFile(path.join(distDir, `${route}.html`), html);
 }
 
-const toolsTitle = `All ${tools.length} Developer Tools — DevToolbox`;
+const toolsTitle = `All ${tools.length} Developer Tools — AIToolbox`;
 const toolsDescription = `Browse all ${tools.length} browser-based developer tools by category. Formatters, encoders, generators, converters and more — every tool runs locally in your browser.`;
 await writeStaticRoute(
   "tools",
@@ -108,12 +108,12 @@ await writeStaticRoute(
       name: toolsTitle,
       url: `${siteUrl}/tools`,
       description: toolsDescription,
-      isPartOf: { "@type": "WebApplication", name: "DevToolbox", url: `${siteUrl}/` },
+      isPartOf: { "@type": "WebApplication", name: "AIToolbox", url: `${siteUrl}/` },
     },
   })
 );
 
-const resourcesTitle = "Developer Resources — DevToolbox";
+const resourcesTitle = "Developer Resources — AIToolbox";
 const resourcesDescription =
   "A curated directory of best-in-class external developer tools: GitHub repo tools, IDEs, AI builders, design, API, performance, security, deployment and docs.";
 await writeStaticRoute(
@@ -128,12 +128,12 @@ await writeStaticRoute(
       name: resourcesTitle,
       url: `${siteUrl}/resources`,
       description: resourcesDescription,
-      isPartOf: { "@type": "WebApplication", name: "DevToolbox", url: `${siteUrl}/` },
+      isPartOf: { "@type": "WebApplication", name: "AIToolbox", url: `${siteUrl}/` },
     },
   })
 );
 
-const skillsTitle = "Agent Skills — DevToolbox";
+const skillsTitle = "Agent Skills — AIToolbox";
 const skillsDescription =
   "Popular agent skills from official publishers only, with exact GitHub URLs and install commands: security, agent workflow, design, testing, backend, cloud, AI and MCP skills.";
 await writeStaticRoute(
@@ -148,12 +148,12 @@ await writeStaticRoute(
       name: skillsTitle,
       url: `${siteUrl}/skills`,
       description: skillsDescription,
-      isPartOf: { "@type": "WebApplication", name: "DevToolbox", url: `${siteUrl}/` },
+      isPartOf: { "@type": "WebApplication", name: "AIToolbox", url: `${siteUrl}/` },
     },
   })
 );
 
-const securityTitle = "Security Tools — DevToolbox";
+const securityTitle = "Security Tools — AIToolbox";
 const securityDescription =
   "Secure your repo in two minutes with gh secure, plus 20 official security tools: secret scanning, code scanning, dependencies, containers, web testing and AI agent security.";
 await writeStaticRoute(
@@ -168,12 +168,12 @@ await writeStaticRoute(
       name: securityTitle,
       url: `${siteUrl}/security`,
       description: securityDescription,
-      isPartOf: { "@type": "WebApplication", name: "DevToolbox", url: `${siteUrl}/` },
+      isPartOf: { "@type": "WebApplication", name: "AIToolbox", url: `${siteUrl}/` },
     },
   })
 );
 
-const usageTitle = "How to Use DevToolbox — Shortcuts, Privacy and Tips";
+const usageTitle = "How to Use AIToolbox — Shortcuts, Privacy and Tips";
 const usageDescription = `Find tools, work with inputs and outputs, keep favorites, learn keyboard shortcuts and understand what stays in your browser across ${tools.length} developer tools.`;
 await writeStaticRoute(
   "usage",
@@ -184,10 +184,10 @@ await writeStaticRoute(
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "TechArticle",
-      headline: "How to Use DevToolbox",
+      headline: "How to Use AIToolbox",
       url: `${siteUrl}/usage`,
       description: usageDescription,
-      isPartOf: { "@type": "WebApplication", name: "DevToolbox", url: `${siteUrl}/` },
+      isPartOf: { "@type": "WebApplication", name: "AIToolbox", url: `${siteUrl}/` },
     },
   })
 );
@@ -196,7 +196,7 @@ await fs.mkdir(path.join(distDir, "tool"), { recursive: true });
 
 for (const tool of tools) {
   const url = `${siteUrl}/tool/${tool.id}`;
-  const title = `${tool.name} — DevToolbox`;
+  const title = `${tool.name} — AIToolbox`;
   const description = `${tool.description}. Free browser-based developer tool that runs locally without uploads.`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -239,13 +239,13 @@ await fs.writeFile(path.join(distDir, "robots.txt"), robots);
 
 // SPA hosts that use 404.html (GitHub Pages, Netlify) get a working 404 page.
 const notFoundHtml = withMetadata(homeHtml, {
-  title: "Page not found — DevToolbox",
+  title: "Page not found — AIToolbox",
   description: `The page you requested does not exist. Browse ${tools.length} free browser-based developer tools.`,
   url: `${siteUrl}/404`,
   jsonLd: {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    name: "Page not found — DevToolbox",
+    name: "Page not found — AIToolbox",
     url: `${siteUrl}/404`,
   },
 });

@@ -41,8 +41,8 @@ const Home = () => {
   const { recent } = useRecentTools();
 
   useSEO(
-    `DevToolbox — ${tools.length} Free Browser-Based Developer Tools`,
-    `${tools.length} developer tools that run locally in your browser. Format JSON, encode Base64, generate UUIDs, test regex, check contrast and more. No account or uploads.`,
+    "AIToolbox — Local Developer Tools & AI Agent Utilities",
+    `${tools.length} browser-based developer tools and a local MCP workbench for AI agents. Format, validate, convert and inspect data without a hosted upload endpoint.`,
     "/",
   );
 

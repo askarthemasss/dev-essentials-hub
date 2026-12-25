@@ -1,6 +1,6 @@
 <div align="center">
 
-# DevToolbox
+# AIToolbox
 
 **129 browser-based developer utilities in one fast, private, terminal-themed workspace.**
 
@@ -14,13 +14,13 @@ JSON, YAML, Base64, JWTs, regex, colors, CSS, cron, subnets, hashes and more. Ev
 
 [**Open the app**](https://devtoolbox-hub.pages.dev) · [Report a bug](https://github.com/askarthemasss/devtoolbox/issues/new?template=bug_report.yml) · [Request a tool](https://github.com/askarthemasss/devtoolbox/issues/new?template=feature_request.yml)
 
-<img src="public/og-image.png" alt="DevToolbox — 129 free online developer tools" width="100%" />
+<img src="public/og-image.png" alt="AIToolbox — 129 free online developer tools" width="100%" />
 
 </div>
 
 ## Screenshots
 
-<img src="docs/screenshots/home.png" alt="DevToolbox home page with search, category filters and the full tool grid" width="100%" />
+<img src="docs/screenshots/home.png" alt="AIToolbox home page with search, category filters and the full tool grid" width="100%" />
 
 <table>
   <tr>
@@ -28,7 +28,7 @@ JSON, YAML, Base64, JWTs, regex, colors, CSS, cron, subnets, hashes and more. Ev
       <img src="docs/screenshots/css-gradient.png" alt="CSS Gradient Generator with live preview and CSS output" width="100%" />
     </td>
     <td width="32%">
-      <img src="docs/screenshots/mobile.png" alt="DevToolbox on a narrow mobile viewport" width="100%" />
+      <img src="docs/screenshots/mobile.png" alt="AIToolbox on a narrow mobile viewport" width="100%" />
     </td>
   </tr>
   <tr>
