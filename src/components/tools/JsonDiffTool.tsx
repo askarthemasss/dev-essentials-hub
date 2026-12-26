@@ -1,3 +1,4 @@
+import { parseSafeJson } from "@/lib/safeJson";
 import { useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -44,7 +45,7 @@ const JsonDiffTool = () => {
     let b: unknown;
 
     try {
-      a = JSON.parse(left);
+      a = parseSafeJson(left);
     } catch (caught) {
       setError({
         side: "left",
@@ -55,7 +56,7 @@ const JsonDiffTool = () => {
     }
 
     try {
-      b = JSON.parse(right);
+      b = parseSafeJson(right);
     } catch (caught) {
       setError({
         side: "right",

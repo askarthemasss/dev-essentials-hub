@@ -1,3 +1,4 @@
+import { normalizeYamlNumbers } from "./safeYamlNumbers";
 import { parseDocument } from "yaml";
 
 export interface YamlFormatResult {
@@ -14,10 +15,11 @@ export function formatYaml(source: string): YamlFormatResult {
   if (!source.trim()) return { output: "", error: "" };
 
   try {
-    const document = parseDocument(source);
+    const document = parseDocument(source, { intAsBigInt: true });
     if (document.errors.length > 0) {
       return { output: "", error: formatError(document.errors[0].message) };
     }
+    normalizeYamlNumbers(document);
     return { output: document.toString({ indent: 2, lineWidth: 0 }), error: "" };
   } catch (caught) {
     return {

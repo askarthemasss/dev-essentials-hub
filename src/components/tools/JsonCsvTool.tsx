@@ -1,3 +1,4 @@
+import { parseSafeJson } from "@/lib/safeJson";
 import { useState } from "react";
 import Papa from "papaparse";
 import DualPane from "./DualPane";
@@ -16,7 +17,7 @@ const JsonCsvTool = () => {
     if (!input.trim()) return { output: "", error: "" };
     try {
       if (mode === "toCsv") {
-        const parsed: unknown = JSON.parse(input);
+        const parsed: unknown = parseSafeJson(input);
         if (!Array.isArray(parsed) || parsed.length === 0 || !parsed.every(isRecord)) {
           return { output: "", error: "JSON input must be a non-empty array of objects." };
         }

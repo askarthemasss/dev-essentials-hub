@@ -1,3 +1,4 @@
+import { parseSafeJson, UNSAFE_NUMBER_MESSAGE } from "../src/lib/safeJson.ts";
 import type { AgentCapability, CapabilityInput, PropertySchema } from "../src/data/agent-capabilities.ts";
 
 export class ToolFailure extends Error {
@@ -76,8 +77,8 @@ export function boundJson(value: unknown): number {
 
 export function parseJson(text: string): unknown {
   let value: unknown;
-  try { value = JSON.parse(text); }
-  catch { return fail("Invalid JSON syntax."); }
+  try { value = parseSafeJson(text); }
+  catch (error) { return fail(error instanceof RangeError ? UNSAFE_NUMBER_MESSAGE : "Invalid JSON syntax."); }
   boundJson(value);
   return value;
 }

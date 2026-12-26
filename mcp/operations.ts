@@ -1,3 +1,4 @@
+import { normalizeYamlNumbers } from "../src/lib/safeYamlNumbers.ts";
 import { createHash } from "node:crypto";
 import { isScalar, parseDocument, stringify, visit } from "yaml";
 import Papa from "papaparse";
@@ -35,7 +36,7 @@ function decodeHexText(text: string): string {
 }
 
 function yamlToJson(text: string) {
-  const document = parseDocument(text, { uniqueKeys: true, strict: true });
+  const document = parseDocument(text, { uniqueKeys: true, strict: true, intAsBigInt: true });
   if (document.errors.length || document.warnings.length) return fail("YAML syntax, tag or key validation failed.");
   visit(document, {
     Alias() { return fail("YAML aliases are not allowed."); },
@@ -44,6 +45,7 @@ function yamlToJson(text: string) {
       if ("tag" in node && node.tag) return fail("Explicit YAML tags are not allowed.");
     },
   });
+  normalizeYamlNumbers(document);
   let data: unknown;
   try { data = document.toJS({ maxAliasCount: 0 }); } catch { return fail("YAML aliases or unsupported structures are not allowed."); }
   // YAML permits non-string keys, aliases and special values; only retain
@@ -199,7 +201,7 @@ const operations: Record<string, Handler> = {
   json_format: (a) => value(JSON.stringify(parseJson(s(a,"text")), null, typeof a.indent === "number" ? a.indent : 2)),
   json_validate: (a) => {
     try { const data = parseJson(s(a,"text")); return { valid: true, type: jsonType(data), nodes: boundJson(data) }; }
-    catch (error) { if (error instanceof ToolFailure && error.code === "INVALID_INPUT") return { valid: false, error: "Invalid JSON syntax or unsupported non-finite value." }; throw error; }
+    catch (error) { if (error instanceof ToolFailure && error.code === "INVALID_INPUT") return { valid: false, error: "Invalid JSON syntax or unsupported numeric precision/range." }; throw error; }
   },
   json_path: (a) => { const data = evaluateJsonPath(parseJson(s(a,"text")), s(a,"path")); return data === undefined ? { found: false } : { found: true, value: data }; },
   json_structural_diff: (a) => structuralDiff(parseJson(s(a,"before")),parseJson(s(a,"after"))),

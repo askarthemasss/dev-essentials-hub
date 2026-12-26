@@ -1,3 +1,4 @@
+import { parseSafeJson } from "@/lib/safeJson";
 import { useState } from "react";
 import DualPane from "./DualPane";
 import { Button } from "@/components/ui/button";
@@ -69,7 +70,7 @@ function toXml(value: unknown, tag: string, indent: string, preserveNames = fals
 }
 
 function jsonToXml(source: string, preserveRoot = false): string {
-  const parsed: unknown = JSON.parse(source);
+  const parsed: unknown = parseSafeJson(source);
   if (preserveRoot) {
     if (!isRecord(parsed) || Object.keys(parsed).length !== 1) {
       throw new Error("The XML-derived JSON must contain one root element.");

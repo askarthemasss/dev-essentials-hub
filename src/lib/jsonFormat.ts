@@ -1,3 +1,4 @@
+import { parseSafeJson } from "./safeJson";
 export interface JsonFormatResult {
   output: string;
   error: string;
@@ -12,7 +13,7 @@ export function formatJson(source: string): JsonFormatResult {
   if (!source.trim()) return { output: "", error: "" };
 
   try {
-    return { output: JSON.stringify(JSON.parse(source), null, 2), error: "" };
+    return { output: JSON.stringify(parseSafeJson(source), null, 2), error: "" };
   } catch (caught) {
     const detail = caught instanceof Error ? caught.message : "the document could not be parsed";
     return {

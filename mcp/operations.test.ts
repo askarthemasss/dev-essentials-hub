@@ -134,3 +134,18 @@ test("redaction handles quoted configuration keys, escaped quotes and complete l
   assert.equal(unfinished.text,'password="[REDACTED]');
   assert.equal((success("secret_scan",{text:"API_KEY=<placeholder>"}) as {count:number}).count,0);
 });
+
+test("rejects unsupported numeric precision before conversion, comparison or schema validation", () => {
+  const text = '{"id":9007199254740993}';
+  for (const name of ["json_format","json_to_yaml","schema_infer","json_to_typescript"]) {
+    assert.equal(callOperation(name,{text}).ok,false,name);
+  }
+  assert.equal(callOperation("json_structural_diff",{before:'{"id":9007199254740992}',after:text}).ok,false);
+  assert.equal(callOperation("schema_validate",{text:"9007199254740993",schema:'{"const":9007199254740992}'}).ok,false);
+  assert.equal(callOperation("schema_validate",{text:"1",schema:'{"const":9007199254740993}'}).ok,false);
+  assert.equal(callOperation("yaml_to_json",{text:"id: 9007199254740993"}).ok,false);
+  assert.equal(callOperation("yaml_to_json",{text:"id: 0.123456789012345678"}).ok,false);
+  assert.equal(callOperation("json_to_csv",{text:'['+text+']'}).ok,false);
+  assert.deepEqual(success("yaml_to_json",{text:"a: .5\nb: 0x123"}),{data:{a:0.5,b:291},text:'{\n  "a": 0.5,\n  "b": 291\n}'});
+  assert.equal((success("json_validate",{text}) as {valid:boolean}).valid,false);
+});
