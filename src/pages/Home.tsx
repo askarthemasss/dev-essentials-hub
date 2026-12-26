@@ -133,7 +133,7 @@ const Home = () => {
               <Button asChild variant="outline" className="touch-target">
                 <Link to="/agents">Connect an AI agent <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
               </Button>
-              <span className="font-mono text-xs text-muted-foreground">{agentCapabilities.length} callable MCP operations</span>
+              <span className="font-mono text-xs text-muted-foreground">{agentCapabilities.length} deterministic MCP operations</span>
             </div>
 
             <Link
@@ -284,8 +284,7 @@ const Home = () => {
               </h2>
               <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
                 Search Reddit, TikTok and YouTube, read comments and transcripts, and check
-                creator profiles through 17 free endpoints — in the browser or over MCP with
-                your own free key.
+                creator profiles using four opt-in tools, with 17 reference endpoints. Run locally or over MCP with your own free key.
               </p>
             </div>
             <Link to="/social" className={`${guideLinkClass} mt-4 shrink-0 sm:mt-0`}>

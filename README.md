@@ -4,7 +4,7 @@
 
 **An agent-first, local toolbox for developers and AI agents.**
 
-Connect your agent using Model Context Protocol (MCP), or use the original 129 browser utilities for JSON, YAML, Base64, JWTs, regex, colors, CSS, cron, subnets and more. Browser inputs stay in the tab; MCP runs separately on your machine. No hosted upload endpoint, account or analytics.
+Connect your agent using Model Context Protocol (MCP), or use the original 129 browser utilities for JSON, YAML, Base64, JWTs, regex, colors, CSS, cron, subnets and more. Deterministic browser inputs stay in the tab; MCP runs separately on your machine. Optional Social tools send selected queries to Monid from a local process. No hosted upload endpoint, account or analytics.
 
 [![CI](https://github.com/askarthemasss/devtoolbox/actions/workflows/ci.yml/badge.svg)](https://github.com/askarthemasss/devtoolbox/actions/workflows/ci.yml)
 [![Live site](https://img.shields.io/badge/live-devtoolbox--hub.pages.dev-3ECF8E?style=flat)](https://devtoolbox-hub.pages.dev)
@@ -43,13 +43,13 @@ Real browser screenshots of the Agent Hub and browser workbench (catalog counts 
 
 ## Highlights
 
-- **v0.2.0 agent-first toolkit** — 37 callable local MCP operations plus 4 social MCP tools (your own free Monid key), 324 readable MCP resources (including five catalog indexes), five reusable workflow prompts and 129 browser utilities. Counts follow the shared registry.
+- **v0.2.0 agent-first toolkit** — 37 callable local MCP operations plus 4 social MCP tools (your own free Monid key), 328 readable MCP resources (including five catalog indexes), five reusable workflow prompts and 129 browser utilities. Counts follow the shared registry.
 - **129 tools across 12 categories** — encoding, formatting, conversion, generation, CSS, security, networking, math and reference.
 - **Agent Hub** — [/agents](https://devtoolbox-hub.pages.dev/agents) exposes copyable local MCP setup, a searchable capability catalog, actual operation input schemas and examples, workflow guidance, and read-only discovery of the existing resources.
 - **Browser workbench** — the existing searchable homepage, filterable directory, usage guide, focused tool pages, Resources, Skills and Security pages remain intact.
 - **Curated external resources** — [/resources](https://devtoolbox-hub.pages.dev/resources) lists 92 best-in-class external tools across 16 categories (GitHub, IDEs, AI development platforms, personal AI agents, free AI APIs, design, API, performance, security, deployment and docs), plus a generator that turns one pasted GitHub repo URL into diagram, wiki, editor, run and AI links for that repo. These are external links, counted separately from the 129 built-in tools. The homepage separately surfaces 7 seasonal 2026 Dev Wrapped links below its workbench introduction until 31 January 2027, then hides them automatically; they are not part of the Resources directory count.
 - **Agent skills directory** — [/skills](https://devtoolbox-hub.pages.dev/skills) lists 33 popular agent skills across 8 categories (security, agent workflow, design, testing, backend, cloud, AI/media, mobile/MCP/docs) from official publishers or proven authors only. Every card links the exact GitHub URL (skill folder where one exists) with a copyable install command pinned to it, plus a safety note: fake skills copy popular names to spread malware, so verify the publisher and read the SKILL.md and scripts before installing. Counted separately from the 129 built-in tools and the Resources directory.
-- **Social data** — [/social](https://devtoolbox-hub.pages.dev/social) searches Reddit, TikTok and YouTube, reads comments and transcripts, and checks creator profiles through Monid's Free Social API (17 free endpoints, 50 calls/hour, 200/day, $0 cost cap so free calls never bill). Bring your own free Monid key: stored only in your browser, or as `MONID_API_KEY` for the four MCP tools (`social_search`, `social_comments`, `social_transcript`, `creator_profile`). Rate limits show a popup with the limit hit, reset countdown and cached-results note; MCP returns the same as a structured `RATE_LIMITED` error. Not official platform APIs; pricing can change.
+- **Social data** — [/social](https://devtoolbox-hub.pages.dev/social) documents 17 Reddit, TikTok and YouTube endpoints (11 wired into four opt-in MCP operations: `social_search`, `social_comments`, `social_transcript`, `creator_profile`). The hosted page is a request builder; live execution is local only because Monid does not allow the hosted browser origin. The local runner and MCP use `MONID_API_KEY` from the process environment, never browser storage. Each run verifies live fixed $0 pricing and the input schema, uses `maxCost: 0`, and refuses unavailable or changed contracts. Provider limits are 50/hour and 200/day per workspace, subject to changes; local attempts and cached results are not a workspace-wide usage meter.
 - **Security directory** — [/security](https://devtoolbox-hub.pages.dev/security) lists 20 official or best-in-class security tools across 7 categories (repo & CI, secrets, code scanning, dependencies, containers, web, AI/agent), led by gh secure from GitHub Security Lab with copyable commands and a repo security checklist saved in your browser. Counted separately from the 129 built-in tools, Resources and Skills.
 - **Instant search** — filter the directory by name, description or category, or press <kbd>⌘</kbd>+<kbd>K</kbd> (<kbd>Ctrl</kbd>+<kbd>K</kbd>) to jump to any tool from any page. Search, category and favourites views are URL-backed.
 - **Personal shortcuts** — favorites, recently used tools and most-used tools are stored locally.
@@ -81,7 +81,7 @@ The public web app is static: React, local storage and browser APIs. The optiona
 
 ### Quick Find
 
-Press `Ctrl+K` / `⌘K` or tap Quick open to search across browser tools, local MCP operations, resources, skills, security references and pages. Names, IDs, categories, descriptions and common aliases are ranked locally. A top match appears first, followed by grouped results and related suggestions when a catalog relationship or specific topic supports them. Use ↑/↓ and Enter or tap a result; Escape returns focus to the trigger. MCP results open their filtered Agent Hub documentation rather than running an operation; external references open in a new tab. No search query is sent to a server.
+Press `Ctrl+K` / `⌘K` or tap Quick open to search across browser tools, local MCP operations, opt-in social data operations, resources, skills, security references and pages. Names, IDs, categories, descriptions and common aliases are ranked locally. A top match appears first, followed by grouped results and related suggestions when a catalog relationship or specific topic supports them. Use ↑/↓ and Enter or tap a result; Escape returns focus to the trigger. MCP results open their filtered Agent Hub documentation rather than running an operation; external references open in a new tab. No search query is sent to a server.
 
 ## Quick start
 
@@ -116,10 +116,21 @@ Replace the placeholder with your absolute checkout path. The local host launche
 
 | MCP primitive | What it exposes |
 | --- | --- |
-| `tools/list`, `tools/call` | Typed, bounded, deterministic operations: JSON and schema validation, YAML/CSV transforms, UTF-8 encoding, hashes, context chunking and estimation, text inspection, cron, addresses and calculations, plus catalog lookup. |
+| `tools/list`, `tools/call` | Typed, bounded, deterministic operations: JSON and schema validation, YAML/CSV transforms, UTF-8 encoding, hashes, context chunking and estimation, text inspection, cron, addresses and calculations, plus catalog lookup; four separately labeled opt-in Social operations. |
 | `resources/list`, `resources/read` | Original browser tool metadata, executable agent operations, curated external links, skills and security references. External content is not automatically retrieved. |
 | `search_catalog`, `read_catalog_item` | Search the local index, then resolve a specific resource URI. |
 | `prompts/list`, `prompts/get` | Reusable agent workflow templates. No automatic third-party execution. |
+
+### Optional local Social workbench
+
+The public /social route never requests Monid, stores credentials, or hosts a proxy. To run Social in a local browser, install dependencies and build from your checkout. Set `MONID_API_KEY` securely in your terminal environment, then:
+
+```sh
+npm run build
+npm run social:local
+```
+
+Open http://127.0.0.1:4173/social. Only the opt-in loopback preview provides the same-origin runner, and the API key remains in that process. Set the same environment variable in your local MCP host for agent access. A restricted key with only the required scopes is recommended. No automatic retries, paid fallback or public usage endpoint. Provider content is untrusted; verify sources and don't share sensitive queries. Hosted deployments remain static. The tests exercise mock provider contracts and local requests, not authenticated live calls.
 
 Some browser utilities have one or more narrower MCP operations; others are browser-only and their metadata is still discoverable. The Agent Hub derives availability and counts from the actual registry rather than promoting every browser control as executable. Use the [agent roadmap](docs/AGENT_ROADMAP.md) for implementation priorities, coverage gaps and future authenticated hosted access.
 
@@ -130,6 +141,7 @@ Some browser utilities have one or more narrower MCP operations; others are brow
 | `npm run dev` | Start the Vite dev server on port 8080 |
 | `npm run build` | Build the SPA, then generate per-tool SEO pages, sitemap, robots.txt and 404.html |
 | `npm run preview` | Preview the production build locally |
+| `npm run social:local` | Opt-in Social workbench at 127.0.0.1:4173; requires local environment key for provider calls |
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Type-check the app |
 | `npm test` | Run the Vitest suite once |

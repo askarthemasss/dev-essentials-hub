@@ -25,7 +25,7 @@ const SiteHeader = () => {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-card/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 px-4 py-1.5 sm:h-[52px] sm:flex-nowrap sm:gap-4 sm:py-0">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 px-4 py-1.5 lg:h-[52px] lg:flex-nowrap lg:gap-4 lg:py-0">
         <Link
           to="/"
           aria-label="AIToolbox home"
@@ -37,7 +37,7 @@ const SiteHeader = () => {
 
         <nav
           aria-label="Primary"
-          className="order-3 flex w-full min-w-0 flex-wrap items-center gap-0 sm:order-none sm:ml-3 sm:w-auto sm:flex-nowrap sm:gap-2"
+          className="order-3 flex w-full min-w-0 flex-wrap items-center gap-0 lg:order-none lg:ml-3 lg:w-auto lg:flex-nowrap lg:gap-2"
         >
           <Link to="/agents" aria-current={agentsActive ? "page" : undefined} className={navLinkClass(agentsActive)}>
             Agents

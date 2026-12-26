@@ -58,11 +58,13 @@ test.describe("social page", () => {
     await expect(page.getByRole("button",{name:"Run locally",exact:true})).toBeDisabled();
     await expect(page.getByRole("button",{name:"Copy MCP tool call"})).toBeEnabled();
   });
-  test("mobile header keeps Social link reachable without overflow",async({page})=>{
-    await page.setViewportSize({width:360,height:740});
-    await page.goto("/social");
-    await expect(page.getByRole("link",{name:"Social",exact:true})).toBeVisible();
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  test("small and tablet headers keep Social link reachable without overflow",async({page})=>{
+    for (const width of [360,640,768,1024]) {
+      await page.setViewportSize({width,height:740});
+      await page.goto("/social");
+      await expect(page.getByRole("link",{name:"Social",exact:true})).toBeVisible();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    }
   });
   test("has no accessibility violations",async({page})=>{await expectNoAccessibilityViolations(page);});
 });
