@@ -32,14 +32,15 @@ test("text diff handles large small-edit files and explains excessive work witho
   await modified.fill(lines.join("\n"));
   await expect(page.getByRole("status")).toContainText("of 3501 lines");
   await page.getByRole("checkbox", { name: "Show changes only" }).check();
-  await expect(page.getByText("+ changed line", { exact: true })).toBeVisible();
+  const result = page.getByRole("region", { name: "Comparison results" });
+  await expect(result.getByText("+ changed line", { exact: true })).toBeVisible();
   await modified.fill(Array.from({ length: 3500 }, (_, i) => `different ${i}`).join("\n"));
   await expect(page.getByRole("alert")).toContainText("too many differing lines");
-  await expect(page.getByText("+ changed line", { exact: true })).toHaveCount(0);
+  await expect(result).toHaveCount(0);
   // The user can recover immediately by replacing the comparison.
   await original.fill("old");
   await modified.fill("new");
-  await expect(page.getByText("+ new", { exact: true })).toBeVisible();
+  await expect(result.getByText("+ new", { exact: true })).toBeVisible();
 });
 
 test("text diff changes filter has a 44px touch target", async ({ browser, baseURL }) => {
