@@ -147,7 +147,8 @@ function chunkText(text: string, size: number, overlap: number) {
   if (overlap >= size) return fail("overlap must be smaller than size.");
   const points = Array.from(text);
   const step = size - overlap;
-  if (Math.ceil(points.length / step) > 200) return fail("Chunk parameters would produce too many chunks (maximum 200).", "LIMIT");
+  const chunkCount = points.length === 0 ? 0 : 1 + Math.ceil(Math.max(0, points.length - size) / step);
+  if (chunkCount > 200) return fail("Chunk parameters would produce too many chunks (maximum 200).", "LIMIT");
   const chunks = [];
   for (let start = 0; start < points.length; start += step) {
     const end = Math.min(start + size, points.length);

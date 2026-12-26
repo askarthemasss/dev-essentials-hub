@@ -177,3 +177,13 @@ test("timestamps convert signed decimal seconds exactly to integer milliseconds"
   }
   assert.equal((success("timestamp_convert",{value:"1001.000",unit:"milliseconds"}) as {milliseconds:number}).milliseconds,1001);
 });
+
+test("chunk count preflight accepts the exact 200-chunk boundary", () => {
+  const args = {size:250,overlap:100};
+  const exactly = success("chunk_text",{...args,text:"a".repeat(30100)}) as {chunks:Array<{start:number;end:number}>};
+  assert.equal(exactly.chunks.length,200);
+  assert.equal(exactly.chunks.at(-1)?.end,30100);
+  assert.equal(callOperation("chunk_text",{...args,text:"a".repeat(30101)}).ok,false);
+  assert.equal((success("chunk_text",{...args,text:""}) as {chunks:unknown[]}).chunks.length,0);
+  assert.equal((success("chunk_text",{...args,text:"🌍".repeat(250)}) as {chunks:unknown[]}).chunks.length,1);
+});
