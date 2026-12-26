@@ -51,7 +51,7 @@ test("reject unknown names, argument shape and oversized, deep, non-finite input
     callOperation("json_format",{text:"1e999"}),
     callOperation("hash_text",{text:"",algorithm:"md5"}),
   ]) assert.equal(result.ok,false);
-  assert.deepEqual(success("json_validate",{text:"{"}),{valid:false,error:"Invalid JSON syntax or unsupported non-finite value."});
+  assert.deepEqual(success("json_validate",{text:"{"}),{valid:false,error:"Invalid JSON syntax or unsupported numeric precision/range."});
   const sensitive = "SECRET-FIXTURE-MUST-NOT-APPEAR";
   assert.ok(!JSON.stringify(callOperation("json_format",{text:sensitive})).includes(sensitive));
 });
@@ -164,4 +164,16 @@ test("IP and CIDR operations reject all scope suffixes rather than stripping the
     assert.equal(callOperation("cidr_inspect",{value:value+"/64"}).ok,false);
   }
   assert.equal((success("ip_parse",{value:"fe80::1"}) as {valid:boolean}).valid,true);
+});
+
+test("timestamps convert signed decimal seconds exactly to integer milliseconds", () => {
+  for (const [value, milliseconds] of [["1.001",1001],["1.003",1003],["1.005",1005],["-1.001",-1001],["-0.001",-1],["8.001",8001],["8640000000000",8640000000000000]] as const) {
+    const result = success("timestamp_convert",{value,unit:"seconds"}) as {milliseconds:number;iso:string};
+    assert.equal(result.milliseconds,milliseconds);
+    assert.equal(result.iso,new Date(milliseconds).toISOString());
+  }
+  for (const [value,unit] of [["1.0001","seconds"],["1.001","milliseconds"],["8640000000000.001","seconds"],["-8640000000000001","milliseconds"]]) {
+    assert.equal(callOperation("timestamp_convert",{value,unit}).ok,false);
+  }
+  assert.equal((success("timestamp_convert",{value:"1001.000",unit:"milliseconds"}) as {milliseconds:number}).milliseconds,1001);
 });

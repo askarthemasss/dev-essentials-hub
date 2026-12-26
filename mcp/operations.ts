@@ -184,8 +184,17 @@ function timestamp(valueText: string, unit: string) {
     if (!maxDay || day < 1 || day > maxDay || hour > 23 || minute > 59 || second > 59) return fail("Invalid date or time fields.");
     millis = Date.parse(valueText);
   } else {
-    if (!/^-?\d+(?:\.\d{1,3})?$/.test(valueText)) return fail("Provide a numeric Unix timestamp.");
-    millis = Number(valueText) * (unit === "seconds" ? 1000 : 1);
+    const parts = /^(-?)(\d+)(?:\.(\d{1,3}))?$/.exec(valueText);
+    if (!parts) return fail("Provide a numeric Unix timestamp.");
+    const [, sign, whole, fraction = ""] = parts;
+    if (unit === "milliseconds" && /[1-9]/.test(fraction)) return fail("Milliseconds must be whole numbers.");
+    // Parse decimal seconds exactly before converting to a bounded JS number.
+    // Multiplication of binary floats (e.g. 1.001 * 1000) can reject valid input.
+    const magnitude = unit === "seconds"
+      ? BigInt(whole) * 1000n + BigInt(fraction.padEnd(3,"0"))
+      : BigInt(whole);
+    if (magnitude > 8_640_000_000_000_000n) return fail("Timestamp is out of supported range.");
+    millis = Number(sign === "-" ? -magnitude : magnitude);
   }
   if (!Number.isSafeInteger(millis) || Math.abs(millis) > 8.64e15) return fail("Timestamp is out of supported range.");
   return { iso: new Date(millis).toISOString(), milliseconds: millis, seconds: millis / 1000 };
