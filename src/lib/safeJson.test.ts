@@ -26,8 +26,8 @@ describe("precision-safe JSON and YAML", () => {
     expect(formatJson(source).error).toMatch(/Duplicate JSON object member name/);
   });
   it("allows the same property in separate objects and ignores strings as data", () => {
-    expect(parseSafeJson('{"a":{"a":1},"b":[{"a":2},{"a":3}],"text":"\\\"a\\\":2 { []"}'))
-      .toEqual({a:{a:1},b:[{a:2},{a:3}],text:'"a":2 { []'});
+    const fixture = {a:{a:1},b:[{a:2},{a:3}],text:'"a":2 { []'};
+    expect(parseSafeJson(JSON.stringify(fixture))).toEqual(fixture);
   });
   it("keeps ordinary YAML decimal and hex values", () => {
     expect(formatYaml("a: .5\nb: 0x123").error).toBe("");

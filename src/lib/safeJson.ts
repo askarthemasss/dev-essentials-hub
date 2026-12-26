@@ -41,7 +41,7 @@ export function parseSafeJson(text: string): unknown {
   const memberSeparator = /[ \t\r\n]*:/y;
   // Match entire strings before structural and numeric tokens so braces,
   // digits and escaped quotes inside a string cannot affect the scan.
-  for (const token of text.matchAll(/"(?:\\[\s\S]|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|[{}\[\]]/g)) {
+  for (const token of text.matchAll(/"(?:\\[\s\S]|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|[{}[\]]/g)) {
     const literal = token[0];
     if (literal === "{") scopes.push(new Set());
     else if (literal === "[") scopes.push(null);
