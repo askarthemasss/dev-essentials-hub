@@ -43,6 +43,7 @@ Real browser screenshots of the Agent Hub and browser workbench (catalog counts 
 
 ## Highlights
 
+- **v0.2.0 agent-first toolkit** — 37 callable local MCP operations, 324 readable MCP resources (including five catalog indexes), five reusable workflow prompts and 129 browser utilities. Counts follow the shared registry.
 - **129 tools across 12 categories** — encoding, formatting, conversion, generation, CSS, security, networking, math and reference.
 - **Agent Hub** — [/agents](https://devtoolbox-hub.pages.dev/agents) exposes copyable local MCP setup, a searchable capability catalog, actual operation input schemas and examples, workflow guidance, and read-only discovery of the existing resources.
 - **Browser workbench** — the existing searchable homepage, filterable directory, usage guide, focused tool pages, Resources, Skills and Security pages remain intact.
@@ -63,6 +64,7 @@ Real browser screenshots of the Agent Hub and browser workbench (catalog counts 
 | Layer | Technology |
 | --- | --- |
 | UI | [React 18](https://react.dev) + [TypeScript 5](https://www.typescriptlang.org) |
+| MCP runtime | [Official TypeScript MCP SDK](https://ts.sdk.modelcontextprotocol.io/server) v1.32.3, Node.js stdio and loopback Streamable HTTP |
 | Build | [Vite 8](https://vite.dev) with Rolldown |
 | Styling | [Tailwind CSS 3](https://tailwindcss.com) + CSS variables |
 | Components | [shadcn/ui](https://ui.shadcn.com) + [Radix UI](https://www.radix-ui.com) primitives |
@@ -130,6 +132,11 @@ Some browser utilities have one or more narrower MCP operations; others are brow
 | `npm run test:e2e` | Build the app and run the Playwright browser suite |
 | `npm run test:e2e:ui` | Build the app and open Playwright's interactive UI |
 | `npm run typecheck:e2e` | Type-check the Playwright config and tests |
+| `npm run mcp` | Local stdio MCP process (normally launched by the host in silent mode) |
+| `npm run mcp:http` | Start loopback-only Streamable HTTP MCP at 127.0.0.1:8765 |
+| `npm run typecheck:mcp` | Type-check the local MCP implementation |
+| `npm run test:mcp` | Test operations plus real SDK stdio/HTTP client integration |
+| `npm run design:lint` | Validate the design contract |
 
 ## Project structure
 
@@ -137,6 +144,8 @@ Some browser utilities have one or more narrower MCP operations; others are brow
 src/
 ├── data/
 │   ├── tools.ts              # catalogue: id, name, description, category, icon
+│   ├── agent-capabilities.ts # shared MCP operation names, schemas and examples
+│   ├── resources.ts, skills.ts, security.ts # reference catalogs
 │   └── toolRegistry.ts       # discovers tool components via import.meta.glob
 ├── components/
 │   ├── tools/                # one lazy-loaded component per tool
@@ -149,6 +158,12 @@ src/
 ├── hooks/                    # SEO, favorites, recents, most-used
 ├── lib/                      # pure logic + unit tests
 └── pages/                    # home, directory, usage guide, tool page, 404
+mcp/                          # local MCP server
+├── server.ts                 # SDK protocol handlers
+├── stdio.ts, http.ts         # local transports
+├── operations.ts, validation.ts, json-tools.ts # bounded execution
+├── catalog.ts, prompts.ts    # resource discovery and workflow templates
+└── *.test.ts                 # operation and SDK integration tests
 e2e/                          # Playwright route and interaction tests
 scripts/generate-seo.mjs      # static metadata, sitemap, robots.txt, 404.html
 docs/screenshots/             # README screenshots
@@ -335,6 +350,15 @@ Tool components only render their controls and output. `src/pages/ToolPage.tsx` 
 
 </details>
 
+## Operational limits
+
+- The public web app is static. MCP execution runs only on your machine; reference resources describe external tools rather than fetching their contents or executing commands. Hosted remote MCP is a [future option](docs/AGENT_ROADMAP.md), not a live public API.
+- JSON and YAML numeric transforms reject unsafe integers, nonfinite values and decimal values that would change when serialized. For exact large IDs or high-precision decimals, use strings. The schema validator implements a restricted subset rather than full JSON Schema.
+- Browser CSV exports default to spreadsheet-safe mode (formula-like headers and cells are prefixed with an apostrophe); choose raw only for trusted exact-text exports. Both browser and MCP CSV imports reject duplicate or blank header names.
+- UTF-8 text encoders preserve intentional leading BOM characters; malformed byte sequences are rejected. IP/CIDR tools handle bare addresses, not scoped IPv6 socket addresses (remove the zone deliberately before using them).
+- Secret scanning and redaction are heuristic, including quoted configuration assignments. They can miss unfamiliar patterns; never rely on an automated redaction as authorization to share sensitive data.
+- See [MCP semantics and limits](docs/MCP.md#limits-and-semantics) and [open GitHub issues](https://github.com/askarthemasss/devtoolbox/issues) for current known limitations.
+
 ## Privacy
 
 Tools process inputs, files and generated secrets with browser APIs (Web Crypto, Canvas, FileReader, Blob URLs), without any upload endpoint, account or telemetry. Markdown and Open Graph previews display data and same-origin images by default; external HTTP(S) images are blocked until you enable them, which can reveal your IP address and image URL to the image host. Following links can also contact external sites. Favorites, recents and usage counts live in `localStorage` and can be cleared by wiping site data. The separate MCP process handles bounded arguments locally; device/host permissions and your AI provider’s context policies still apply. AIToolbox never assumes that data sent to an AI client is private from its provider.
@@ -367,7 +391,7 @@ Contributions are welcome — new tools, bug fixes, accessibility improvements, 
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tool-authoring and PR guidelines.
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 - Browse [good first issues](https://github.com/askarthemasss/devtoolbox/labels/good%20first%20issue) or open a [tool request](https://github.com/askarthemasss/devtoolbox/issues/new?template=feature_request.yml).
-- Before opening a PR, run `npm run typecheck && npm run typecheck:e2e && npm run lint && npm test && npm run test:e2e`.
+- Before opening a PR, run `npm run design:lint && npm run typecheck && npm run typecheck:mcp && npm run typecheck:e2e && npm run lint && npm test && npm run test:mcp && npm run test:e2e`.
 
 Please report security issues privately rather than in a public issue. See [CONTRIBUTING.md#reporting-security-issues](CONTRIBUTING.md#reporting-security-issues).
 

@@ -10,7 +10,7 @@ or a remote execution service.
   [the shared capability manifest](../src/data/agent-capabilities.ts). Each has an
   input JSON Schema, description, example, and stable MCP name. The manifest drives
   the Agent Hub as well as `tools/list`.
-- **Every existing 129 browser-tool entry** is readable as a resource. Some map to
+- **324 readable resources** include every existing 129 browser-tool entry, operation/reference metadata and five catalog indexes. Some map to
   one or more callable MCP operations; others require a browser. A listed operation
   may cover a narrower subset of the browser tool's functionality.
 - **All curated resource links (including seasonal entries), all agent skills,
@@ -208,13 +208,19 @@ characters:
 - Arguments are capped at 192 KiB. JSON has a 32-level and 4,000-node cap.
   Results are capped at 384 KiB and the transport input cap is 256 KiB.
   HTTP handles at most 8 concurrent requests. Exceeded limits produce safe errors.
-- JSON parsing uses JavaScript JSON numbers, so integers beyond the safe integer
-  range should be represented as strings or converted by `number_base_convert`.
+- JSON and YAML numeric transforms use JavaScript numbers but reject unsafe integers,
+  nonfinite values, underflow and decimal values that would change on serialization.
+  Represent exact large IDs and high-precision decimals as strings, or use
+  `number_base_convert` for exact integer base conversion.
   Structural diffs include up to 100 changes; individual values over 1 KiB are
   omitted with an explicit marker.
 - CSV supports up to 1,000 rows / 4,000 cells. JSON-to-CSV uses union columns,
   scalar cells, and escapes spreadsheet-formula-like strings. CSV-to-JSON returns
-  strings, not inferred numerical types.
+  strings, not inferred numerical types; duplicate or blank headers are rejected.
+- UTF-8 decoding preserves intentional leading U+FEFF and rejects invalid byte sequences.
+- Timestamp seconds accept up to three decimal places and convert exactly to whole
+  milliseconds; milliseconds must be whole numbers. IP/CIDR accepts unscoped addresses
+  only (no IPv6 %zone).
 - YAML accepts one document with string map keys, no explicit tags, aliases or
   duplicate keys, and JSON-compatible values.
 - Context estimation uses `ceil(UTF-8 bytes / 4)`: **not** a model tokenizer.
@@ -229,7 +235,8 @@ characters:
   `schema_infer` gives a conservative observed-sample schema; heterogeneous arrays
   are unconstrained instead of assuming unobserved types.
 - Secret detection/masking is a limited heuristic. Detection returns only category
-  and line, never suspected values. Redaction can miss secrets. Review the
+  and line, never suspected values. Quoted configuration keys and complete matched
+  assignment values are handled; redaction can still miss unfamiliar secrets. Review the
   output, use established secret scanners when appropriate, and do not assume the
   output is safe to share.
 - URL inspection does not fetch the URL; it omits credentials, query values and
