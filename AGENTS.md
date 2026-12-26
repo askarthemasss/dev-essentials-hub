@@ -14,6 +14,14 @@ Non-negotiables:
 - Keep the current major versions: React 18, TypeScript 5, Tailwind CSS 3, Vite 8, React Router 7.
 - Do not redesign the product as part of a bug fix. Visual changes need an explicit request and a UI review.
 
+## Engineering delivery gate
+
+- Work on a focused branch off the latest main. Make small, logically separate commits; push incrementally, and preserve the commits with normal merge (not squash).
+- For each issue, add a regression test where applicable, verify the actual entry point, update docs, and record limitations. Do not use production data or secrets in CI.
+- Request an actual GitHub Codex review on the exact latest PR head. Wait for it to complete, address actionable comments and resolve review threads with evidence, then rerun CI and review after subsequent commits.
+- Merge only when the latest head has passed all required CI and review checks, with no unresolved actionable findings. Verify the main-branch run after merging. Branch settings may enforce only a subset of this process.
+- Do not enable a paid service, public MCP endpoint, automatic external execution, or manual deployment without explicit approval.
+
 ## Commands
 
 Use Node 22 (`.nvmrc`, `engines >=22.12.0`). Run `nvm use` if available.
@@ -27,11 +35,13 @@ Use Node 22 (`.nvmrc`, `engines >=22.12.0`). Run `nvm use` if available.
 | Design contract lint | `npm run design:lint` |
 | ESLint (includes `jsx-a11y`) | `npm run lint` |
 | App typecheck | `npm run typecheck` |
+| MCP typecheck | `npm run typecheck:mcp` |
+| MCP tests | `npm run test:mcp` |
 | E2E typecheck | `npm run typecheck:e2e` |
 | Unit tests | `npm test` |
 | Playwright + axe | `npm run test:e2e` |
 
-Before calling work complete, run at minimum: `npm run design:lint`, `npm run lint`, `npm run typecheck`, `npm run typecheck:e2e`, `npm test`, `npm run build`. Run `npm run test:e2e` for any change that affects a route, a control, layout, copy or accessibility. Do not disable or skip a failing test to make the suite green.
+Before calling work complete, run at minimum: `npm run design:lint`, `npm run lint`, `npm run typecheck`, `npm run typecheck:mcp`, `npm run test:mcp`, `npm run typecheck:e2e`, `npm test`, `npm run build`. Run `npm run test:e2e` for any change that affects a route, a control, layout, copy or accessibility. Do not disable or skip a failing test to make the suite green.
 
 ## UI work
 
