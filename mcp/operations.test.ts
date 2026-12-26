@@ -192,3 +192,11 @@ test("spreadsheet escaping does not change genuine numeric negative values", () 
   const result = success("json_to_csv",{text:'[{"numeric":-42,"text":"-42","flag":true}]'}) as {text:string};
   assert.equal(result.text,'"numeric","text","flag"\r\n"-42","\'-42","true"');
 });
+
+test("spreadsheet escape covers multiline headers and text and whitespace-prefixed formulas", () => {
+  const sample = JSON.stringify([{"=1+1\nrest":" \t=2+2\nrest",name:"\n@abc"}]);
+  const result = success("json_to_csv",{text:sample}) as {text:string};
+  assert.ok(result.text.includes("'=1+1\nrest"));
+  assert.ok(result.text.includes("' \t=2+2\nrest"));
+  assert.ok(result.text.includes("'\n@abc"));
+});

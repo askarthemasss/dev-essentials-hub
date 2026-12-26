@@ -1,3 +1,4 @@
+import { CSV_FORMULA_START } from "../src/lib/csvFormula.ts";
 import { parseCsvRecords } from "../src/lib/csvRecords.ts";
 import { normalizeYamlNumbers } from "../src/lib/safeYamlNumbers.ts";
 import { createHash } from "node:crypto";
@@ -74,7 +75,7 @@ function jsonToCsv(text: string) {
   }));
   // Quote fields and escape spreadsheet formulas defensively. Announce this
   // behavior so callers know text fields may change; numeric values are not formulas.
-  return { columns, text: Papa.unparse({ fields: columns, data: rows }, { newline: "\r\n", quotes: true, escapeFormulae: true }),
+  return { columns, text: Papa.unparse({ fields: columns, data: rows }, { newline: "\r\n", quotes: true, escapeFormulae: CSV_FORMULA_START }),
     note: "CSV fields that could be interpreted as spreadsheet formulas are prefixed with an apostrophe." };
 }
 

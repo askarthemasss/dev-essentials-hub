@@ -1,3 +1,4 @@
+import { CSV_FORMULA_START } from "@/lib/csvFormula";
 import { parseCsvRecords } from "@/lib/csvRecords";
 import { parseSafeJson } from "@/lib/safeJson";
 import { useId, useState } from "react";
@@ -35,7 +36,7 @@ const JsonCsvTool = () => {
         }
         const data = parsed.map((row) => columns.map((key) =>
           Object.prototype.hasOwnProperty.call(row, key) && row[key] != null ? row[key] as string | number | boolean : ""));
-        return { output: Papa.unparse({ fields: columns, data }, { quotes: (value) => value === "", escapeFormulae: safeExport }), error: "" };
+        return { output: Papa.unparse({ fields: columns, data }, { quotes: (value) => value === "", escapeFormulae: safeExport ? CSV_FORMULA_START : false }), error: "" };
       }
 
       const { rows } = parseCsvRecords(input);
