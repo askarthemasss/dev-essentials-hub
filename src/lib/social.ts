@@ -34,6 +34,7 @@ export interface SocialResult {
   endpoint: string;
   cached: boolean;
   data: unknown;
+  error?: never;
 }
 
 export interface SocialRateLimitError {
@@ -53,7 +54,7 @@ export interface SocialRateLimitError {
 
 export interface SocialError {
   ok: false;
-  error: { code: string; message: string; guidance?: string };
+  error: { code: "UNSUPPORTED" | "NO_API_KEY" | "NETWORK" | "BAD_API_KEY" | "PROVIDER_ERROR"; message: string; guidance?: string };
 }
 
 export type SocialResponse = SocialResult | SocialRateLimitError | SocialError;
@@ -267,7 +268,7 @@ export class SocialClient {
       if (result.ok) {
         this.calls.push(this.now());
         this.cache.set(key, { at: this.now(), result });
-      } else if (result.error.code === "RATE_LIMITED") {
+      } else if (!result.ok && result.error.code === "RATE_LIMITED") {
         // Attach cache availability so the popup can point at shown results.
         return rateLimitError(
           (result as SocialRateLimitError).error.limit,

@@ -180,6 +180,26 @@ await writeStaticRoute(
   })
 );
 
+const socialTitle = "Social Data — Reddit, TikTok, YouTube — AIToolbox";
+const socialDescription =
+  "Search Reddit, TikTok and YouTube, read comments and transcripts, and check creator profiles through Monid's Free Social API: 17 free endpoints, 50 calls/hour, 200/day, plus MCP tools.";
+await writeStaticRoute(
+  "social",
+  withMetadata(homeHtml, {
+    title: socialTitle,
+    description: socialDescription,
+    url: `${siteUrl}/social`,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: socialTitle,
+      url: `${siteUrl}/social`,
+      description: socialDescription,
+      isPartOf: { "@type": "WebApplication", name: "AIToolbox", url: `${siteUrl}/` },
+    },
+  })
+);
+
 const usageTitle = "How to Use AIToolbox — Shortcuts, Privacy and Tips";
 const usageDescription = `Find tools, work with inputs and outputs, keep favorites, learn keyboard shortcuts and understand what stays in your browser across ${tools.length} developer tools.`;
 await writeStaticRoute(
@@ -228,6 +248,7 @@ const urls = [
   `<url><loc>${siteUrl}/agents</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>`,
   `<url><loc>${siteUrl}/tools</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>`,
   `<url><loc>${siteUrl}/skills</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
+  `<url><loc>${siteUrl}/social</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
   `<url><loc>${siteUrl}/security</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
   `<url><loc>${siteUrl}/resources</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
   `<url><loc>${siteUrl}/usage</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>`,
@@ -260,5 +281,5 @@ const notFoundHtml = withMetadata(homeHtml, {
 await fs.writeFile(path.join(distDir, "404.html"), notFoundHtml);
 
 console.log(
-  `SEO: generated metadata for ${tools.length} tools, /agents, /tools, /resources, /skills, /security, /usage, sitemap.xml, robots.txt and 404.html`
+  `SEO: generated metadata for ${tools.length} tools, /agents, /tools, /resources, /skills, /security, /social, /usage, sitemap.xml, robots.txt and 404.html`
 );

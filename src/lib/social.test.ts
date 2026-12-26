@@ -29,7 +29,7 @@ describe("social provider layer", () => {
     const provider = new MonidFreeSocialProvider(fetchFn as unknown as typeof fetch);
     const result = await provider.run({ tool: "social_search", platform: "reddit", query: "x" }, "  ");
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error.code).toBe("NO_API_KEY");
+    if (!result.ok) expect((result as {error:{code:string}}).error.code).toBe("NO_API_KEY");
     expect(fetchFn).not.toHaveBeenCalled();
   });
 
@@ -38,7 +38,7 @@ describe("social provider layer", () => {
     const provider = new MonidFreeSocialProvider(fetchFn as unknown as typeof fetch);
     const result = await provider.run({ tool: "social_search", platform: "tiktok", query: "x" }, "k");
     expect(result.ok).toBe(false);
-    if (!result.ok && result.error.code === "RATE_LIMITED") {
+    if (!result.ok && "error" in result && result.error.code === "RATE_LIMITED") {
       expect(result.error.limit).toBe("50/hour");
       expect(result.error.retryAfterSeconds).toBeGreaterThan(0);
       expect(result.error.message).toContain("50 social calls per hour");
@@ -84,7 +84,7 @@ describe("social provider layer", () => {
     }
     const blocked = await client.run({ tool: "social_search", platform: "reddit", query: "one-more" }, "k");
     expect(blocked.ok).toBe(false);
-    if (!blocked.ok) {
+    if (!blocked.ok && "error" in blocked) {
       expect(blocked.error.code).toBe("RATE_LIMITED");
       if (blocked.error.code === "RATE_LIMITED") expect(blocked.error.limit).toBe("50/hour");
     }

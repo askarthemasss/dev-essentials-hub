@@ -276,6 +276,25 @@ const Home = () => {
           </div>
         </section>
 
+        <section aria-labelledby="social-heading" className="mt-4 rounded-lg border border-border bg-card p-5 sm:p-6">
+          <div className="sm:flex sm:items-center sm:justify-between sm:gap-6">
+            <div className="min-w-0">
+              <h2 id="social-heading" className="font-mono text-base font-bold text-foreground">
+                Social data for people and agents
+              </h2>
+              <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
+                Search Reddit, TikTok and YouTube, read comments and transcripts, and check
+                creator profiles through 17 free endpoints — in the browser or over MCP with
+                your own free key.
+              </p>
+            </div>
+            <Link to="/social" className={`${guideLinkClass} mt-4 shrink-0 sm:mt-0`}>
+              Browse social
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+
         <section aria-labelledby="how-heading" className="mt-12">
           <SectionHeading
             id="how-heading"
