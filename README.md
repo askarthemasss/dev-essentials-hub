@@ -73,7 +73,7 @@ Real browser screenshots of the Agent Hub and browser workbench (catalog counts 
 | Editors & data | `marked`, `turndown`, `yaml`, `papaparse`, `sql-formatter`, `dompurify`, `qrcode` |
 | Testing | [Vitest 5](https://vitest.dev) + Testing Library (jsdom) + [Playwright](https://playwright.dev) browser E2E with axe accessibility checks |
 | Quality | ESLint 9 + TypeScript strict mode |
-| CI/CD | GitHub Actions + Cloudflare Pages (Vercel alias) |
+| CI/CD | GitHub Actions + Cloudflare Pages (primary; temporary redirects for legacy Vercel hosts) |
 | Fonts | Inter + JetBrains Mono |
 
 The public web app is static: React, local storage and browser APIs. The optional MCP runtime is a separate local process; there is no hosted database or public execution endpoint.
@@ -354,6 +354,8 @@ Tool components only render their controls and output. `src/pages/ToolPage.tsx` 
 
 - The public web app is static. MCP execution runs only on your machine; reference resources describe external tools rather than fetching their contents or executing commands. Hosted remote MCP is a [future option](docs/AGENT_ROADMAP.md), not a live public API.
 - JSON and YAML numeric transforms reject unsafe integers, nonfinite values and decimal values that would change when serialized. For exact large IDs or high-precision decimals, use strings. The schema validator implements a restricted subset rather than full JSON Schema.
+- JSON transforms reject duplicate decoded keys in an object (including escaped equivalent names) and unsupported number precision rather than silently collapsing or rounding values. XML formatting preserves text-only, mixed-content, CDATA and `xml:space` subtrees. Browser Text Diff bounds worst-case work, pages long results and offers a changes-only view; it reports large unsupported comparisons without discarding the inputs.
+- CI requires a successful production dependency audit with no high/critical findings.
 - Browser CSV exports default to spreadsheet-safe mode (formula-like headers and cells are prefixed with an apostrophe); choose raw only for trusted exact-text exports. Both browser and MCP CSV imports reject duplicate or blank header names.
 - UTF-8 text encoders preserve intentional leading BOM characters; malformed byte sequences are rejected. IP/CIDR tools handle bare addresses, not scoped IPv6 socket addresses (remove the zone deliberately before using them).
 - Secret scanning and redaction are heuristic, including quoted configuration assignments. They can miss unfamiliar patterns; never rely on an automated redaction as authorization to share sensitive data.
@@ -382,7 +384,13 @@ npm run build
 
 `VITE_SITE_URL` drives canonical links, Open Graph URLs, the sitemap and robots.txt. When unset, the build falls back to `https://devtoolbox-hub.pages.dev`, so canonical URLs stay on the primary domain even on the Vercel alias deployment. On hosts that do not rewrite unknown paths, configure a fallback to `index.html` so client-side routes resolve.
 
-The production site is deployed from `main` to Cloudflare Pages at [devtoolbox-hub.pages.dev](https://devtoolbox-hub.pages.dev); the Vercel deployment remains as an alias.
+The production site is deployed from `main` to Cloudflare Pages at [devtoolbox-hub.pages.dev](https://devtoolbox-hub.pages.dev). Cloudflare's Git integration builds and publishes the static app, not the local MCP process. The legacy Vercel hosts `devtoolbox-hub.vercel.app` and `dev-essentials-hub.vercel.app` have host-specific temporary (307) redirects configured in [vercel.json](vercel.json) to the primary Cloudflare origin. Vercel's free deployment quota currently blocks activation; these redirects are pending a successful eligible deployment and live path/query checks. Until then the previous deployment may still be served. Other preview hosts are not redirected. No paid bulk redirect service is required.
+
+### Configured GitHub Actions
+
+- [CI (`.github/workflows/ci.yml`)](.github/workflows/ci.yml): runs on pull requests and pushes to `main`; the `verify` job uses the pinned Node version, `npm ci`, a blocking production high/critical dependency audit, ESLint, design contract, app/MCP/E2E typechecks, MCP SDK integration and Vitest tests, static SEO build, and Chromium Playwright end-to-end tests. Failed runs upload the Playwright report for seven days.
+- Superseded PR runs cancel automatically; each merged main revision can finish. Action permissions are read-only. [Dependabot](.github/dependabot.yml) proposes bounded weekly dependency updates; routine major upgrades are ignored, not security fixes. Review actual [Actions results](https://github.com/askarthemasss/devtoolbox/actions) and the exact latest Codex PR review before merging.
+- Cloudflare Pages deployment is handled by the hosting integration, not a GitHub Actions deploy job. Public hosting never exposes an MCP endpoint.
 
 ## Contributing
 

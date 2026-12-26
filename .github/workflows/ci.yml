@@ -32,9 +32,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Dependency audit (advisory only)
-        # Existing advisory baseline is tracked in issue #51; do not misrepresent
-        # this report as a blocking security gate before remediation.
+      - name: Dependency audit (production high/critical gate)
+        # Fail closed if the production vulnerability report is unavailable.
         shell: bash
         run: |
           audit_exit=0
@@ -49,14 +48,17 @@ jobs:
           }
           const counts = report?.metadata?.vulnerabilities;
           let summary;
-          if (!counts || report.error) {
+          let blocked = true;
+          if (!counts || report.error || !["critical", "high", "moderate", "low", "info", "total"].every(
+            (key) => Number.isSafeInteger(counts[key]) && counts[key] >= 0)) {
             summary = 'Audit unavailable; security status unknown.';
-            console.log('::warning::' + summary);
           } else {
             summary = `Affected package entries: critical=${counts.critical}, high=${counts.high}, moderate=${counts.moderate}, low=${counts.low}.`;
-            if (counts.critical || counts.high || process.env.AUDIT_EXIT !== '0') console.log('::warning::' + summary);
+            blocked = counts.critical > 0 || counts.high > 0 || process.env.AUDIT_EXIT !== '0';
           }
-          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### Production dependency audit (advisory only)\n' + summary + '\nExisting baseline: issue #51. A green CI run does not certify zero vulnerabilities.\n');
+          if (blocked) console.log('::error::' + summary);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### Production dependency audit (high/critical gate)\n' + summary + '\n' + (blocked ? 'Blocked: audit failed or returned high/critical findings.' : 'Passed: no reported high/critical production findings.') + '\n');
+          if (blocked) process.exitCode = 1;
           NODE
 
       - name: Lint

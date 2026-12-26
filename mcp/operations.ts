@@ -1,3 +1,4 @@
+import { DUPLICATE_JSON_KEY_MESSAGE } from "../src/lib/safeJson.ts";
 import { CSV_FORMULA_START, hasSpreadsheetHeaderCollision } from "../src/lib/csvFormula.ts";
 import { parseCsvRecords } from "../src/lib/csvRecords.ts";
 import { normalizeYamlNumbers } from "../src/lib/safeYamlNumbers.ts";
@@ -207,7 +208,7 @@ const operations: Record<string, Handler> = {
   json_format: (a) => value(JSON.stringify(parseJson(s(a,"text")), null, typeof a.indent === "number" ? a.indent : 2)),
   json_validate: (a) => {
     try { const data = parseJson(s(a,"text")); return { valid: true, type: jsonType(data), nodes: boundJson(data) }; }
-    catch (error) { if (error instanceof ToolFailure && error.code === "INVALID_INPUT") return { valid: false, error: "Invalid JSON syntax or unsupported numeric precision/range." }; throw error; }
+    catch (error) { if (error instanceof ToolFailure && error.code === "INVALID_INPUT") return { valid: false, error: error.message === DUPLICATE_JSON_KEY_MESSAGE ? error.message : "Invalid JSON syntax or unsupported numeric precision/range." }; throw error; }
   },
   json_path: (a) => { const data = evaluateJsonPath(parseJson(s(a,"text")), s(a,"path")); return data === undefined ? { found: false } : { found: true, value: data }; },
   json_structural_diff: (a) => structuralDiff(parseJson(s(a,"before")),parseJson(s(a,"after"))),

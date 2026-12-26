@@ -208,6 +208,7 @@ characters:
 - Arguments are capped at 192 KiB. JSON has a 32-level and 4,000-node cap.
   Results are capped at 384 KiB and the transport input cap is 256 KiB.
   HTTP handles at most 8 concurrent requests. Exceeded limits produce safe errors.
+- JSON transforms reject duplicate decoded object-member names in the same object rather than silently discarding a value. Repeated keys in separate objects are valid.
 - JSON and YAML numeric transforms use JavaScript numbers but reject unsafe integers,
   nonfinite values, underflow and decimal values that would change on serialization.
   Represent exact large IDs and high-precision decimals as strings, or use

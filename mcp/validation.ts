@@ -1,4 +1,4 @@
-import { parseSafeJson, UNSAFE_NUMBER_MESSAGE } from "../src/lib/safeJson.ts";
+import { parseSafeJson, UNSAFE_NUMBER_MESSAGE, DUPLICATE_JSON_KEY_MESSAGE } from "../src/lib/safeJson.ts";
 import type { AgentCapability, CapabilityInput, PropertySchema } from "../src/data/agent-capabilities.ts";
 import { boundJson, fail, has, isObject, sizeInBytes } from "../src/lib/structuredData.ts";
 export { boundJson, fail, has, isObject, jsonEqual, jsonType, pointer, sizeInBytes, ToolFailure, MAX_JSON_DEPTH, MAX_JSON_NODES } from "../src/lib/structuredData.ts";
@@ -39,7 +39,10 @@ export function validateArguments(capability: AgentCapability, input: unknown): 
 export function parseJson(text: string): unknown {
   let value: unknown;
   try { value = parseSafeJson(text); }
-  catch (error) { return fail(error instanceof RangeError ? UNSAFE_NUMBER_MESSAGE : "Invalid JSON syntax."); }
+  catch (error) {
+    if (error instanceof SyntaxError && error.message === DUPLICATE_JSON_KEY_MESSAGE) return fail(DUPLICATE_JSON_KEY_MESSAGE);
+    return fail(error instanceof RangeError ? UNSAFE_NUMBER_MESSAGE : "Invalid JSON syntax.");
+  }
   boundJson(value);
   return value;
 }

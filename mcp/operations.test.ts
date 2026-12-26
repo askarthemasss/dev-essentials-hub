@@ -205,3 +205,19 @@ test("spreadsheet-safe CSV rejects headers that would collide after escaping", (
   const text = JSON.stringify([{"=amount":1,"'=amount":2}]);
   assert.equal(callOperation("json_to_csv",{text}).ok,false);
 });
+
+test("JSON operations reject duplicate decoded object keys rather than collapsing data", () => {
+  const text = '{"a":1,"\\u0061":2}';
+  assert.deepEqual(success("json_validate",{text}),{valid:false,error:"Duplicate JSON object member name; use unique keys."});
+  for (const [name,args] of [
+    ["json_format",{text}],
+    ["json_structural_diff",{before:text,after:'{"a":2}'}],
+    ["schema_validate",{text,schema:'{}'}],
+    ["json_to_yaml",{text}],
+  ] as const) {
+    const result = callOperation(name,args);
+    assert.equal(result.ok,false);
+    if (!result.ok) assert.match(result.error.message,/Duplicate JSON object member name/);
+  }
+  assert.equal((success("json_validate",{text:'[{"a":1},{"a":2}]'}) as {valid:boolean}).valid,true);
+});

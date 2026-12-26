@@ -28,12 +28,35 @@ export function assertSafeNumericLiteral(literal: string, value: number): void {
   }
 }
 
-/** Parse valid JSON but reject numeric literals before any caller can use a
- * rounded result. Tokens inside strings (including escaped quotes) are skipped. */
+export const DUPLICATE_JSON_KEY_MESSAGE =
+  "Duplicate JSON object member name; use unique keys.";
+
+/** Parse valid JSON but reject ambiguous duplicate members and unsafe numeric
+ * literals before any caller can use a collapsed or rounded result. Syntax
+ * validation is delegated to JSON.parse; the token pass is iterative so even
+ * nested arrays and objects retain their separate key scopes. */
 export function parseSafeJson(text: string): unknown {
   const value: unknown = JSON.parse(text);
-  for (const token of text.matchAll(/"(?:\\[\s\S]|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g)) {
-    if (token[0][0] !== '"') assertSafeNumericLiteral(token[0], Number(token[0]));
+  const scopes: Array<Set<string> | null> = [];
+  const memberSeparator = /[ \t\r\n]*:/y;
+  // Match entire strings before structural and numeric tokens so braces,
+  // digits and escaped quotes inside a string cannot affect the scan.
+  for (const token of text.matchAll(/"(?:\\[\s\S]|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|[{}[\]]/g)) {
+    const literal = token[0];
+    if (literal === "{") scopes.push(new Set());
+    else if (literal === "[") scopes.push(null);
+    else if (literal === "}" || literal === "]") scopes.pop();
+    else if (literal[0] === '"') {
+      const scope = scopes.at(-1);
+      if (!scope) continue;
+      // Given valid JSON, a string immediately followed by a colon is
+      // necessarily an object member name (not a string-valued property).
+      memberSeparator.lastIndex = token.index! + literal.length;
+      if (!memberSeparator.test(text)) continue;
+      const key = JSON.parse(literal) as string;
+      if (scope.has(key)) throw new SyntaxError(DUPLICATE_JSON_KEY_MESSAGE);
+      scope.add(key);
+    } else assertSafeNumericLiteral(literal, Number(literal));
   }
   return value;
 }
