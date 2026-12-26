@@ -85,19 +85,41 @@ function jsonToCsv(text: string) {
 type SecretFinding = { start: number; end: number; kind: string };
 function findLikelySecrets(text: string): SecretFinding[] {
   const findings: SecretFinding[] = [];
+  const add = (kind: string, start: number, end: number) => {
+    if (end <= start || /^(?:<[^>]{1,64}>|\[REDACTED\])$/.test(text.slice(start, end))) return;
+    findings.push({ kind, start, end });
+  };
+  // Recognize both assignment and common quoted configuration keys. Find
+  // value boundaries explicitly instead of truncating at a regex length cap.
+  const assignment = /(?:"(?:api[_-]?key|secret|token|password|authorization)"|'(?:api[_-]?key|secret|token|password|authorization)'|\b(?:api[_-]?key|secret|token|password|authorization)\b)\s*[:=]\s*/gi;
+  for (const match of text.matchAll(assignment)) {
+    let start = match.index! + match[0].length;
+    const quote = text[start];
+    if (quote === '"' || quote === "'") {
+      start++;
+      let end = start;
+      while (end < text.length && text[end] !== quote) {
+        if (text[end] === "\\") end = Math.min(end + 2, text.length);
+        else end++;
+      }
+      // If a quote is unfinished, mask the whole remainder rather than leak
+      // a suffix of a credential that was recognized.
+      add("credential_assignment", start, end);
+    } else {
+      const remainder = text.slice(start);
+      const bearer = /^Bearer[ \t]+/i.exec(remainder);
+      if (bearer) start += bearer[0].length;
+      const token = /^[^\s,;]+/.exec(text.slice(start));
+      if (token) add("credential_assignment", start, start + token[0].length);
+    }
+  }
   // Fixed, bounded patterns; no caller-provided regular expressions.
   for (const [kind, regex] of [
-    ["credential_assignment", /\b(?:api[_-]?key|secret|token|password|authorization)\s{0,5}[:=]\s{0,5}(?:Bearer\s{1,5})?("[^"\r\n]{1,1024}"|'[^'\r\n]{1,1024}'|[^\s,;]{1,1024})/gi],
     ["private_key_marker", /-----BEGIN (?:[A-Z ]{0,48})PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z ]{0,48})PRIVATE KEY-----/g],
     ["api_key_pattern", /\b(?:sk-(?:proj-)?[A-Za-z0-9_-]{16,256}|(?:AKIA|ASIA)[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9_]{20,256}|AIza[A-Za-z0-9_-]{35})\b/g],
     ["jwt_pattern", /\beyJ[A-Za-z0-9_-]{8,2048}\.[A-Za-z0-9_-]{8,2048}\.[A-Za-z0-9_-]{8,2048}\b/g],
   ] as const) {
-    for (const match of text.matchAll(regex)) {
-      const sensitive = kind === "credential_assignment" ? match[1] : match[0];
-      if (/^["']?<[^>]{1,64}>["']?$/.test(sensitive)) continue;
-      const start = match.index! + match[0].length - sensitive.length;
-      findings.push({ kind, start, end: start + sensitive.length });
-    }
+    for (const match of text.matchAll(regex)) add(kind, match.index!, match.index! + match[0].length);
   }
   return findings.sort((a,b) => a.start - b.start || b.end - a.end);
 }

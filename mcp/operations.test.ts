@@ -119,3 +119,18 @@ test("URL and timestamp operations do not contact network or expose credential/q
   assert.equal(callOperation("timestamp_convert",{value:"2025-01-01T00:00:00",unit:"iso"}).ok,false);
   assert.equal((success("timestamp_convert",{value:"2024-02-29T00:00:00Z",unit:"iso"}) as {iso:string}).iso,"2024-02-29T00:00:00.000Z");
 });
+
+test("redaction handles quoted configuration keys, escaped quotes and complete long values", () => {
+  const text = JSON.stringify({password: 'synthetic"value with tail',api_key:"x".repeat(1030),authorization:"Bearer fake-value"});
+  const scan = success("secret_scan",{text}) as {count:number};
+  assert.equal(scan.count,3);
+  assert.ok(!JSON.stringify(scan).includes("synthetic"));
+  const masked = success("secret_redact",{text}) as {text:string;redacted:number};
+  assert.deepEqual(JSON.parse(masked.text),{password:"[REDACTED]",api_key:"[REDACTED]",authorization:"[REDACTED]"});
+  assert.equal(masked.redacted,3);
+  const unquoted = success("secret_redact",{text:"password="+"x".repeat(1030)}) as {text:string};
+  assert.equal(unquoted.text,"password=[REDACTED]");
+  const unfinished = success("secret_redact",{text:'password="synthetic unfinished'}) as {text:string};
+  assert.equal(unfinished.text,'password="[REDACTED]');
+  assert.equal((success("secret_scan",{text:"API_KEY=<placeholder>"}) as {count:number}).count,0);
+});
