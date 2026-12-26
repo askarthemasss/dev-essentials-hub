@@ -12,7 +12,7 @@ describe("CSV header validation",() => {
   });
   it("does not assign special keys through the prototype", () => {
     const result = parseCsvRecords("__proto__,constructor\na,b").rows[0];
-    expect(Object.hasOwn(result,"__proto__")).toBe(true);
+    expect(Object.prototype.hasOwnProperty.call(result,"__proto__")).toBe(true);
     expect(result["__proto__"]).toBe("a");
   });
 });
