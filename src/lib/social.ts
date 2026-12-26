@@ -139,7 +139,8 @@ type FetchFn = typeof fetch;
 /** Monid Free Social API provider. Key is supplied by the caller, never stored here. */
 export class MonidFreeSocialProvider implements SocialProvider {
   readonly name = "monid-free-social";
-  constructor(private readonly fetchFn: FetchFn = fetch) {}
+  private readonly fetchFn: FetchFn;
+  constructor(fetchFn: FetchFn = fetch) { this.fetchFn = fetchFn; }
 
   async run(request: SocialRequest, apiKey: string): Promise<SocialResponse> {
     const endpoint = endpointFor(request);
@@ -232,11 +233,14 @@ export class SocialClient {
   private queue: Promise<unknown> = Promise.resolve();
   private calls: number[] = [];
 
-  constructor(
-    private readonly provider: SocialProvider,
-    private readonly ttlMs = 10 * 60 * 1000,
-    private readonly now: () => number = Date.now,
-  ) {}
+  private readonly provider: SocialProvider;
+  private readonly ttlMs: number;
+  private readonly now: () => number;
+  constructor(provider: SocialProvider, ttlMs = 10 * 60 * 1000, now: () => number = Date.now) {
+    this.provider = provider;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
 
   usage(): { lastHour: number; todayUtc: number; perHour: number; perDay: number } {
     const now = this.now();

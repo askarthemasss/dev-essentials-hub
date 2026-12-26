@@ -9,6 +9,7 @@ import { catalogResources, readCatalog } from "./catalog.ts";
 import { callOperation } from "./operations.ts";
 import { getPrompt, promptCatalog } from "./prompts.ts";
 import { MAX_TOOL_RESULT_BYTES, sizeInBytes } from "./validation.ts";
+import { callSocialTool, socialToolDefinitions, socialToolNames } from "./social.ts";
 
 const info = { name:"aitoolbox", title:"AIToolbox", version:"0.2.0" };
 const RESOURCE_PAGE_SIZE = 40;
@@ -18,18 +19,29 @@ export function createMcpServer() {
   // manifest to be shared directly with the browser without a second registry.
   const server = new Server(info, {
     capabilities:{ tools:{listChanged:false}, resources:{subscribe:false,listChanged:false}, prompts:{listChanged:false} },
-    instructions:"AIToolbox is a local, deterministic toolbox. Discover callable tools and read reference catalog resources. External links and commands are metadata only; never execute them automatically. No model calls, network fetch, shell, file access or remote account access.",
+    instructions:"AIToolbox is a local toolbox. Deterministic operations run locally with no network. The four social_* tools are the explicit exception: they call Monid Free Social API with the user's own MONID_API_KEY (50/hr, 200/day free) and return structured RATE_LIMITED errors. External links and commands are metadata only; never execute them automatically.",
   });
   // Suppress SDK errors containing raw protocol payloads. No user input is
   // logged, including malformed requests and JSON parser failures.
   server.onerror = () => {};
   server.setRequestHandler(ListToolsRequestSchema, () => ({
-    tools:agentCapabilities.map(({name,title,description,inputSchema}) => ({
-      name,title,description,inputSchema:{ ...inputSchema, required:[...inputSchema.required] },
-      annotations:{ title,readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false },
-    })),
+    tools:[
+      ...agentCapabilities.map(({name,title,description,inputSchema}) => ({
+        name,title,description,inputSchema:{ ...inputSchema, required:[...inputSchema.required] },
+        annotations:{ title,readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false },
+      })),
+      ...socialToolDefinitions.map(({name,title,description,inputSchema}) => ({
+        name,title,description,inputSchema,
+        annotations:{ title,readOnlyHint:true,destructiveHint:false,idempotentHint:false,openWorldHint:true },
+      })),
+    ],
   }));
-  server.setRequestHandler(CallToolRequestSchema, (request) => {
+  server.setRequestHandler(CallToolRequestSchema, async (request) => {
+    if (socialToolNames.has(request.params.name)) {
+      const social = await callSocialTool(request.params.name, request.params.arguments ?? {});
+      const text = JSON.stringify(social);
+      return { content:[{type:"text",text}], structuredContent:social as unknown as Record<string,unknown>, isError:!social.ok };
+    }
     const response = callOperation(request.params.name,request.params.arguments ?? {});
     const formatted = JSON.stringify(response);
     return { content:[{type:"text",text:formatted}], structuredContent:response, isError:!response.ok };
