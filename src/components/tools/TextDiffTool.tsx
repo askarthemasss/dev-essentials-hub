@@ -41,7 +41,7 @@ const TextDiffTool = () => {
           {visibleLines.length === 0 ? (
             <p className="rounded bg-secondary p-3 text-sm text-muted-foreground">No changes.</p>
           ) : (
-            <div className="rounded bg-secondary p-3 font-mono text-sm space-y-1">
+            <div role="region" aria-label="Comparison results" className="rounded bg-secondary p-3 font-mono text-sm space-y-1">
               {pageLines.map((line, i) => (
                 <div key={offset + i} className={line.type === "same" ? "text-muted-foreground" : line.type === "add" ? "text-success" : "text-danger"}>
                   {line.type === "same" ? `  ${line.text}` : line.type === "add" ? `+ ${line.text}` : `- ${line.text}`}
