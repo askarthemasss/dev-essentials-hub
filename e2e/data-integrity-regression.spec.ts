@@ -42,8 +42,8 @@ test("text diff handles large small-edit files and explains excessive work witho
   await expect(page.getByText("+ new", { exact: true })).toBeVisible();
 });
 
-test("text diff changes filter has a 44px touch target", async ({ browser }) => {
-  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+test("text diff changes filter has a 44px touch target", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   try {
     const page = await context.newPage();
     await openTool(page, "text-diff");
