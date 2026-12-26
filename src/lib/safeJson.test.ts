@@ -14,6 +14,21 @@ describe("precision-safe JSON and YAML", () => {
     expect(formatJson('{"id":'+value+'}').output).toBe("");
     expect(formatYaml("id: "+value).output).toBe("");
   });
+  it.each([
+    '{"a":1,"a":2}',
+    '{"a":1,"\\u0061":2}',
+    '{"outer":[{"x":1,"x":2}]}',
+    '{"__proto__":1,"__proto__":2}',
+    '{"":1,"":2}',
+  ])("rejects duplicate decoded members in %s", (source) => {
+    expect(() => parseSafeJson(source)).toThrow(/Duplicate JSON object member name/);
+    expect(formatJson(source).output).toBe("");
+    expect(formatJson(source).error).toMatch(/Duplicate JSON object member name/);
+  });
+  it("allows the same property in separate objects and ignores strings as data", () => {
+    const fixture = {a:{a:1},b:[{a:2},{a:3}],text:'"a":2 { []'};
+    expect(parseSafeJson(JSON.stringify(fixture))).toEqual(fixture);
+  });
   it("keeps ordinary YAML decimal and hex values", () => {
     expect(formatYaml("a: .5\nb: 0x123").error).toBe("");
   });
