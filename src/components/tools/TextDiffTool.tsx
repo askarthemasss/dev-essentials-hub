@@ -34,7 +34,7 @@ const TextDiffTool = () => {
         <p role="alert" className="rounded border border-border bg-secondary p-3 text-sm text-danger">{error}</p>
       ) : (
         <div className="space-y-2">
-          <label className="flex items-center gap-2 text-sm">
+          <label className="touch-target flex items-center gap-2 text-sm">
             <input type="checkbox" checked={changesOnly} onChange={(e) => { setChangesOnly(e.target.checked); setPage(0); }} />
             Show changes only
           </label>

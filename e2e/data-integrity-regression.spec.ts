@@ -41,3 +41,20 @@ test("text diff handles large small-edit files and explains excessive work witho
   await modified.fill("new");
   await expect(page.getByText("+ new", { exact: true })).toBeVisible();
 });
+
+test("text diff changes filter has a 44px touch target", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    await openTool(page, "text-diff");
+    const checkbox = page.getByRole("checkbox", { name: "Show changes only" });
+    await expect(checkbox).toBeVisible();
+    const box = await checkbox.locator("..").boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    await checkbox.check();
+    await expect(checkbox).toBeChecked();
+  } finally {
+    await context.close();
+  }
+});
