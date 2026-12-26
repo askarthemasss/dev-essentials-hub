@@ -157,3 +157,11 @@ test("UTF-8 MCP encoding and decoding preserve intentional leading BOM", () => {
     assert.deepEqual(success(decode,{text}),{text:original});
   }
 });
+
+test("IP and CIDR operations reject all scope suffixes rather than stripping them", () => {
+  for (const value of ["fe80::1%","fe80::1%eth0","fe80::1%eth0%eth1"]) {
+    assert.deepEqual(success("ip_parse",{value}),{valid:false});
+    assert.equal(callOperation("cidr_inspect",{value:value+"/64"}).ok,false);
+  }
+  assert.equal((success("ip_parse",{value:"fe80::1"}) as {valid:boolean}).valid,true);
+});

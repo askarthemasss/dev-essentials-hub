@@ -100,3 +100,15 @@ describe("subnet calculation", () => {
     expect(parseCidr("10.0.0.1")).toBeNull();
   });
 });
+
+describe("IPv6 zone handling", () => {
+  it.each(["fe80::1%","fe80::1%eth0","fe80::1%eth0%eth1","2001:db8::1%anything with spaces","[fe80::1%eth0]"])("rejects scoped or malformed addresses: %s", (address) => {
+    expect(parseIPv6(address)).toBeNull();
+    expect(parseIp(address)).toBeNull();
+    expect(parseCidr(address+"/64")).toBeNull();
+  });
+  it("continues to support bare IPv6 and CIDR", () => {
+    expect(parseIp("fe80::1")?.normalized).toBe("fe80::1");
+    expect(parseCidr("fe80::1/64")?.prefix).toBe(64);
+  });
+});

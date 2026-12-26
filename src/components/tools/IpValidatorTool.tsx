@@ -24,7 +24,7 @@ const IpValidatorTool = () => {
           className="border-border bg-secondary font-mono"
         />
         <p className="mt-1 text-xs text-muted-foreground">
-          Accepts a single IPv4 or IPv6 address. Use the Subnet or CIDR calculator for prefixed addresses.
+          Accepts a single IPv4 or unscoped IPv6 address (no %zone). Use the Subnet or CIDR calculator for prefixed addresses.
         </p>
       </div>
 
