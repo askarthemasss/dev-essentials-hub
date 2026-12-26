@@ -7,6 +7,7 @@ import SectionHeading from "@/components/SectionHeading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { agentCapabilities } from "@/data/agent-capabilities";
+import { socialToolDefinitions } from "@/data/social-capabilities";
 import { tools } from "@/data/tools";
 import { agentCatalog, parseCatalogMode, searchAgentCatalog, type CatalogEntry, type CatalogMode } from "@/lib/agentCatalog";
 import { cn } from "@/lib/utils";
@@ -68,7 +69,7 @@ function CodeBlock({ value, label }: { value: string; label: string }) {
 }
 
 function CatalogRow({ entry }: { entry: CatalogEntry }) {
-  const badge = entry.mode === "callable" ? "MCP callable" : entry.mode === "browser" ? "Browser only" : "Reference";
+  const badge = entry.mode === "callable" ? (entry.capability.network ? "MCP · external data" : "MCP callable") : entry.mode === "browser" ? "Browser only" : "Reference";
   return (
     <li className="min-w-0 rounded-md border border-border bg-card p-3 sm:p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -78,6 +79,7 @@ function CatalogRow({ entry }: { entry: CatalogEntry }) {
       {entry.mode === "callable" && <p className="mt-1 break-all font-mono text-xs text-primary" translate="no">{entry.capability.name}</p>}
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{entry.description}</p>
       <p className="mt-2 text-xs text-muted-foreground">{entry.category}{entry.mode === "reference" && ` · ${entry.source}`}</p>
+      {entry.mode === "callable" && entry.capability.network && <Link to="/social" className={focusLink}>Social setup and limits</Link>}
       {entry.mode === "callable" && (
         <>
           <details className="mt-3 border-t border-border pt-2">
@@ -158,7 +160,7 @@ const AgentHub = () => {
             </div>
             <dl className="rounded-lg border border-border bg-card px-4 py-2 text-sm">
               {[
-                [agentCapabilities.length, "Callable MCP operations"],
+                [agentCapabilities.length + socialToolDefinitions.length, "Callable MCP operations"],
                 [tools.length, "Browser tools in the catalog"],
                 [references, "External catalog entries"],
               ].map(([count, label]) => (
@@ -175,7 +177,7 @@ const AgentHub = () => {
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
         <section id="connect" aria-labelledby="connect-heading" className="scroll-mt-28">
           <SectionHeading id="connect-heading" title="Connect your agent" />
-          <p className="mb-4 max-w-3xl text-sm leading-relaxed text-muted-foreground">Requires Node.js 22.12+ and npm on the computer running your MCP client. Clone and install once. AIToolbox does not need an API key, hosted account, or a public endpoint.</p>
+          <p className="mb-4 max-w-3xl text-sm leading-relaxed text-muted-foreground">Requires Node.js 22.12+ and npm on the computer running your MCP client. Clone and install once. Deterministic tools need no key or hosted account. Optional social operations require MONID_API_KEY and send the selected query to Monid.</p>
           <div className="grid min-w-0 gap-4 lg:grid-cols-2">
             <div className="min-w-0 space-y-3">
               <CodeBlock value={install} label="installation commands" />

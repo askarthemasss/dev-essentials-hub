@@ -3,9 +3,10 @@ import { resources } from "@/data/resources";
 import { skills } from "@/data/skills";
 import { securityTools } from "@/data/security";
 import { agentCapabilities } from "@/data/agent-capabilities";
+import { socialToolDefinitions } from "@/data/social-capabilities";
 import { dedupeResources } from "./quickOpen";
 
-export type FindKind = "Browser utilities" | "Local MCP operations" | "Resources" | "Skills" | "Security references" | "Pages";
+export type FindKind = "Browser utilities" | "Local MCP operations" | "Social data operations" | "Resources" | "Skills" | "Security references" | "Pages";
 export type FindEntry = {
   id: string;
   title: string;
@@ -43,9 +44,9 @@ export const quickFindEntries: readonly FindEntry[] = [
     category: tool.category, kind: "Browser utilities", target: { path: `/tool/${tool.id}` },
     aliases: [tool.id, ...(toolAliases[tool.id] ?? [])], toolIds: [tool.id],
   })),
-  ...agentCapabilities.map((cap): FindEntry => ({
+  ...[...agentCapabilities, ...socialToolDefinitions].map((cap): FindEntry => ({
     id: `mcp:${cap.name}`, title: cap.title, description: cap.description,
-    category: cap.category, kind: "Local MCP operations",
+    category: cap.category, kind: cap.network ? "Social data operations" : "Local MCP operations",
     target: { path: `/agents?mode=callable&q=${encodeURIComponent(cap.name)}#catalog` },
     aliases: [cap.name], toolIds: [...(cap.toolId ? [cap.toolId] : []), ...(cap.relatedToolIds ?? [])],
   })),

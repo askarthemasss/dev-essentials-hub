@@ -31,7 +31,16 @@ test("rate limit returns structured error with limit, reset and guidance", async
   if (!result.ok && result.error.code === "RATE_LIMITED") {
     assert.equal(result.error.limit, "200/day");
     assert.equal(result.error.resetAt, "2026-12-27T00:00:00.000Z");
-    assert.ok(result.error.retryAfterSeconds > 0);
-    assert.match(result.error.guidance, /reset|upgrade/i);
+    assert.ok((result.error.retryAfterSeconds ?? 0) > 0);
+    assert.match(result.error.guidance, /retry|wait/i);
   } else assert.fail("expected RATE_LIMITED");
+});
+
+test("rejects undisclosed fields, invalid limits and unsupported platforms before provider", async () => {
+  let calls = 0;
+  const fake: SocialProvider = {name:"fake",run: async () => {calls++; throw new Error("must not call");}};
+  for(const [name,args] of [["social_search",{platform:"reddit",query:"x",limit:51}],["social_transcript",{platform:"reddit",query:"abc"}],["creator_profile",{platform:"reddit",query:"x",limit:1}],["social_search",{platform:"reddit",query:"x",extra:"x"}]] as const) {
+    assert.equal((await callSocialTool(name,args,"key",new SocialClient(fake))).ok,false);
+  }
+  assert.equal(calls,0);
 });

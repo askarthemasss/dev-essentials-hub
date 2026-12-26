@@ -1,4 +1,5 @@
 import { agentCapabilities, isMcpExecutable, type AgentCapability } from "@/data/agent-capabilities";
+import { socialToolDefinitions } from "@/data/social-capabilities";
 import { tools } from "@/data/tools";
 import { resources } from "@/data/resources";
 import { skills } from "@/data/skills";
@@ -19,7 +20,7 @@ export type CatalogEntry = {
 /** The real shared registry defines callable operations; never infer MCP
  * execution from a browser component or from a link in the directory. */
 export const agentCatalog: readonly CatalogEntry[] = [
-  ...agentCapabilities.map((capability): CatalogEntry => ({
+  ...[...agentCapabilities, ...socialToolDefinitions].map((capability): CatalogEntry => ({
     id: `callable:${capability.name}`,
     title: capability.title,
     description: capability.description,

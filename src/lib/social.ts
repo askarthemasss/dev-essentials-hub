@@ -751,7 +751,7 @@ export class SocialClient {
             scope.cache.delete(scope.cache.keys().next().value!);
           scope.cache.set(key, { at: this.now(), result });
         } else if (result.ok === false && result.error.code === "RATE_LIMITED")
-          scope.cooldown = result;
+          scope.cooldown = { ok: false, error: result.error };
         return result;
       })
       .finally(() => {

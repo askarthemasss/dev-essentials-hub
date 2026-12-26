@@ -12,6 +12,8 @@ export type CatalogItem = {
   [key: string]: unknown;
 };
 
+import { socialToolDefinitions } from "../src/data/social-capabilities.ts";
+
 const ROOT = "aitoolbox://catalog";
 const slug = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const uri = (kind: CatalogKind, id: string) => `${ROOT}/${kind}/${id}`;
@@ -30,10 +32,11 @@ const items: CatalogItem[] = [
         : "Available only through the browser UI; this resource describes the tool, not an execution endpoint.",
     };
   }),
-  ...agentCapabilities.map((item): CatalogItem => ({
+  ...[...agentCapabilities, ...socialToolDefinitions].map((item): CatalogItem => ({
     uri: uri("agent-tools", item.name), kind: "agent-tools", title: item.title,
     category: item.category, description: item.description, access: "mcp-executable",
     name: item.name, inputSchema: item.inputSchema, example: item.example,
+    ...(item.network ? { network: true, note: "Opt-in Monid provider; requires MONID_API_KEY and sends the query externally. Free-only checks apply." } : {}),
   })),
   ...resources.map((item): CatalogItem => ({
     uri: uri("resources", externalId(item.category, item.name)), kind: "resources", title: item.name,
@@ -67,7 +70,7 @@ if (byUri.size !== items.length) throw new Error("Duplicate catalog URI");
 export const catalogSummaries = items.map((item) => ({
   uri: item.uri, kind: item.kind, title: item.title, category: item.category,
   description: item.description, access: item.access,
-  ...(item.kind === "agent-tools" ? { name: item.name } : {}),
+  ...(item.kind === "agent-tools" ? { name: item.name, ...(item.network ? { network: true } : {}) } : {}),
   ...(item.kind === "tools" ? { browserPath: item.browserPath, mcpOperations: item.mcpOperations } : {}),
 }));
 

@@ -3,7 +3,7 @@
  * Agent Hub use the same definitions; entries contain metadata, not secrets,
  * implementation code, or external capabilities.
  */
-export type AgentCategory = "Data & schemas" | "Encoding & integrity" | "Text & context" | "Web & time" | "Network & numbers" | "Agent workflows" | "Discovery";
+export type AgentCategory = "Data & schemas" | "Encoding & integrity" | "Text & context" | "Web & time" | "Network & numbers" | "Agent workflows" | "Discovery" | "Social data";
 export type PropertySchema =
   | { type: "string"; description?: string; maxLength?: number; minLength?: number; enum?: readonly string[] }
   | { type: "integer" | "number"; description?: string; minimum?: number; maximum?: number }
@@ -14,6 +14,8 @@ export interface AgentCapability {
   title: string;
   description: string;
   category: AgentCategory;
+  /** Explicit opt-in provider-backed operation, unlike deterministic tools. */
+  network?: true;
   /** Existing browser tool ID, when there is a corresponding utility. */
   toolId?: string;
   relatedToolIds?: readonly string[];

@@ -8,6 +8,7 @@ import { CommandDialog, CommandInput, CommandList, CommandGroup, CommandItem } f
 const icons = {
   "Browser utilities": LayoutGrid,
   "Local MCP operations": Bot,
+  "Social data operations": Bot,
   Resources: ExternalLink,
   Skills: Sparkles,
   "Security references": ShieldCheck,
@@ -157,12 +158,12 @@ const CommandPalette = () => {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-mono text-sm">{entry.title}</span>
                     <span className="block truncate text-xs text-muted-foreground group-data-[selected=true]:text-primary-foreground">
-                      {entry.kind === "Local MCP operations" ? entry.id.slice(4) + " · Local MCP" : entry.description}
+                      {entry.kind === "Local MCP operations" ? entry.id.slice(4) + " · Local MCP" : entry.kind === "Social data operations" ? entry.id.slice(4) + " · Monid (opt-in)" : entry.description}
                     </span>
                   </span>
                   <span className="max-w-[38%] shrink-0 text-right text-[11px] text-muted-foreground group-data-[selected=true]:text-primary-foreground">
                     <span className="block truncate">{entry.category}</span>
-                    <span className="block truncate">{entry.kind === "Resources" ? "Resource · External" : entry.kind === "Skills" ? "Skill · External" : entry.kind === "Security references" ? "Security · External" : entry.kind === "Local MCP operations" ? "Local MCP" : entry.kind === "Browser utilities" ? "Browser" : "Page"}</span>
+                    <span className="block truncate">{entry.kind === "Resources" ? "Resource · External" : entry.kind === "Skills" ? "Skill · External" : entry.kind === "Security references" ? "Security · External" : entry.kind === "Local MCP operations" ? "Local MCP" : entry.kind === "Social data operations" ? "External data · MCP" : entry.kind === "Browser utilities" ? "Browser" : "Page"}</span>
                   </span>
                   {external && <span className="sr-only">Opens in a new tab</span>}
                 </CommandItem>
