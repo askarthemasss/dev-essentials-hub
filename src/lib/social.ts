@@ -1,32 +1,20 @@
-/**
- * Social data provider layer.
- *
- * One stable tool interface (social_search / social_comments /
- * social_transcript / creator_profile) over a swappable provider.
- * Today: Monid Free Social API (provider "sft", $0 endpoints).
- * Later: a paid Monid catalog endpoint or an official platform API can
- * implement SocialProvider without changing tool names or inputs.
- *
- * Honest limits: these are NOT official Reddit/TikTok/YouTube APIs.
- * Free allowance is 50 social calls/hour and 200/day per workspace,
- * resetting 00:00 UTC, and Monid may change pricing at any time.
- * Calls are sent with maxCost 0 so a free call can never bill a wallet.
+/** Explicit opt-in, free-only social data provider for local execution.
+ * Monid inspect supplies the current parameter locations and price. Never
+ * invent an undocumented provider request or fall back to a paid endpoint.
+ * https://monid.ai/docs/api-reference/inspect/get-full-endpoint-details
+ * https://monid.ai/docs/api-reference/runs/start-an-endpoint-run
  */
+import { boundJson, has, isObject, sizeInBytes } from "./structuredData.ts";
+
 export type SocialPlatform = "reddit" | "tiktok" | "youtube";
 export type SocialToolName =
-  | "social_search"
-  | "social_comments"
-  | "social_transcript"
-  | "creator_profile";
-
+  "social_search" | "social_comments" | "social_transcript" | "creator_profile";
 export interface SocialRequest {
   tool: SocialToolName;
   platform: SocialPlatform;
-  /** Search query, post/video id or URL, or creator handle, per tool. */
   query: string;
   limit?: number;
 }
-
 export interface SocialResult {
   ok: true;
   tool: SocialToolName;
@@ -36,38 +24,56 @@ export interface SocialResult {
   data: unknown;
   error?: never;
 }
-
 export interface SocialRateLimitError {
   ok: false;
   error: {
     code: "RATE_LIMITED";
     message: string;
-    /** Which free allowance was hit. */
     limit: "50/hour" | "200/day" | "unknown";
-    /** ISO time the allowance resets. */
-    resetAt: string;
-    retryAfterSeconds: number;
+    resetAt: string | null;
+    retryAfterSeconds: number | null;
     cachedResultsAvailable: boolean;
     guidance: string;
   };
 }
-
 export interface SocialError {
   ok: false;
-  error: { code: "UNSUPPORTED" | "NO_API_KEY" | "NETWORK" | "BAD_API_KEY" | "PROVIDER_ERROR"; message: string; guidance?: string };
+  error: {
+    code:
+      | "UNSUPPORTED"
+      | "NO_API_KEY"
+      | "NETWORK"
+      | "BAD_API_KEY"
+      | "PROVIDER_ERROR"
+      | "INVALID_INPUT"
+      | "BLOCKED"
+      | "FREE_ONLY"
+      | "LIMIT"
+      | "BUSY"
+      | "PENDING";
+    message: string;
+    guidance?: string;
+  };
 }
-
 export type SocialResponse = SocialResult | SocialRateLimitError | SocialError;
-
 export interface SocialProvider {
   readonly name: string;
   run(request: SocialRequest, apiKey: string): Promise<SocialResponse>;
 }
-
-export const FREE_LIMITS = { perHour: 50, perDay: 200, allFreePerDay: 300 } as const;
-
-/** Endpoint map: tool + platform -> Monid catalog endpoint. */
-export const SOCIAL_ENDPOINTS: Record<SocialToolName, Partial<Record<SocialPlatform, string>>> = {
+export const FREE_LIMITS = {
+  perHour: 50,
+  perDay: 200,
+  allFreePerDay: 300,
+} as const;
+export const MAX_SOCIAL_RESULT_BYTES = 128 * 1024;
+const MAX_RESPONSE_BYTES = 256 * 1024;
+const MAX_CACHE_ENTRIES = 32;
+const MAX_QUEUE = 8;
+const TIMEOUT_MS = 30_000;
+export const SOCIAL_ENDPOINTS: Record<
+  SocialToolName,
+  Partial<Record<SocialPlatform, string>>
+> = {
   social_search: {
     reddit: "/free/reddit/search",
     tiktok: "/free/tiktok/search",
@@ -88,200 +94,669 @@ export const SOCIAL_ENDPOINTS: Record<SocialToolName, Partial<Record<SocialPlatf
     youtube: "/free/youtube/channel",
   },
 };
-
+const PLATFORMS = ["reddit", "tiktok", "youtube"] as const;
+const SOCIAL_HOSTS: Record<SocialPlatform, readonly string[]> = {
+  reddit: ["reddit.com", "redd.it"],
+  tiktok: ["tiktok.com"],
+  youtube: ["youtube.com", "youtu.be"],
+};
 export function endpointFor(request: SocialRequest): string | undefined {
-  return SOCIAL_ENDPOINTS[request.tool]?.[request.platform];
+  return has(SOCIAL_ENDPOINTS, request.tool) &&
+    PLATFORMS.includes(request.platform)
+    ? SOCIAL_ENDPOINTS[request.tool][request.platform]
+    : undefined;
 }
-
+export function socialError(
+  code: SocialError["error"]["code"],
+  message: string,
+  guidance?: string,
+): SocialError {
+  return {
+    ok: false,
+    error: { code, message, ...(guidance ? { guidance } : {}) },
+  };
+}
+export function validateSocialRequest(
+  tool: unknown,
+  args: unknown,
+): SocialRequest | SocialError {
+  if (
+    typeof tool !== "string" ||
+    !has(SOCIAL_ENDPOINTS, tool) ||
+    !isObject(args) ||
+    Object.keys(args).some(
+      (key) => !["platform", "query", "limit"].includes(key),
+    ) ||
+    typeof args.platform !== "string" ||
+    !PLATFORMS.includes(args.platform as SocialPlatform) ||
+    typeof args.query !== "string"
+  )
+    return socialError(
+      "INVALID_INPUT",
+      "Choose a supported tool, platform and query.",
+    );
+  const name = tool as SocialToolName;
+  const platform = args.platform as SocialPlatform;
+  const query = args.query.trim();
+  if (
+    !query ||
+    query.length >
+      (name === "social_search" || name === "creator_profile" ? 300 : 500)
+  )
+    return socialError(
+      "INVALID_INPUT",
+      "Enter a non-empty query within the tool's character limit.",
+    );
+  if (
+    has(args, "limit") &&
+    ((name !== "social_search" && name !== "social_comments") ||
+      typeof args.limit !== "number" ||
+      !Number.isSafeInteger(args.limit) ||
+      args.limit < 1 ||
+      args.limit > 50)
+  )
+    return socialError(
+      "INVALID_INPUT",
+      "Limit must be an integer from 1 to 50 for search or comments.",
+    );
+  const request = {
+    tool: name,
+    platform,
+    query,
+    ...(typeof args.limit === "number" ? { limit: args.limit } : {}),
+  };
+  if (!endpointFor(request))
+    return socialError(
+      "UNSUPPORTED",
+      "This platform does not support the selected operation.",
+    );
+  if (name !== "social_search") {
+    if (/^https?:\/\//i.test(query)) {
+      let url: URL;
+      try {
+        url = new URL(query);
+      } catch {
+        return socialError(
+          "INVALID_INPUT",
+          "Enter a valid platform URL or ID.",
+        );
+      }
+      if (
+        url.protocol !== "https:" ||
+        url.username ||
+        url.password ||
+        url.port ||
+        !SOCIAL_HOSTS[platform].some(
+          (host) => url.hostname === host || url.hostname.endsWith("." + host),
+        )
+      )
+        return socialError(
+          "INVALID_INPUT",
+          "Use an HTTPS link on the selected social platform.",
+        );
+    } else if (!/^[A-Za-z0-9_.@-]+$/.test(query)) {
+      return socialError(
+        "INVALID_INPUT",
+        "Enter a platform ID, handle or HTTPS link.",
+      );
+    }
+  }
+  return request;
+}
 export function nextUtcMidnight(now = new Date()): Date {
   const reset = new Date(now);
   reset.setUTCHours(24, 0, 0, 0);
   return reset;
 }
-
-export function nextUtcHour(now = new Date()): Date {
-  const reset = new Date(now);
-  reset.setUTCMinutes(60, 0, 0);
-  return reset;
-}
-
 export function rateLimitError(
-  limit: "50/hour" | "200/day" | "unknown",
+  limit: SocialRateLimitError["error"]["limit"],
   cachedResultsAvailable: boolean,
   now = new Date(),
+  reset: Date | null = limit === "200/day" ? nextUtcMidnight(now) : null,
 ): SocialRateLimitError {
-  const reset = limit === "50/hour" ? nextUtcHour(now) : nextUtcMidnight(now);
-  const retryAfterSeconds = Math.max(1, Math.ceil((reset.getTime() - now.getTime()) / 1000));
-  const label =
-    limit === "50/hour"
-      ? "the free limit of 50 social calls per hour"
-      : limit === "200/day"
-        ? "the free limit of 200 social calls per day"
-        : "a free-tier rate limit";
+  const retryAfterSeconds = reset
+    ? Math.max(0, Math.ceil((reset.getTime() - now.getTime()) / 1000))
+    : null;
   return {
     ok: false,
     error: {
       code: "RATE_LIMITED",
-      message: `Rate limit reached: you have used ${label}. No charge was made.`,
+      message:
+        limit === "unknown"
+          ? "The provider rate-limited this request."
+          : "The local " + limit + " allowance was reached.",
       limit,
-      resetAt: reset.toISOString(),
+      resetAt: reset?.toISOString() ?? null,
       retryAfterSeconds,
       cachedResultsAvailable,
-      guidance: cachedResultsAvailable
-        ? "Cached results for this exact request are still shown. Wait for the reset, narrow the query, or upgrade the provider plan for higher limits."
-        : "Wait for the reset time, try a narrower query later, or upgrade the provider plan for higher limits. Repeating the same request will not use extra allowance once cached.",
+      guidance: reset
+        ? "Wait until the indicated retry time. The provider may enforce additional workspace limits."
+        : "The provider did not supply a retry time. Check your workspace limits before trying again.",
     },
   };
 }
+function retryTime(header: string | null, now: Date): Date | null {
+  if (!header) return null;
+  const value = /^\d+$/.test(header.trim())
+    ? now.getTime() + Number(header) * 1000
+    : Date.parse(header);
+  if (
+    !Number.isFinite(value) ||
+    value < now.getTime() ||
+    value > now.getTime() + 7 * 86400_000
+  )
+    return null;
+  return new Date(value);
+}
 
+/** Only use fields actually declared by authenticated inspect, with known semantic aliases.
+ * Refuse incompatible/ambiguous schemas instead of guessing or silently losing a requested limit.
+ */
+const LOCATIONS = ["body", "queryParams", "pathParams"] as const;
+type Location = (typeof LOCATIONS)[number];
+type CompositeInput = Partial<
+  Record<Location, Record<string, string | number>>
+>;
+function aliases(request: SocialRequest): string[] {
+  if (request.tool === "social_search")
+    return ["query", "keyword", "q", "searchQuery", "search_query"];
+  const url = /^https:\/\//i.test(request.query);
+  if (url)
+    return request.tool === "creator_profile"
+      ? ["url", "profileUrl", "profile_url", "channelUrl", "channel_url"]
+      : ["url", "postUrl", "post_url", "videoUrl", "video_url"];
+  if (request.tool === "creator_profile")
+    return request.platform === "youtube"
+      ? ["channelId", "channel_id", "handle", "username", "id", "channel"]
+      : ["handle", "username", "user", "userId", "user_id", "id"];
+  return request.platform === "reddit"
+    ? ["postId", "post_id", "id", "post"]
+    : ["videoId", "video_id", "id", "video"];
+}
+function allowedSchemaValue(
+  schema: Record<string, unknown>,
+  value: string | number,
+): boolean {
+  const type = typeof value;
+  if (!(
+    schema.type === type ||
+    (type === "number" &&
+      schema.type === "integer" &&
+      Number.isSafeInteger(value))
+  ))
+    return false;
+  if (Array.isArray(schema.enum) && !schema.enum.includes(value)) return false;
+  if (has(schema, "const") && schema.const !== value) return false;
+  if (type === "string") {
+    const length = (value as string).length;
+    return (
+      !(typeof schema.minLength === "number" && length < schema.minLength) &&
+      !(typeof schema.maxLength === "number" && length > schema.maxLength)
+    );
+  }
+  return (
+    !(
+      typeof schema.minimum === "number" && (value as number) < schema.minimum
+    ) &&
+    !(typeof schema.maximum === "number" && (value as number) > schema.maximum)
+  );
+}
+export function buildCompositeInput(
+  request: SocialRequest,
+  input: unknown,
+): CompositeInput | undefined {
+  if (
+    !isObject(input) ||
+    (input.bodyType !== undefined && input.bodyType !== "json")
+  )
+    return undefined;
+  const fields: {
+    location: Location;
+    name: string;
+    schema: Record<string, unknown>;
+    required: boolean;
+  }[] = [];
+  for (const location of LOCATIONS) {
+    const group = input[location];
+    if (group === undefined) continue;
+    if (
+      !isObject(group) ||
+      !isObject(group.properties) ||
+      (group.required !== undefined &&
+        (!Array.isArray(group.required) ||
+          group.required.some(
+            (key) =>
+              typeof key !== "string" || !has(group.properties as object, key),
+          )))
+    )
+      return undefined;
+    for (const [name, schema] of Object.entries(group.properties)) {
+      if (!isObject(schema)) return undefined;
+      fields.push({
+        location,
+        name,
+        schema,
+        required:
+          Array.isArray(group.required) && group.required.includes(name),
+      });
+    }
+  }
+  const result: CompositeInput = {};
+  const selected = new Set<(typeof fields)[number]>();
+  const put = (field: (typeof fields)[number], value: string | number) => {
+    if (!allowedSchemaValue(field.schema, value)) return false;
+    selected.add(field);
+    (result[field.location] ??= {})[field.name] = value;
+    return true;
+  };
+  // If several aliases are present, only prefer a unique required field.
+  const choose = (candidates: typeof fields) =>
+    candidates.length === 1
+      ? candidates[0]
+      : candidates.filter((f) => f.required).length === 1
+        ? candidates.find((f) => f.required)
+        : undefined;
+  const queryFields = fields.filter((field) =>
+    aliases(request).includes(field.name),
+  );
+  const target = choose(queryFields);
+  if (!target || !put(target, request.query)) return undefined;
+  const counts = fields.filter((f) =>
+    [
+      "limit",
+      "count",
+      "maxResults",
+      "max_results",
+      "maxItems",
+      "max_items",
+    ].includes(f.name),
+  );
+  if (request.limit !== undefined) {
+    const limit = choose(counts);
+    if (!limit || !put(limit, request.limit)) return undefined;
+  } else if (counts.some((f) => f.required)) {
+    const limit = choose(counts);
+    const value = limit?.schema.default;
+    if (
+      !limit ||
+      typeof value !== "number" ||
+      !Number.isSafeInteger(value) ||
+      value < 1 ||
+      value > 50 ||
+      !put(limit, value)
+    )
+      return undefined;
+  }
+  return fields.some((f) => f.required && !selected.has(f))
+    ? undefined
+    : result;
+}
+function isZeroPrice(price: unknown): boolean {
+  return (
+    isObject(price) &&
+    price.type === "PER_CALL" &&
+    isObject(price.amount) &&
+    price.amount.value === 0 &&
+    price.amount.currency === "USD" &&
+    (price.flatFee === undefined ||
+      (isObject(price.flatFee) &&
+        price.flatFee.value === 0 &&
+        price.flatFee.currency === "USD")) &&
+    !has(price, "variants") &&
+    !has(price, "selectors") &&
+    !has(price, "default") &&
+    !has(price, "per") &&
+    !has(price, "period")
+  );
+}
+async function boundedJson(response: Response): Promise<unknown> {
+  if (!response.body) throw new Error("Missing JSON");
+  const length = Number(response.headers.get("content-length"));
+  if (length > MAX_RESPONSE_BYTES) {
+    await response.body.cancel();
+    throw new Error("Oversized response");
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let total = 0,
+    text = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_RESPONSE_BYTES) throw new Error("Oversized response");
+      text += decoder.decode(value, { stream: true });
+    }
+    text += decoder.decode();
+    const parsed: unknown = JSON.parse(text);
+    boundJson(parsed);
+    return parsed;
+  } finally {
+    void reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
 type FetchFn = typeof fetch;
-
-/** Monid Free Social API provider. Key is supplied by the caller, never stored here. */
 export class MonidFreeSocialProvider implements SocialProvider {
   readonly name = "monid-free-social";
   private readonly fetchFn: FetchFn;
-  constructor(fetchFn?: FetchFn) { this.fetchFn = fetchFn ?? ((...args) => fetch(...args)); }
-
+  private readonly now: () => number;
+  constructor(fetchFn?: FetchFn, now = Date.now) {
+    this.fetchFn = fetchFn ?? ((input, init) => fetch(input, init));
+    this.now = now;
+  }
   async run(request: SocialRequest, apiKey: string): Promise<SocialResponse> {
-    const endpoint = endpointFor(request);
-    if (!endpoint) {
-      return {
-        ok: false,
-        error: {
-          code: "UNSUPPORTED",
-          message: `${request.tool} is not available for ${request.platform}.`,
-          guidance: "Transcripts are available for TikTok and YouTube only.",
-        },
-      };
-    }
-    if (!apiKey.trim()) {
-      return {
-        ok: false,
-        error: {
-          code: "NO_API_KEY",
-          message: "No Monid API key configured.",
-          guidance:
-            "Create a free key at monid.ai (no card), then paste it on the Social page or set MONID_API_KEY for the MCP server.",
-        },
-      };
-    }
-    let response: Response;
-    try {
-      response = await this.fetchFn("https://api.monid.ai/v1/run", {
+    const { tool, ...args } = request;
+    const valid = validateSocialRequest(tool, args);
+    if ("ok" in valid) return valid;
+    const endpoint = endpointFor(valid)!;
+    if (!apiKey.trim())
+      return socialError(
+        "NO_API_KEY",
+        "No Monid API key configured.",
+        "Set MONID_API_KEY in the local process environment.",
+      );
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    const call = (path: "/v1/inspect" | "/v1/run", body: unknown) =>
+      this.fetchFn("https://api.monid.ai" + path, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${apiKey.trim()}`,
+          Authorization: "Bearer " + apiKey.trim(),
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          provider: "sft",
-          endpoint,
-          // maxCost 0: only $0 free endpoints can run, wallet is never billed.
-          maxCost: 0,
-          input: { query: request.query, ...(request.limit ? { limit: request.limit } : {}) },
-        }),
+        body: JSON.stringify(body),
+        signal: controller.signal,
+        redirect: "error",
+        cache: "no-store",
       });
+    const httpError = (response: Response): SocialResponse | undefined => {
+      if (response.status === 429) {
+        const now = new Date(this.now());
+        return rateLimitError(
+          "unknown",
+          false,
+          now,
+          retryTime(response.headers.get("retry-after"), now),
+        );
+      }
+      if (response.status === 401 || response.status === 403)
+        return socialError(
+          "BAD_API_KEY",
+          "Monid denied access.",
+          "Check the key, workspace and required scopes.",
+        );
+      if (!response.ok)
+        return socialError(
+          "PROVIDER_ERROR",
+          "Monid returned HTTP " + response.status + ".",
+          "Check provider status or endpoint availability before retrying.",
+        );
+      return undefined;
+    };
+    try {
+      const inspection = await call("/v1/inspect", {
+        provider: "sft",
+        endpoint,
+      });
+      const inspectionError = httpError(inspection);
+      if (inspectionError) {
+        void inspection.body?.cancel().catch(() => {});
+        return inspectionError;
+      }
+      const meta = await boundedJson(inspection);
+      if (
+        !isObject(meta) ||
+        meta.provider !== "sft" ||
+        meta.endpoint !== endpoint ||
+        !isZeroPrice(meta.price) ||
+        !Array.isArray(meta.tags) ||
+        !meta.tags.includes("free") ||
+        meta.byok !== undefined ||
+        meta.deprecation !== undefined
+      )
+        return socialError(
+          "FREE_ONLY",
+          "Cannot verify a fixed $0 free endpoint. No run was submitted.",
+        );
+      const input = buildCompositeInput(valid, meta.input);
+      if (!input)
+        return socialError(
+          "UNSUPPORTED",
+          "The inspected endpoint schema does not match this tool's inputs. No run was submitted.",
+        );
+      const response = await call("/v1/run", {
+        provider: "sft",
+        endpoint,
+        maxCost: 0,
+        input,
+      });
+      const error = httpError(response);
+      if (error) {
+        void response.body?.cancel().catch(() => {});
+        return error;
+      }
+      const run = await boundedJson(response);
+      if (!isObject(run))
+        return socialError("PROVIDER_ERROR", "Invalid provider response.");
+      if (run.status === "BLOCKED")
+        return socialError(
+          "BLOCKED",
+          "Monid blocked this run under a workspace control.",
+          "Check your workspace's budget or run caps. No result was cached.",
+        );
+      if (
+        response.status === 202 ||
+        ["READY", "RUNNING", "STOPPING"].includes(String(run.status))
+      )
+        return socialError(
+          "PENDING",
+          "The provider accepted an asynchronous run, but it has not completed.",
+          "Inspect the run in your Monid dashboard before submitting another.",
+        );
+      if (
+        run.status !== "COMPLETED" ||
+        run.provider !== "sft" ||
+        run.endpoint !== endpoint ||
+        !isObject(run.providerResponse) ||
+        typeof run.providerResponse.httpStatus !== "number" ||
+        run.providerResponse.httpStatus < 200 ||
+        run.providerResponse.httpStatus >= 300 ||
+        (run.providerResponse.error !== undefined &&
+          run.providerResponse.error !== null) ||
+        (run.outcome !== undefined && run.outcome !== "SUCCEEDED") ||
+        !has(run, "output")
+      )
+        return socialError(
+          "PROVIDER_ERROR",
+          "Monid did not return a successful completed run.",
+        );
+      if (
+        run.cost !== undefined &&
+        (!isObject(run.cost) ||
+          run.cost.value !== 0 ||
+          run.cost.currency !== "USD")
+      )
+        return socialError(
+          "FREE_ONLY",
+          "The provider reported an unexpected charge or price. Check your workspace before running again.",
+        );
+      if (sizeInBytes(JSON.stringify(run.output)) > MAX_SOCIAL_RESULT_BYTES)
+        return socialError(
+          "LIMIT",
+          "Social output exceeds the safe result size.",
+        );
+      return {
+        ok: true,
+        tool: valid.tool,
+        platform: valid.platform,
+        endpoint,
+        cached: false,
+        data: run.output,
+      };
     } catch {
-      return {
-        ok: false,
-        error: {
-          code: "NETWORK",
-          message: "Could not reach the social data provider.",
-          guidance: "Check your connection and retry. No allowance is used by a failed connection.",
-        },
-      };
+      return socialError(
+        controller.signal.aborted ? "NETWORK" : "PROVIDER_ERROR",
+        controller.signal.aborted
+          ? "Social provider request timed out."
+          : "Could not read a valid bounded provider response.",
+        "Check your workspace run history before retrying; a submitted request may have consumed allowance.",
+      );
+    } finally {
+      clearTimeout(timeout);
     }
-    if (response.status === 429) {
-      const retryAfter = Number(response.headers.get("retry-after"));
-      const limit = retryAfter > 3600 ? "200/day" : retryAfter > 0 ? "50/hour" : "unknown";
-      return rateLimitError(limit, false);
-    }
-    if (response.status === 401 || response.status === 403) {
-      return {
-        ok: false,
-        error: {
-          code: "BAD_API_KEY",
-          message: "The provider rejected the API key.",
-          guidance: "Check the key is copied completely, or create a new free key at monid.ai.",
-        },
-      };
-    }
-    if (!response.ok) {
-      return {
-        ok: false,
-        error: {
-          code: "PROVIDER_ERROR",
-          message: `Provider returned HTTP ${response.status}.`,
-          guidance: "Retry once. If it persists, the endpoint may have changed; check monid.ai status.",
-        },
-      };
-    }
-    const data: unknown = await response.json().catch(() => null);
-    return { ok: true, tool: request.tool, platform: request.platform, endpoint, cached: false, data };
   }
 }
-
-interface CacheEntry { at: number; result: SocialResult }
-
-/**
- * Cache + serial queue + local usage counter in front of a provider.
- * Identical requests inside the TTL never spend allowance. The counter
- * mirrors the free limits so the UI can warn before the provider does.
- */
+interface CacheEntry {
+  at: number;
+  result: SocialResult;
+}
+interface Scope {
+  key: string;
+  cache: Map<string, CacheEntry>;
+  calls: number[];
+  cooldown: SocialRateLimitError | null;
+}
 export class SocialClient {
-  private cache = new Map<string, CacheEntry>();
+  private scope: Scope = {
+    key: "",
+    cache: new Map(),
+    calls: [],
+    cooldown: null,
+  };
   private queue: Promise<unknown> = Promise.resolve();
-  private calls: number[] = [];
-
+  private queued = 0;
   private readonly provider: SocialProvider;
   private readonly ttlMs: number;
   private readonly now: () => number;
-  constructor(provider: SocialProvider, ttlMs = 10 * 60 * 1000, now: () => number = Date.now) {
+  constructor(
+    provider: SocialProvider,
+    ttlMs = 10 * 60 * 1000,
+    now = Date.now,
+  ) {
     this.provider = provider;
     this.ttlMs = ttlMs;
     this.now = now;
   }
-
-  usage(): { lastHour: number; todayUtc: number; perHour: number; perDay: number } {
-    const now = this.now();
-    const midnight = new Date(now); midnight.setUTCHours(0, 0, 0, 0);
+  private prune(scope = this.scope) {
+    const now = this.now(),
+      cut = Math.min(new Date(now).setUTCHours(0, 0, 0, 0), now - 3600_000);
+    scope.calls = scope.calls.filter((t) => t > cut || t === cut);
+    for (const [key, entry] of scope.cache)
+      if (now - entry.at >= this.ttlMs) scope.cache.delete(key);
+  }
+  usage(): {
+    lastHour: number;
+    todayUtc: number;
+    perHour: number;
+    perDay: number;
+  } {
+    this.prune();
+    const now = this.now(),
+      midnight = new Date(now).setUTCHours(0, 0, 0, 0);
     return {
-      lastHour: this.calls.filter((t) => now - t < 3600_000).length,
-      todayUtc: this.calls.filter((t) => t >= midnight.getTime()).length,
+      lastHour: this.scope.calls.filter((t) => now - t < 3600_000).length,
+      todayUtc: this.scope.calls.filter((t) => t >= midnight).length,
       perHour: FREE_LIMITS.perHour,
       perDay: FREE_LIMITS.perDay,
     };
   }
-
-  hasCached(request: SocialRequest): boolean {
-    const hit = this.cache.get(JSON.stringify(request));
-    return !!hit && this.now() - hit.at < this.ttlMs;
-  }
-
   run(request: SocialRequest, apiKey: string): Promise<SocialResponse> {
-    const key = JSON.stringify(request);
-    const hit = this.cache.get(key);
-    if (hit && this.now() - hit.at < this.ttlMs) {
-      return Promise.resolve({ ...hit.result, cached: true });
-    }
-    const task = this.queue.then(async (): Promise<SocialResponse> => {
-      const usage = this.usage();
-      if (usage.todayUtc >= FREE_LIMITS.perDay) return rateLimitError("200/day", this.hasCached(request), new Date(this.now()));
-      if (usage.lastHour >= FREE_LIMITS.perHour) return rateLimitError("50/hour", this.hasCached(request), new Date(this.now()));
-      const result = await this.provider.run(request, apiKey);
-      if (result.ok) {
-        this.calls.push(this.now());
-        this.cache.set(key, { at: this.now(), result });
-      } else if (!result.ok && result.error.code === "RATE_LIMITED") {
-        // Attach cache availability so the popup can point at shown results.
-        return rateLimitError(
-          (result as SocialRateLimitError).error.limit,
-          this.cache.has(key),
-          new Date(this.now()),
-        );
-      }
-      return result;
-    });
+    const { tool, ...args } = request;
+    const valid = validateSocialRequest(tool, args);
+    if ("ok" in valid) return Promise.resolve(valid);
+    const credential = apiKey.trim();
+    if (credential !== this.scope.key)
+      this.scope = {
+        key: credential,
+        cache: new Map(),
+        calls: [],
+        cooldown: null,
+      };
+    if (!credential)
+      return Promise.resolve(
+        socialError("NO_API_KEY", "No Monid API key configured."),
+      );
+    const scope = this.scope;
+    const key = JSON.stringify([
+      valid.tool,
+      valid.platform,
+      valid.query,
+      valid.limit ?? null,
+    ]);
+    this.prune(scope);
+    const hit = scope.cache.get(key);
+    if (hit) return Promise.resolve({ ...hit.result, cached: true });
+    if (this.queued >= MAX_QUEUE)
+      return Promise.resolve(
+        socialError("BUSY", "Social request queue is full. Retry later."),
+      );
+    this.queued++;
+    const task = this.queue
+      .then(async (): Promise<SocialResponse> => {
+        if (scope !== this.scope)
+          return socialError(
+            "BAD_API_KEY",
+            "Credential changed; submit the request again.",
+          );
+        this.prune(scope);
+        const cached = scope.cache.get(key);
+        if (cached) return { ...cached.result, cached: true };
+        const now = new Date(this.now());
+        if (
+          scope.cooldown?.error.resetAt &&
+          Date.parse(scope.cooldown.error.resetAt) > now.getTime()
+        )
+          return rateLimitError(
+            scope.cooldown.error.limit,
+            false,
+            now,
+            new Date(scope.cooldown.error.resetAt),
+          );
+        const usage = this.usage();
+        if (usage.todayUtc >= FREE_LIMITS.perDay)
+          return rateLimitError("200/day", false, now);
+        if (usage.lastHour >= FREE_LIMITS.perHour) {
+          const oldest = scope.calls.filter(
+            (t) => now.getTime() - t < 3600_000,
+          )[0];
+          return rateLimitError(
+            "50/hour",
+            false,
+            now,
+            new Date(oldest + 3600_000),
+          );
+        }
+        // Count attempts conservatively; a failed transport can still have reached the provider.
+        scope.calls.push(this.now());
+        let result: SocialResponse;
+        try {
+          result = await this.provider.run(valid, credential);
+        } catch {
+          return socialError("PROVIDER_ERROR", "Social provider failed.");
+        }
+        if (scope !== this.scope)
+          return socialError(
+            "BAD_API_KEY",
+            "Credential changed during the request; result discarded.",
+          );
+        if (result.ok) {
+          if (sizeInBytes(JSON.stringify(result)) > MAX_SOCIAL_RESULT_BYTES)
+            return socialError(
+              "LIMIT",
+              "Social output exceeds the safe result size.",
+            );
+          while (scope.cache.size >= MAX_CACHE_ENTRIES)
+            scope.cache.delete(scope.cache.keys().next().value!);
+          scope.cache.set(key, { at: this.now(), result });
+        } else if (result.ok === false && result.error.code === "RATE_LIMITED")
+          scope.cooldown = result;
+        return result;
+      })
+      .finally(() => {
+        this.queued--;
+      });
     this.queue = task.catch(() => undefined);
     return task;
   }
