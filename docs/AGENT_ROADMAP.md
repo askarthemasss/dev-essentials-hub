@@ -41,8 +41,10 @@ the first version.
   used by the MCP server and website.
 - `mcp/catalog.ts`: exact local resource IDs, access mode, reference metadata and
   paginated discovery.
-- `mcp/operations.ts`, `validation.ts`, `json-tools.ts`: local operations, bounded
-  input/output and structured errors. Reuse safe existing helpers when possible.
+- `mcp/operations.ts`, `validation.ts`, `json-tools.ts`: local operation registration,
+  bounded inputs/results and transport adapters over shared logic.
+- `src/lib/jsonTools.ts`, `structuredData.ts`: pure schema inference, validation,
+  structural diff and JSON bounds with focused unit tests; no MCP dependencies.
 - `mcp/server.ts`, `stdio.ts`, `http.ts`: official MCP SDK and local transports.
 - `mcp/prompts.ts`: reusable agent workflows, not model calls.
 

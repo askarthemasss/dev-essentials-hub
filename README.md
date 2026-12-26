@@ -156,12 +156,12 @@ src/
 │   ├── SiteFooter.tsx
 │   └── CommandPalette.tsx
 ├── hooks/                    # SEO, favorites, recents, most-used
-├── lib/                      # pure logic + unit tests
+├── lib/                      # pure logic + unit tests, including JSON schema/diff
 └── pages/                    # home, directory, usage guide, tool page, 404
 mcp/                          # local MCP server
 ├── server.ts                 # SDK protocol handlers
 ├── stdio.ts, http.ts         # local transports
-├── operations.ts, validation.ts, json-tools.ts # bounded execution
+├── operations.ts, validation.ts, json-tools.ts # bounded execution and library adapter
 ├── catalog.ts, prompts.ts    # resource discovery and workflow templates
 └── *.test.ts                 # operation and SDK integration tests
 e2e/                          # Playwright route and interaction tests
