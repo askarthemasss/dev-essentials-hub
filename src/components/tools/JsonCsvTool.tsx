@@ -1,3 +1,4 @@
+import { parseCsvRecords } from "@/lib/csvRecords";
 import { parseSafeJson } from "@/lib/safeJson";
 import { useId, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -25,8 +26,8 @@ const JsonCsvTool = () => {
           return { output: "", error: "JSON input must be a non-empty array of objects." };
         }
         const columns = [...new Set(parsed.flatMap((row) => Object.keys(row)))];
-        if (!columns.length) {
-          return { output: "", error: "JSON input must contain at least one object key." };
+        if (!columns.length || columns.some((column) => !column.trim())) {
+          return { output: "", error: "JSON input must contain at least one nonempty key and no blank column names." };
         }
         if (parsed.some((row) => Object.values(row).some((value) =>
           value !== null && typeof value === "object"))) {
@@ -37,24 +38,14 @@ const JsonCsvTool = () => {
         return { output: Papa.unparse({ fields: columns, data }, { quotes: (value) => value === "", escapeFormulae: safeExport }), error: "" };
       }
 
-      const csv = input.replace(/\r?\n$/, "");
-      const parseOptions = { header: true, skipEmptyLines: false } as const;
-      let parsed = Papa.parse<Record<string, string>>(csv, parseOptions);
-      // Papa cannot auto-detect a delimiter when the CSV has only one
-      // column. Treat it as comma-separated instead of rejecting valid rows.
-      if (parsed.errors.some((error) => error.code === "UndetectableDelimiter")) {
-        parsed = Papa.parse<Record<string, string>>(csv, { ...parseOptions, delimiter: "," });
-      }
-      if (parsed.errors.length > 0) {
-        return { output: "", error: `Invalid CSV: ${parsed.errors[0].message}. Check delimiters and quoted fields.` };
-      }
-      return { output: JSON.stringify(parsed.data, null, 2), error: "" };
+      const { rows } = parseCsvRecords(input);
+      return { output: JSON.stringify(rows, null, 2), error: "" };
     } catch (caught) {
       return {
         output: "",
-        error: `Invalid JSON: ${
+        error: `Invalid ${mode === "toCsv" ? "JSON" : "CSV"}: ${
           caught instanceof Error ? caught.message : "the document could not be parsed"
-        }. Check quotes, commas and brackets.`,
+        }. Check the input and try again.`,
       };
     }
   })();

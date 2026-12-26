@@ -35,3 +35,17 @@ test("CSV export escapes formula-like headers and values by default and offers e
   await page.getByRole("checkbox", {name:"Spreadsheet-safe export"}).check();
   await expect(output).toHaveValue(/'=1\+1/);
 });
+
+test("CSV import rejects duplicate and blank header names without producing renamed keys", async ({page}) => {
+  await openTool(page,"json-csv");
+  await page.getByRole("button",{name:"CSV → JSON"}).click();
+  const input = page.getByLabel("CSV",{exact:true});
+  const output = page.getByLabel("JSON",{exact:true});
+  for (const csv of ["name,name\nAda,Lovelace","name,\nAda,Lovelace","a,a_1,a\n1,2,3"]) {
+    await input.fill(csv);
+    await expect(page.getByRole("alert")).toContainText("unique, nonempty headers");
+    await expect(output).toHaveValue("");
+  }
+  await input.fill('"last,name",email\n"Doe, Ada",""');
+  expect(JSON.parse(await output.inputValue())).toEqual([{"last,name":"Doe, Ada",email:""}]);
+});

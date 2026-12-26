@@ -1,3 +1,4 @@
+import { parseCsvRecords } from "../src/lib/csvRecords.ts";
 import { normalizeYamlNumbers } from "../src/lib/safeYamlNumbers.ts";
 import { createHash } from "node:crypto";
 import { isScalar, parseDocument, stringify, visit } from "yaml";
@@ -55,24 +56,17 @@ function yamlToJson(text: string) {
 }
 
 function csvToJson(text: string) {
-  const csv = text.replace(/\r?\n$/, "");
-  const settings = { header: false, skipEmptyLines: false } as const;
-  let parsed = Papa.parse<string[]>(csv, settings);
-  if (parsed.errors.some((error) => error.code === "UndetectableDelimiter")) {
-    parsed = Papa.parse<string[]>(csv, { ...settings, delimiter: "," });
-  }
-  if (parsed.errors.length) return fail("CSV parse failed.");
-  const [columns, ...rows] = parsed.data;
-  if (!columns?.length || columns.some((column) => column === "") || new Set(columns).size !== columns.length
-    || rows.some((row) => row.length !== columns.length)) return fail("CSV requires unique nonempty headers and rectangular rows.");
+  let parsed: ReturnType<typeof parseCsvRecords>;
+  try { parsed = parseCsvRecords(text); } catch { return fail("CSV requires unique nonempty headers and rectangular rows."); }
+  const { columns, rows } = parsed;
   if (rows.length > 1000 || rows.length * columns.length > 4000) return fail("CSV exceeds supported row/cell limits.", "LIMIT");
-  return { columns, rows: rows.map((row) => Object.fromEntries(columns.map((column, index) => [column, row[index]]))) };
+  return { columns, rows };
 }
 function jsonToCsv(text: string) {
   const data = parseJson(text);
   if (!Array.isArray(data) || data.length === 0 || data.length > 1000 || !data.every(isObject)) return fail("Use a nonempty array of flat objects (maximum 1000 rows).");
   const columns = Array.from(new Set(data.flatMap((row) => Object.keys(row))));
-  if (!columns.length || columns.some((column) => column === "") || columns.length * data.length > 4000) return fail("CSV requires nonempty column names within the 4000-cell limit.", "LIMIT");
+  if (!columns.length || columns.some((column) => !column.trim()) || columns.length * data.length > 4000) return fail("CSV requires nonempty column names within the 4000-cell limit.", "LIMIT");
   const rows = data.map((row) => columns.map((column) => {
     const item = has(row, column) ? row[column] : null;
     if (item !== null && typeof item === "object") return fail("CSV cells must be scalar JSON values.");
