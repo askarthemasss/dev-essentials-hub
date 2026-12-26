@@ -140,7 +140,7 @@ type FetchFn = typeof fetch;
 export class MonidFreeSocialProvider implements SocialProvider {
   readonly name = "monid-free-social";
   private readonly fetchFn: FetchFn;
-  constructor(fetchFn: FetchFn = fetch) { this.fetchFn = fetchFn; }
+  constructor(fetchFn?: FetchFn) { this.fetchFn = fetchFn ?? ((...args) => fetch(...args)); }
 
   async run(request: SocialRequest, apiKey: string): Promise<SocialResponse> {
     const endpoint = endpointFor(request);

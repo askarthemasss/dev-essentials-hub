@@ -37,7 +37,7 @@ const SiteHeader = () => {
 
         <nav
           aria-label="Primary"
-          className="order-3 flex w-full min-w-0 items-center gap-0 overflow-x-auto scrollbar-hide sm:order-none sm:ml-3 sm:w-auto sm:gap-2 sm:overflow-visible"
+          className="order-3 flex w-full min-w-0 flex-wrap items-center gap-0 sm:order-none sm:ml-3 sm:w-auto sm:flex-nowrap sm:gap-2"
         >
           <Link to="/agents" aria-current={agentsActive ? "page" : undefined} className={navLinkClass(agentsActive)}>
             Agents

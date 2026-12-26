@@ -8,13 +8,13 @@ test.describe("social page", () => {
   });
 
   test("shows full details: limits, tools, endpoints, MCP", async ({ page }) => {
-    await expect(page.getByText(/17 free endpoints/)).toBeVisible();
+    await expect(page.getByText(/17 free endpoints/).first()).toBeVisible();
     await expect(page.getByText(/not official Reddit/)).toBeVisible();
     for (const name of ["social_search", "social_comments", "social_transcript", "creator_profile"]) {
       await expect(page.getByRole("heading", { name })).toBeVisible();
     }
     await expect(page.getByText("/free/youtube/transcript")).toBeVisible();
-    await expect(page.getByText("MONID_API_KEY")).toBeVisible();
+    await expect(page.getByText("MONID_API_KEY").first()).toBeVisible();
     await expect(page.getByText(/never bill your wallet/)).toBeVisible();
   });
 
@@ -25,9 +25,23 @@ test.describe("social page", () => {
   });
 
   test("429 opens rate-limit popup with limit, reset countdown and guidance", async ({ page }) => {
-    await page.route("https://api.monid.ai/v1/run", (route) =>
-      route.fulfill({ status: 429, headers: { "retry-after": "120" }, body: "slow down" }),
-    );
+    await page.route("**/v1/run", (route) => {
+      if (route.request().method() === "OPTIONS") {
+        return route.fulfill({
+          status: 204,
+          headers: {
+            "access-control-allow-origin": "*",
+            "access-control-allow-headers": "authorization, content-type",
+            "access-control-allow-methods": "POST",
+          },
+        });
+      }
+      return route.fulfill({
+        status: 429,
+        headers: { "retry-after": "120", "access-control-allow-origin": "*", "access-control-expose-headers": "retry-after" },
+        body: "slow down",
+      });
+    });
     await page.getByLabel("Monid API key").fill("test-key");
     await page.getByLabel("Query / id / handle").fill("angular signals");
     await page.getByRole("button", { name: "Run", exact: true }).click();
