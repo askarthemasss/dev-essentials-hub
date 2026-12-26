@@ -55,6 +55,33 @@ describe("XML formatting", () => {
     );
   });
 
+  it.each([
+    '<p xml:space="preserve">  A <b>B</b> C  </p>',
+    '<p>Hello <b>world</b>!</p>',
+    '<node>  padded  </node>',
+    '<node>\nA\nB\n</node>',
+    '<p><b>A</b> <b>B</b></p>',
+    '<p xml:space="preserve"><a>  </a><b><c/></b></p>',
+    '<p><![CDATA[<x>  ]]><x/></p>',
+    '<p>\u00a0<b>B</b></p>',
+  ])("preserves exact significant content: %s", (source) => {
+    const output = formatXml(source);
+    expect(output).toBe(source);
+    const before = new DOMParser().parseFromString(source, "application/xml");
+    const after = new DOMParser().parseFromString(output, "application/xml");
+    expect(after.documentElement.textContent).toBe(before.documentElement.textContent);
+  });
+
+  it("indents an element-only parent without editing protected children", () => {
+    const p = '<p xml:space="preserve"><a>  </a> <b/></p>';
+    const source = '<root>' + p + '<item title=\'xml:space="preserve"\'><x/></item></root>';
+    expect(formatXml(source)).toBe('<root>\n  ' + p + '\n  <item title=\'xml:space="preserve"\'>\n    <x/>\n  </item>\n</root>');
+  });
+
+  it("does not modify unbalanced markup", () => {
+    expect(formatXml("<root><a></root>")).toBe("<root><a></root>");
+  });
+
   it("returns an empty string for blank input and keeps plain text", () => {
     expect(formatXml("   \n  ")).toBe("");
     expect(formatXml("plain text")).toBe("plain text");
