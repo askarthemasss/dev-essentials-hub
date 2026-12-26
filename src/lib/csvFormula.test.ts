@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import Papa from "papaparse";
-import { CSV_FORMULA_START } from "./csvFormula";
+import { CSV_FORMULA_START, hasSpreadsheetHeaderCollision } from "./csvFormula";
 
 describe("spreadsheet-safe multiline CSV", () => {
   it.each(["=1+1\nrest","\n=2+2","\tvalue","  +1","＝1+1","\uFEFF@abc"])("masks text fields and headers: %s",(value) => {
@@ -11,4 +11,9 @@ describe("spreadsheet-safe multiline CSV", () => {
   it("keeps normal text and numeric negative values unmodified", () => {
     expect(Papa.unparse({fields:["number","plain"],data:[[-42,"  plain text"]]}, {escapeFormulae:CSV_FORMULA_START})).toBe('number,plain\r\n-42,"  plain text"');
   });
+});
+
+it("detects a collision with an already escaped header", () => {
+  expect(hasSpreadsheetHeaderCollision(["=amount","'=amount"])).toBe(true);
+  expect(hasSpreadsheetHeaderCollision(["=amount","total"])).toBe(false);
 });

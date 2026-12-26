@@ -200,3 +200,8 @@ test("spreadsheet escape covers multiline headers and text and whitespace-prefix
   assert.ok(result.text.includes("' \t=2+2\nrest"));
   assert.ok(result.text.includes("'\n@abc"));
 });
+
+test("spreadsheet-safe CSV rejects headers that would collide after escaping", () => {
+  const text = JSON.stringify([{"=amount":1,"'=amount":2}]);
+  assert.equal(callOperation("json_to_csv",{text}).ok,false);
+});

@@ -1,4 +1,4 @@
-import { CSV_FORMULA_START } from "@/lib/csvFormula";
+import { CSV_FORMULA_START, hasSpreadsheetHeaderCollision } from "@/lib/csvFormula";
 import { parseCsvRecords } from "@/lib/csvRecords";
 import { parseSafeJson } from "@/lib/safeJson";
 import { useId, useState } from "react";
@@ -29,6 +29,9 @@ const JsonCsvTool = () => {
         const columns = [...new Set(parsed.flatMap((row) => Object.keys(row)))];
         if (!columns.length || columns.some((column) => !column.trim())) {
           return { output: "", error: "JSON input must contain at least one nonempty key and no blank column names." };
+        }
+        if (safeExport && hasSpreadsheetHeaderCollision(columns)) {
+          return { output: "", error: "Spreadsheet-safe escaping would create duplicate headers. Rename the columns or select raw mode for trusted data." };
         }
         if (parsed.some((row) => Object.values(row).some((value) =>
           value !== null && typeof value === "object"))) {

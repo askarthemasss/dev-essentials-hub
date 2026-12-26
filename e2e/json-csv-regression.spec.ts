@@ -49,3 +49,12 @@ test("CSV import rejects duplicate and blank header names without producing rena
   await input.fill('"last,name",email\n"Doe, Ada",""');
   expect(JSON.parse(await output.inputValue())).toEqual([{"last,name":"Doe, Ada",email:""}]);
 });
+
+test("CSV safe mode rejects escaped-header collisions and raw mode is explicit", async ({page}) => {
+  await openTool(page,"json-csv");
+  await page.getByLabel("JSON",{exact:true}).fill(JSON.stringify([{"=amount":1,"'=amount":2}]));
+  await expect(page.getByRole("alert")).toContainText("duplicate headers");
+  await expect(page.getByLabel("CSV",{exact:true})).toHaveValue("");
+  await page.getByRole("checkbox",{name:"Spreadsheet-safe export"}).uncheck();
+  await expect(page.getByLabel("CSV",{exact:true})).toHaveValue("=amount,'=amount\n1,2");
+});

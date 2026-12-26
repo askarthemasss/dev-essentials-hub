@@ -1,4 +1,4 @@
-import { CSV_FORMULA_START } from "../src/lib/csvFormula.ts";
+import { CSV_FORMULA_START, hasSpreadsheetHeaderCollision } from "../src/lib/csvFormula.ts";
 import { parseCsvRecords } from "../src/lib/csvRecords.ts";
 import { normalizeYamlNumbers } from "../src/lib/safeYamlNumbers.ts";
 import { createHash } from "node:crypto";
@@ -68,6 +68,7 @@ function jsonToCsv(text: string) {
   if (!Array.isArray(data) || data.length === 0 || data.length > 1000 || !data.every(isObject)) return fail("Use a nonempty array of flat objects (maximum 1000 rows).");
   const columns = Array.from(new Set(data.flatMap((row) => Object.keys(row))));
   if (!columns.length || columns.some((column) => !column.trim()) || columns.length * data.length > 4000) return fail("CSV requires nonempty column names within the 4000-cell limit.", "LIMIT");
+  if (hasSpreadsheetHeaderCollision(columns)) return fail("Spreadsheet-safe escaping would create duplicate headers; rename the columns.");
   const rows = data.map((row) => columns.map((column) => {
     const item = has(row, column) ? row[column] : null;
     if (item !== null && typeof item === "object") return fail("CSV cells must be scalar JSON values.");
