@@ -20,7 +20,8 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   webServer: {
-    command: `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort`,
+    command: "npm run social:local",
+    env: { MONID_API_KEY: "" },
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

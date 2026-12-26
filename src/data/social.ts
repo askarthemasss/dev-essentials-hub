@@ -1,6 +1,6 @@
 /** Full catalogue for the /social page. Verified against Monid's Free Social API page, Dec 2026. */
 export interface SocialEndpoint {
-  platform: "Reddit" | "TikTok" | "YouTube" | "Instagram" | "LinkedIn";
+  platform: "Reddit" | "TikTok" | "YouTube";
   endpoint: string;
   capability: string;
   free: boolean;
@@ -10,7 +10,7 @@ export const socialEndpoints: SocialEndpoint[] = [
   { platform: "Reddit", endpoint: "/free/reddit/search", capability: "Search posts by keyword across subreddits, up to 10 per call", free: true },
   { platform: "Reddit", endpoint: "/free/reddit/subreddit-posts", capability: "Latest/top posts from one subreddit, up to 25 per call", free: true },
   { platform: "Reddit", endpoint: "/free/reddit/post", capability: "One post with full text", free: true },
-  { platform: "Reddit", endpoint: "/free/reddit/comments", capability: "Comments on a post, up to 50 per call", free: true },
+  { platform: "Reddit", endpoint: "/free/reddit/comments", capability: "Comments on a post, subject to the inspected provider limit", free: true },
   { platform: "Reddit", endpoint: "/free/reddit/user", capability: "User profile: karma, account age, bio", free: true },
   { platform: "TikTok", endpoint: "/free/tiktok/search", capability: "Search videos by keyword, up to 20 per call", free: true },
   { platform: "TikTok", endpoint: "/free/tiktok/profile", capability: "Creator profile and follower stats", free: true },
@@ -24,8 +24,6 @@ export const socialEndpoints: SocialEndpoint[] = [
   { platform: "YouTube", endpoint: "/free/youtube/comments", capability: "Comments on a video", free: true },
   { platform: "YouTube", endpoint: "/free/youtube/channel", capability: "Channel profile and subscriber stats", free: true },
   { platform: "YouTube", endpoint: "/free/youtube/channel-videos", capability: "Latest videos from one channel", free: true },
-  { platform: "Instagram", endpoint: "/free/instagram/*", capability: "In the Monid catalog; not wired into the four tools yet", free: true },
-  { platform: "LinkedIn", endpoint: "/free/linkedin/*", capability: "In the Monid catalog; not wired into the four tools yet", free: true },
 ];
 
 export interface SocialToolDoc {
