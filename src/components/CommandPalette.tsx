@@ -1,81 +1,30 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Bot, BookOpen, ExternalLink, Globe, Home, LayoutGrid, ShieldCheck, Sparkles } from "lucide-react";
-import { tools } from "@/data/tools";
-import { resources } from "@/data/resources";
-import { skills } from "@/data/skills";
-import { securityTools } from "@/data/security";
-import { dedupeResources, quickOpenResourceValue } from "@/lib/quickOpen";
+import { Bot, ExternalLink, LayoutGrid, ShieldCheck, Sparkles, ArrowRight, Search } from "lucide-react";
+import { searchQuickFind, type FindEntry } from "@/lib/quickFind";
 import { OPEN_COMMAND_PALETTE_EVENT } from "@/lib/commandPalette";
-import {
-  CommandDialog,
-  CommandInput,
-  CommandList,
-  CommandEmpty,
-  CommandGroup,
-  CommandItem,
-} from "@/components/ui/command";
+import { CommandDialog, CommandInput, CommandList, CommandGroup, CommandItem } from "@/components/ui/command";
 
-const pages = [
-  {
-    id: "home",
-    name: "Home",
-    description: "The AIToolbox homepage",
-    to: "/",
-    icon: Home,
-  },
-  {
-    id: "agents",
-    name: "Agent Hub",
-    description: "Connect local MCP and explore agent capabilities",
-    to: "/agents",
-    icon: Bot,
-  },
-  {
-    id: "tools",
-    name: "All tools",
-    description: "Browse the full catalogue",
-    to: "/tools",
-    icon: LayoutGrid,
-  },
-  {
-    id: "resources",
-    name: "Developer resources",
-    description: "Curated external tools by category",
-    to: "/resources",
-    icon: Globe,
-  },
-  {
-    id: "skills",
-    name: "Agent skills",
-    description: "Popular skills from official publishers",
-    to: "/skills",
-    icon: Sparkles,
-  },
-  {
-    id: "security",
-    name: "Security tools",
-    description: "Secure your repo, code and agents",
-    to: "/security",
-    icon: ShieldCheck,
-  },
-  {
-    id: "usage",
-    name: "Usage guide",
-    description: "Shortcuts, privacy and how the tools work",
-    to: "/usage",
-    icon: BookOpen,
-  },
-];
-
-const quickOpenResources = dedupeResources(resources);
+const icons = {
+  "Browser utilities": LayoutGrid,
+  "Local MCP operations": Bot,
+  Resources: ExternalLink,
+  Skills: Sparkles,
+  "Security references": ShieldCheck,
+  Pages: ArrowRight,
+};
 
 const CommandPalette = () => {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState("");
+  const results = useMemo(() => searchQuickFind(query), [query]);
+  const active = results.groups.some((group) => group.entries.some((entry) => entry.id === selected))
+    ? selected : results.groups[0]?.entries[0]?.id ?? "";
   const originRef = useRef<HTMLElement | null>(null);
   const skipReturnFocusRef = useRef(false);
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
 
   const rememberOrigin = useCallback(() => {
     originRef.current =
@@ -83,6 +32,8 @@ const CommandPalette = () => {
   }, []);
 
   const openPalette = useCallback(() => {
+    setQuery("");
+    setSelected("");
     rememberOrigin();
     setOpen(true);
   }, [rememberOrigin]);
@@ -92,10 +43,8 @@ const CommandPalette = () => {
       if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey)) return;
 
       event.preventDefault();
-      setOpen((current) => {
-        if (!current) rememberOrigin();
-        return !current;
-      });
+      if (open) setOpen(false);
+      else openPalette();
     };
 
     const openFromTrigger = () => openPalette();
@@ -107,7 +56,7 @@ const CommandPalette = () => {
       document.removeEventListener("keydown", down);
       window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, openFromTrigger);
     };
-  }, [openPalette, rememberOrigin]);
+  }, [open, openPalette]);
 
   const handleOpenChange = useCallback((nextOpen: boolean) => {
     if (nextOpen) rememberOrigin();
@@ -139,11 +88,18 @@ const CommandPalette = () => {
     (path: string) => {
       // Selecting the current page only closes the palette; focus should return
       // to the trigger. A real path change lets RouteFocus own the focus move.
-      skipReturnFocusRef.current = path !== pathname;
+      const current = pathname + search + hash;
+      const changesRoute = path.split(/[?#]/)[0] !== pathname;
+      skipReturnFocusRef.current = changesRoute;
       setOpen(false);
-      if (path !== pathname) navigate(path);
+      if (path !== current) {
+        navigate(path);
+        if (!changesRoute && path.endsWith("#catalog")) {
+          window.requestAnimationFrame(() => document.getElementById("catalog")?.scrollIntoView({ block: "start" }));
+        }
+      }
     },
-    [navigate, pathname],
+    [navigate, pathname, search, hash],
   );
 
   const handleOpenResource = useCallback((url: string) => {
@@ -151,141 +107,80 @@ const CommandPalette = () => {
     window.open(url, "_blank", "noopener,noreferrer");
   }, []);
 
-  const handleSelect = useCallback(
-    (toolId: string) => {
-      handleNavigate(`/tool/${toolId}`);
-    },
-    [handleNavigate],
-  );
+  function handleSelect(entry: FindEntry) {
+    if ("path" in entry.target) handleNavigate(entry.target.path);
+    else handleOpenResource(entry.target.url);
+  }
 
   return (
     <CommandDialog
       open={open}
       onOpenChange={handleOpenChange}
       onCloseAutoFocus={handleCloseAutoFocus}
+      shouldFilter={false}
+      value={active}
+      onValueChange={setSelected}
     >
       <CommandInput
-        aria-label="Search tools, resources, skills and security tools"
-        placeholder={`Search ${tools.length} tools, ${quickOpenResources.length} resources, ${skills.length} skills and ${securityTools.length} security tools…`}
+        aria-label="Search tools, MCP operations, resources, skills and security references"
+        placeholder="Search tools, MCP, skills and more…"
         autoComplete="off"
         spellCheck={false}
+        maxLength={300}
+        value={query}
+        onValueChange={(value) => { setQuery(value); setSelected(""); }}
       />
-      <CommandList>
-        <CommandEmpty className="px-4 py-8 text-center text-sm text-muted-foreground">
-          No tools, resources, skills or security tools match that search. Try a shorter term.
-        </CommandEmpty>
-        <CommandGroup heading="All tools">
-          {tools.map((tool) => {
-            const Icon = tool.icon;
-            return (
-              <CommandItem
-                key={tool.id}
-                value={`${tool.name} ${tool.description} ${tool.category}`}
-                onSelect={() => handleSelect(tool.id)}
-                className="cursor-pointer gap-2"
-              >
-                <Icon
-                  className="h-4 w-4 shrink-0 text-primary group-data-[selected=true]:text-primary-foreground"
-                  aria-hidden="true"
-                />
-                <span className="min-w-0 flex-1 truncate font-mono text-sm">{tool.name}</span>
-                <span className="hidden shrink-0 text-xs text-muted-foreground group-data-[selected=true]:text-primary-foreground/80 sm:inline">
-                  {tool.category}
-                </span>
-              </CommandItem>
-            );
-          })}
-        </CommandGroup>
-        <CommandGroup heading="Resources">
-          {quickOpenResources.map((resource) => (
-            <CommandItem
-              key={`${resource.name}|${resource.url}`}
-              value={quickOpenResourceValue(resource)}
-              onSelect={() => handleOpenResource(resource.url)}
-              className="cursor-pointer gap-2"
-            >
-              <ExternalLink
-                className="h-4 w-4 shrink-0 text-primary group-data-[selected=true]:text-primary-foreground"
-                aria-hidden="true"
-              />
-              <span className="min-w-0 flex-1 truncate font-mono text-sm">{resource.name}</span>
-              <span className="hidden shrink-0 text-xs text-muted-foreground group-data-[selected=true]:text-primary-foreground/80 sm:inline">
-                {resource.category} · Resource
-              </span>
-            </CommandItem>
-          ))}
-        </CommandGroup>
-        <CommandGroup heading="Skills">
-          {skills.map((skill) => (
-            <CommandItem
-              key={`${skill.name}|${skill.url}`}
-              value={`${skill.name} ${skill.description} ${skill.category} ${skill.publisher} skill agent`}
-              onSelect={() => handleOpenResource(skill.url)}
-              className="cursor-pointer gap-2"
-            >
-              <Sparkles
-                className="h-4 w-4 shrink-0 text-primary group-data-[selected=true]:text-primary-foreground"
-                aria-hidden="true"
-              />
-              <span className="min-w-0 flex-1 truncate font-mono text-sm">{skill.name}</span>
-              <span className="hidden shrink-0 text-xs text-muted-foreground group-data-[selected=true]:text-primary-foreground/80 sm:inline">
-                {skill.category} · Skill
-              </span>
-            </CommandItem>
-          ))}
-        </CommandGroup>
-        <CommandGroup heading="Security">
-          {securityTools.map((tool) => (
-            <CommandItem
-              key={`${tool.name}|${tool.url}`}
-              value={`${tool.name} ${tool.description} ${tool.category} ${tool.publisher} security`}
-              onSelect={() => handleOpenResource(tool.url)}
-              className="cursor-pointer gap-2"
-            >
-              <ShieldCheck
-                className="h-4 w-4 shrink-0 text-primary group-data-[selected=true]:text-primary-foreground"
-                aria-hidden="true"
-              />
-              <span className="min-w-0 flex-1 truncate font-mono text-sm">{tool.name}</span>
-              <span className="hidden shrink-0 text-xs text-muted-foreground group-data-[selected=true]:text-primary-foreground/80 sm:inline">
-                {tool.category} · Security
-              </span>
-            </CommandItem>
-          ))}
-        </CommandGroup>
-        <CommandGroup heading="Pages">
-          {pages.map((page) => {
-            const Icon = page.icon;
-            return (
-              <CommandItem
-                key={page.id}
-                value={`${page.name} ${page.description}`}
-                onSelect={() => handleNavigate(page.to)}
-                className="cursor-pointer gap-2"
-              >
-                <Icon
-                  className="h-4 w-4 shrink-0 text-primary group-data-[selected=true]:text-primary-foreground"
-                  aria-hidden="true"
-                />
-                <span className="min-w-0 flex-1 truncate font-mono text-sm">{page.name}</span>
-                <span className="hidden shrink-0 text-xs text-muted-foreground group-data-[selected=true]:text-primary-foreground/80 sm:inline">
-                  {page.description}
-                </span>
-              </CommandItem>
-            );
-          })}
-        </CommandGroup>
+      <div role="status" className="border-b border-border px-4 py-2 text-xs text-muted-foreground">
+        {query.trim() ? `${results.count} ${results.count === 1 ? "match" : "matches"}` : "Jump to a page or search the entire toolbox"}
+      </div>
+      <CommandList className="max-h-[min(58dvh,480px)] p-2">
+        {results.groups.length === 0 && (
+          <div className="px-4 py-8 text-center">
+            <Search aria-hidden="true" className="mx-auto mb-3 h-5 w-5 text-muted-foreground" />
+            <p className="text-sm font-medium">No matching items</p>
+            <p className="mt-1 text-xs text-muted-foreground">Try a shorter term, tool name or category.</p>
+          </div>
+        )}
+        {results.groups.map((group) => (
+          <CommandGroup key={group.heading} heading={group.heading}>
+            {group.entries.map((entry) => {
+              const Icon = icons[entry.kind];
+              const external = "url" in entry.target;
+              return (
+                <CommandItem
+                  key={entry.id}
+                  value={entry.id}
+                  onSelect={() => handleSelect(entry)}
+                  className="min-h-11 gap-3 py-2"
+                >
+                  <Icon className="h-4 w-4 shrink-0 text-muted-foreground group-data-[selected=true]:text-primary-foreground" aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-mono text-sm">{entry.title}</span>
+                    <span className="block truncate text-xs text-muted-foreground group-data-[selected=true]:text-primary-foreground">
+                      {entry.kind === "Local MCP operations" ? entry.id.slice(4) + " · Local MCP" : entry.description}
+                    </span>
+                  </span>
+                  <span className="max-w-[38%] shrink-0 text-right text-[11px] text-muted-foreground group-data-[selected=true]:text-primary-foreground">
+                    <span className="block truncate">{entry.category}</span>
+                    <span className="block truncate">{entry.kind === "Resources" ? "Resource · External" : entry.kind === "Skills" ? "Skill · External" : entry.kind === "Security references" ? "Security · External" : entry.kind === "Local MCP operations" ? "Local MCP" : entry.kind === "Browser utilities" ? "Browser" : "Page"}</span>
+                  </span>
+                  {external && <span className="sr-only">Opens in a new tab</span>}
+                </CommandItem>
+              );
+            })}
+          </CommandGroup>
+        ))}
       </CommandList>
-      <div className="flex items-center justify-between gap-3 border-t border-border px-3 py-2 text-[11px] text-muted-foreground">
-        <span>{tools.length} tools · {quickOpenResources.length} resources · {skills.length} skills · {securityTools.length} security</span>
-        <span className="sm:hidden">Type to filter, tap to open</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2 text-[11px] text-muted-foreground">
+        <span>Search stays on this device</span>
+        <span className="sm:hidden">Tap to open</span>
         <span className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
           <kbd className="rounded border border-border bg-secondary px-1 font-mono text-foreground">↑</kbd>
           <kbd className="rounded border border-border bg-secondary px-1 font-mono text-foreground">↓</kbd>
           navigate
-          <kbd className="ml-1 rounded border border-border bg-secondary px-1 font-mono text-foreground">↵</kbd>
+          <kbd className="rounded border border-border bg-secondary px-1 font-mono text-foreground">↵</kbd>
           open
-          <kbd className="ml-1 rounded border border-border bg-secondary px-1 font-mono text-foreground">esc</kbd>
+          <kbd className="rounded border border-border bg-secondary px-1 font-mono text-foreground">esc</kbd>
           close
         </span>
       </div>
