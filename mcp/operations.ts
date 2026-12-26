@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { isScalar, parseDocument, stringify, visit } from "yaml";
 import Papa from "papaparse";
 import { agentCapabilities, type CapabilityInput } from "../src/data/agent-capabilities.ts";
-import { encodeBase64, encodeHex } from "../src/lib/encoding.ts";
+import { encodeBase64, encodeHex, decodeUtf8Text } from "../src/lib/encoding.ts";
 import { countGraphemes, countWords } from "../src/lib/textStats.ts";
 import { evaluateJsonPath } from "../src/lib/jsonPath.ts";
 import { jsonToTypeScript } from "../src/lib/jsonToTs.ts";
@@ -28,12 +28,12 @@ function decodeBase64Text(text: string): string {
   if (!/^[A-Za-z0-9+/]*={0,2}$/.test(clean) || clean.length % 4 === 1 || (clean.includes("=") && clean.length % 4 !== 0)) return fail("Invalid Base64.");
   const bytes = Buffer.from(clean,"base64");
   if (bytes.toString("base64").replace(/=+$/,"") !== clean.replace(/=+$/,"")) return fail("Invalid Base64.");
-  return new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+  return decodeUtf8Text(bytes);
 }
 function decodeHexText(text: string): string {
   const clean = text.replace(/\s+/g,"");
   if (!/^[a-f0-9]*$/i.test(clean) || clean.length % 2 !== 0) return fail("Invalid hexadecimal.");
-  return new TextDecoder("utf-8",{fatal:true}).decode(Buffer.from(clean,"hex"));
+  return decodeUtf8Text(Buffer.from(clean,"hex"));
 }
 
 function yamlToJson(text: string) {

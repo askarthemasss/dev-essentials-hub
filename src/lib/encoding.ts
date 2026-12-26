@@ -14,6 +14,13 @@ function binaryToBytes(binary: string): Uint8Array {
   return Uint8Array.from(binary, (character) => character.charCodeAt(0));
 }
 
+/** Decode text without discarding an intentional leading U+FEFF or silently
+ * replacing malformed byte sequences. Text encoders must round-trip UTF-8. */
+export function decodeUtf8Text(bytes: Uint8Array): string {
+  try { return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes); }
+  catch { throw new Error("Decoded bytes are not valid UTF-8 text."); }
+}
+
 export function encodeBase64(text: string): string {
   return btoa(bytesToBinary(new TextEncoder().encode(text)));
 }
@@ -23,7 +30,7 @@ export function decodeBase64(encoded: string): string {
   if (!/^[A-Za-z0-9+/]*={0,2}$/.test(normalized) || normalized.length % 4 === 1) {
     throw new Error("Invalid Base64 input");
   }
-  return new TextDecoder().decode(binaryToBytes(atob(normalized)));
+  return decodeUtf8Text(binaryToBytes(atob(normalized)));
 }
 
 export function encodeBase32(text: string): string {
@@ -58,7 +65,7 @@ export function decodeBase32(encoded: string): string {
   for (let index = 0; index < bytes.length; index += 1) {
     bytes[index] = Number.parseInt(bits.slice(index * 8, index * 8 + 8), 2);
   }
-  return new TextDecoder().decode(bytes);
+  return decodeUtf8Text(bytes);
 }
 
 export function encodeBase58(text: string): string {
@@ -96,7 +103,7 @@ export function decodeBase58(encoded: string): string {
 
   const leadingZeros = normalized.match(/^1*/)?.[0].length ?? 0;
   for (let index = 0; index < leadingZeros; index += 1) bytes.unshift(0);
-  return new TextDecoder().decode(new Uint8Array(bytes));
+  return decodeUtf8Text(new Uint8Array(bytes));
 }
 
 export function encodeHex(text: string): string {
@@ -112,7 +119,7 @@ export function decodeHex(encoded: string): string {
   for (let index = 0; index < bytes.length; index += 1) {
     bytes[index] = Number.parseInt(normalized.slice(index * 2, index * 2 + 2), 16);
   }
-  return new TextDecoder().decode(bytes);
+  return decodeUtf8Text(bytes);
 }
 
 export function encodeBinary(text: string): string {
@@ -126,7 +133,7 @@ export function decodeBinary(encoded: string): string {
   if (groups.some((group) => !/^[01]{8}$/.test(group))) {
     throw new Error("Binary input must contain 8-bit groups");
   }
-  return new TextDecoder().decode(Uint8Array.from(groups, (group) => Number.parseInt(group, 2)));
+  return decodeUtf8Text(Uint8Array.from(groups, (group) => Number.parseInt(group, 2)));
 }
 
 function unicodeEscape(codePoint: number): string {

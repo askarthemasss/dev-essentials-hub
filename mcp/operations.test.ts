@@ -149,3 +149,11 @@ test("rejects unsupported numeric precision before conversion, comparison or sch
   assert.deepEqual(success("yaml_to_json",{text:"a: .5\nb: 0x123"}),{data:{a:0.5,b:291},text:'{\n  "a": 0.5,\n  "b": 291\n}'});
   assert.equal((success("json_validate",{text}) as {valid:boolean}).valid,false);
 });
+
+test("UTF-8 MCP encoding and decoding preserve intentional leading BOM", () => {
+  for (const [encode, decode] of [["base64_encode","base64_decode"],["hex_encode","hex_decode"]]) {
+    const original = "\uFEFFhello😀";
+    const {text} = success(encode,{text:original}) as {text:string};
+    assert.deepEqual(success(decode,{text}),{text:original});
+  }
+});

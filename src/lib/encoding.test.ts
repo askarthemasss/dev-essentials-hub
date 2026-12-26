@@ -130,3 +130,19 @@ describe("slugify", () => {
     expect(slugify("---")).toBe("");
   });
 });
+
+describe("lossless UTF-8 text decoding", () => {
+  it("round-trips an intentional leading BOM in every text encoding", () => {
+    const input = "\uFEFFhello😀";
+    for (const [encode, decode] of [[encodeBase64,decodeBase64],[encodeBase32,decodeBase32],[encodeBase58,decodeBase58],[encodeHex,decodeHex],[encodeBinary,decodeBinary]]) {
+      expect(decode(encode(input))).toBe(input);
+    }
+  });
+  it("rejects malformed UTF-8 rather than returning replacement characters", () => {
+    expect(() => decodeBase64("/w==")).toThrow(/UTF-8/);
+    expect(() => decodeBase32("74======")).toThrow(/UTF-8/);
+    expect(() => decodeBase58("5Q")).toThrow(/UTF-8/);
+    expect(() => decodeHex("ff")).toThrow(/UTF-8/);
+    expect(() => decodeBinary("11111111")).toThrow(/UTF-8/);
+  });
+});
