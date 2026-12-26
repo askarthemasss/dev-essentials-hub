@@ -78,6 +78,10 @@ Real browser screenshots of the Agent Hub and browser workbench (catalog counts 
 
 The public web app is static: React, local storage and browser APIs. The optional MCP runtime is a separate local process; there is no hosted database or public execution endpoint.
 
+### Quick Find
+
+Press `Ctrl+K` / `⌘K` or tap Quick open to search across browser tools, local MCP operations, resources, skills, security references and pages. Names, IDs, categories, descriptions and common aliases are ranked locally. A top match appears first, followed by grouped results and related suggestions when a catalog relationship or specific topic supports them. Use ↑/↓ and Enter or tap a result; Escape returns focus to the trigger. MCP results open their filtered Agent Hub documentation rather than running an operation; external references open in a new tab. No search query is sent to a server.
+
 ## Quick start
 
 Requirements: **Node.js 22.12+** (Node 22 LTS, pinned in `.nvmrc`) and npm.
