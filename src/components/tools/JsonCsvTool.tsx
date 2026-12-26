@@ -1,5 +1,6 @@
 import { parseSafeJson } from "@/lib/safeJson";
-import { useState } from "react";
+import { useId, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 import Papa from "papaparse";
 import DualPane from "./DualPane";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 const JsonCsvTool = () => {
   const [input, setInput] = useState("");
   const [mode, setMode] = useState<"toCsv" | "toJson">("toCsv");
+  const safeExportId = useId();
+  const [safeExport, setSafeExport] = useState(true);
 
   const { output, error } = (() => {
     if (!input.trim()) return { output: "", error: "" };
@@ -31,7 +34,7 @@ const JsonCsvTool = () => {
         }
         const data = parsed.map((row) => columns.map((key) =>
           Object.prototype.hasOwnProperty.call(row, key) && row[key] != null ? String(row[key]) : ""));
-        return { output: Papa.unparse({ fields: columns, data }, { quotes: (value) => value === "" }), error: "" };
+        return { output: Papa.unparse({ fields: columns, data }, { quotes: (value) => value === "", escapeFormulae: safeExport }), error: "" };
       }
 
       const csv = input.replace(/\r?\n$/, "");
@@ -83,6 +86,17 @@ const JsonCsvTool = () => {
         </>
       }
     />
+    {mode === "toCsv" && (
+      <div className="space-y-1">
+        <label htmlFor={safeExportId} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-foreground">
+          <Checkbox id={safeExportId} checked={safeExport} onCheckedChange={(checked) => setSafeExport(checked === true)} />
+          Spreadsheet-safe export
+        </label>
+        <p className="text-xs text-muted-foreground" aria-live="polite">{safeExport
+          ? "Formula-like headers and cells are prefixed with an apostrophe. This changes those strings on round-trip."
+          : "Raw CSV preserves text exactly but spreadsheet applications may run formula-like cells. Only use raw mode for trusted data."}</p>
+      </div>
+    )}
     <p className="text-xs text-muted-foreground">CSV contains text cells only. All object keys are converted in first-seen order; missing keys, null and empty values become blank cells. Numbers and booleans are returned as strings when converting back to JSON.</p>
     </div>
   );
