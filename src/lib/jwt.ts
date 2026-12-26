@@ -1,3 +1,4 @@
+import { parseSafeJson } from "./safeJson";
 export type JwtAlgorithm = "HS256" | "HS384" | "HS512";
 
 const HASH_BY_ALGORITHM: Record<JwtAlgorithm, "SHA-256" | "SHA-384" | "SHA-512"> = {
@@ -11,7 +12,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function parseJsonObject(text: string, label: string): Record<string, unknown> {
-  const parsed: unknown = JSON.parse(text);
+  const parsed: unknown = parseSafeJson(text);
   if (!isRecord(parsed)) throw new Error(`${label} must be a JSON object`);
   return parsed;
 }

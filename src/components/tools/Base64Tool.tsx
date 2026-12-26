@@ -16,7 +16,7 @@ const Base64Tool = () => {
       setError("");
     } catch {
       setOutput("");
-      setError("Invalid Base64. Check for characters outside A–Z, a–z, 0–9, +, / and =.");
+      setError("Invalid Base64. Check for characters outside A–Z, a–z, 0–9, +, / and =. Encoded bytes must represent valid UTF-8 text.");
     }
   };
 

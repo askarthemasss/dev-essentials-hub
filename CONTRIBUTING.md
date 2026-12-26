@@ -77,9 +77,11 @@ Run the full suite before opening a pull request:
 ```sh
 npm run design:lint
 npm run typecheck
+npm run typecheck:mcp
 npm run typecheck:e2e
 npm run lint
 npm test
+npm run test:mcp
 npm run test:e2e
 ```
 

@@ -16,7 +16,7 @@ const Base32Tool = () => {
       setError("");
     } catch {
       setOutput("");
-      setError("Invalid Base32. Use A–Z and 2–7 only, with correct padding.");
+      setError("Invalid Base32. Use A–Z and 2–7 only, with correct padding. Encoded bytes must represent valid UTF-8 text.");
     }
   };
 

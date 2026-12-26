@@ -1,8 +1,11 @@
+import { CSV_FORMULA_START, hasSpreadsheetHeaderCollision } from "../src/lib/csvFormula.ts";
+import { parseCsvRecords } from "../src/lib/csvRecords.ts";
+import { normalizeYamlNumbers } from "../src/lib/safeYamlNumbers.ts";
 import { createHash } from "node:crypto";
 import { isScalar, parseDocument, stringify, visit } from "yaml";
 import Papa from "papaparse";
 import { agentCapabilities, type CapabilityInput } from "../src/data/agent-capabilities.ts";
-import { encodeBase64, encodeHex } from "../src/lib/encoding.ts";
+import { encodeBase64, encodeHex, decodeUtf8Text } from "../src/lib/encoding.ts";
 import { countGraphemes, countWords } from "../src/lib/textStats.ts";
 import { evaluateJsonPath } from "../src/lib/jsonPath.ts";
 import { jsonToTypeScript } from "../src/lib/jsonToTs.ts";
@@ -26,16 +29,16 @@ function decodeBase64Text(text: string): string {
   if (!/^[A-Za-z0-9+/]*={0,2}$/.test(clean) || clean.length % 4 === 1 || (clean.includes("=") && clean.length % 4 !== 0)) return fail("Invalid Base64.");
   const bytes = Buffer.from(clean,"base64");
   if (bytes.toString("base64").replace(/=+$/,"") !== clean.replace(/=+$/,"")) return fail("Invalid Base64.");
-  return new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+  return decodeUtf8Text(bytes);
 }
 function decodeHexText(text: string): string {
   const clean = text.replace(/\s+/g,"");
   if (!/^[a-f0-9]*$/i.test(clean) || clean.length % 2 !== 0) return fail("Invalid hexadecimal.");
-  return new TextDecoder("utf-8",{fatal:true}).decode(Buffer.from(clean,"hex"));
+  return decodeUtf8Text(Buffer.from(clean,"hex"));
 }
 
 function yamlToJson(text: string) {
-  const document = parseDocument(text, { uniqueKeys: true, strict: true });
+  const document = parseDocument(text, { uniqueKeys: true, strict: true, intAsBigInt: true });
   if (document.errors.length || document.warnings.length) return fail("YAML syntax, tag or key validation failed.");
   visit(document, {
     Alias() { return fail("YAML aliases are not allowed."); },
@@ -44,6 +47,7 @@ function yamlToJson(text: string) {
       if ("tag" in node && node.tag) return fail("Explicit YAML tags are not allowed.");
     },
   });
+  normalizeYamlNumbers(document);
   let data: unknown;
   try { data = document.toJS({ maxAliasCount: 0 }); } catch { return fail("YAML aliases or unsupported structures are not allowed."); }
   // YAML permits non-string keys, aliases and special values; only retain
@@ -53,51 +57,67 @@ function yamlToJson(text: string) {
 }
 
 function csvToJson(text: string) {
-  const csv = text.replace(/\r?\n$/, "");
-  const settings = { header: false, skipEmptyLines: false } as const;
-  let parsed = Papa.parse<string[]>(csv, settings);
-  if (parsed.errors.some((error) => error.code === "UndetectableDelimiter")) {
-    parsed = Papa.parse<string[]>(csv, { ...settings, delimiter: "," });
-  }
-  if (parsed.errors.length) return fail("CSV parse failed.");
-  const [columns, ...rows] = parsed.data;
-  if (!columns?.length || columns.some((column) => column === "") || new Set(columns).size !== columns.length
-    || rows.some((row) => row.length !== columns.length)) return fail("CSV requires unique nonempty headers and rectangular rows.");
+  let parsed: ReturnType<typeof parseCsvRecords>;
+  try { parsed = parseCsvRecords(text); } catch { return fail("CSV requires unique nonempty headers and rectangular rows."); }
+  const { columns, rows } = parsed;
   if (rows.length > 1000 || rows.length * columns.length > 4000) return fail("CSV exceeds supported row/cell limits.", "LIMIT");
-  return { columns, rows: rows.map((row) => Object.fromEntries(columns.map((column, index) => [column, row[index]]))) };
+  return { columns, rows };
 }
 function jsonToCsv(text: string) {
   const data = parseJson(text);
   if (!Array.isArray(data) || data.length === 0 || data.length > 1000 || !data.every(isObject)) return fail("Use a nonempty array of flat objects (maximum 1000 rows).");
   const columns = Array.from(new Set(data.flatMap((row) => Object.keys(row))));
-  if (!columns.length || columns.some((column) => column === "") || columns.length * data.length > 4000) return fail("CSV requires nonempty column names within the 4000-cell limit.", "LIMIT");
+  if (!columns.length || columns.some((column) => !column.trim()) || columns.length * data.length > 4000) return fail("CSV requires nonempty column names within the 4000-cell limit.", "LIMIT");
+  if (hasSpreadsheetHeaderCollision(columns)) return fail("Spreadsheet-safe escaping would create duplicate headers; rename the columns.");
   const rows = data.map((row) => columns.map((column) => {
     const item = has(row, column) ? row[column] : null;
     if (item !== null && typeof item === "object") return fail("CSV cells must be scalar JSON values.");
-    return item === null ? "" : String(item);
+    return item === null ? "" : item as string | number | boolean;
   }));
   // Quote fields and escape spreadsheet formulas defensively. Announce this
-  // difference from raw browser conversion so callers know data changed.
-  return { columns, text: Papa.unparse({ fields: columns, data: rows }, { newline: "\r\n", quotes: true, escapeFormulae: true }),
+  // behavior so callers know text fields may change; numeric values are not formulas.
+  return { columns, text: Papa.unparse({ fields: columns, data: rows }, { newline: "\r\n", quotes: true, escapeFormulae: CSV_FORMULA_START }),
     note: "CSV fields that could be interpreted as spreadsheet formulas are prefixed with an apostrophe." };
 }
 
 type SecretFinding = { start: number; end: number; kind: string };
 function findLikelySecrets(text: string): SecretFinding[] {
   const findings: SecretFinding[] = [];
+  const add = (kind: string, start: number, end: number) => {
+    if (end <= start || /^(?:<[^>]{1,64}>|\[REDACTED\])$/.test(text.slice(start, end))) return;
+    findings.push({ kind, start, end });
+  };
+  // Recognize both assignment and common quoted configuration keys. Find
+  // value boundaries explicitly instead of truncating at a regex length cap.
+  const assignment = /(?:"(?:api[_-]?key|secret|token|password|authorization)"|'(?:api[_-]?key|secret|token|password|authorization)'|\b(?:api[_-]?key|secret|token|password|authorization)\b)\s*[:=]\s*/gi;
+  for (const match of text.matchAll(assignment)) {
+    let start = match.index! + match[0].length;
+    const quote = text[start];
+    if (quote === '"' || quote === "'") {
+      start++;
+      let end = start;
+      while (end < text.length && text[end] !== quote) {
+        if (text[end] === "\\") end = Math.min(end + 2, text.length);
+        else end++;
+      }
+      // If a quote is unfinished, mask the whole remainder rather than leak
+      // a suffix of a credential that was recognized.
+      add("credential_assignment", start, end);
+    } else {
+      const remainder = text.slice(start);
+      const bearer = /^Bearer[ \t]+/i.exec(remainder);
+      if (bearer) start += bearer[0].length;
+      const token = /^[^\s,;]+/.exec(text.slice(start));
+      if (token) add("credential_assignment", start, start + token[0].length);
+    }
+  }
   // Fixed, bounded patterns; no caller-provided regular expressions.
   for (const [kind, regex] of [
-    ["credential_assignment", /\b(?:api[_-]?key|secret|token|password|authorization)\s{0,5}[:=]\s{0,5}(?:Bearer\s{1,5})?("[^"\r\n]{1,1024}"|'[^'\r\n]{1,1024}'|[^\s,;]{1,1024})/gi],
     ["private_key_marker", /-----BEGIN (?:[A-Z ]{0,48})PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z ]{0,48})PRIVATE KEY-----/g],
     ["api_key_pattern", /\b(?:sk-(?:proj-)?[A-Za-z0-9_-]{16,256}|(?:AKIA|ASIA)[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9_]{20,256}|AIza[A-Za-z0-9_-]{35})\b/g],
     ["jwt_pattern", /\beyJ[A-Za-z0-9_-]{8,2048}\.[A-Za-z0-9_-]{8,2048}\.[A-Za-z0-9_-]{8,2048}\b/g],
   ] as const) {
-    for (const match of text.matchAll(regex)) {
-      const sensitive = kind === "credential_assignment" ? match[1] : match[0];
-      if (/^["']?<[^>]{1,64}>["']?$/.test(sensitive)) continue;
-      const start = match.index! + match[0].length - sensitive.length;
-      findings.push({ kind, start, end: start + sensitive.length });
-    }
+    for (const match of text.matchAll(regex)) add(kind, match.index!, match.index! + match[0].length);
   }
   return findings.sort((a,b) => a.start - b.start || b.end - a.end);
 }
@@ -129,7 +149,8 @@ function chunkText(text: string, size: number, overlap: number) {
   if (overlap >= size) return fail("overlap must be smaller than size.");
   const points = Array.from(text);
   const step = size - overlap;
-  if (Math.ceil(points.length / step) > 200) return fail("Chunk parameters would produce too many chunks (maximum 200).", "LIMIT");
+  const chunkCount = points.length === 0 ? 0 : 1 + Math.ceil(Math.max(0, points.length - size) / step);
+  if (chunkCount > 200) return fail("Chunk parameters would produce too many chunks (maximum 200).", "LIMIT");
   const chunks = [];
   for (let start = 0; start < points.length; start += step) {
     const end = Math.min(start + size, points.length);
@@ -166,8 +187,17 @@ function timestamp(valueText: string, unit: string) {
     if (!maxDay || day < 1 || day > maxDay || hour > 23 || minute > 59 || second > 59) return fail("Invalid date or time fields.");
     millis = Date.parse(valueText);
   } else {
-    if (!/^-?\d+(?:\.\d{1,3})?$/.test(valueText)) return fail("Provide a numeric Unix timestamp.");
-    millis = Number(valueText) * (unit === "seconds" ? 1000 : 1);
+    const parts = /^(-?)(\d+)(?:\.(\d{1,3}))?$/.exec(valueText);
+    if (!parts) return fail("Provide a numeric Unix timestamp.");
+    const [, sign, whole, fraction = ""] = parts;
+    if (unit === "milliseconds" && /[1-9]/.test(fraction)) return fail("Milliseconds must be whole numbers.");
+    // Parse decimal seconds exactly before converting to a bounded JS number.
+    // Multiplication of binary floats (e.g. 1.001 * 1000) can reject valid input.
+    const magnitude = unit === "seconds"
+      ? BigInt(whole) * 1000n + BigInt(fraction.padEnd(3,"0"))
+      : BigInt(whole);
+    if (magnitude > 8_640_000_000_000_000n) return fail("Timestamp is out of supported range.");
+    millis = Number(sign === "-" ? -magnitude : magnitude);
   }
   if (!Number.isSafeInteger(millis) || Math.abs(millis) > 8.64e15) return fail("Timestamp is out of supported range.");
   return { iso: new Date(millis).toISOString(), milliseconds: millis, seconds: millis / 1000 };
@@ -177,7 +207,7 @@ const operations: Record<string, Handler> = {
   json_format: (a) => value(JSON.stringify(parseJson(s(a,"text")), null, typeof a.indent === "number" ? a.indent : 2)),
   json_validate: (a) => {
     try { const data = parseJson(s(a,"text")); return { valid: true, type: jsonType(data), nodes: boundJson(data) }; }
-    catch (error) { if (error instanceof ToolFailure && error.code === "INVALID_INPUT") return { valid: false, error: "Invalid JSON syntax or unsupported non-finite value." }; throw error; }
+    catch (error) { if (error instanceof ToolFailure && error.code === "INVALID_INPUT") return { valid: false, error: "Invalid JSON syntax or unsupported numeric precision/range." }; throw error; }
   },
   json_path: (a) => { const data = evaluateJsonPath(parseJson(s(a,"text")), s(a,"path")); return data === undefined ? { found: false } : { found: true, value: data }; },
   json_structural_diff: (a) => structuralDiff(parseJson(s(a,"before")),parseJson(s(a,"after"))),

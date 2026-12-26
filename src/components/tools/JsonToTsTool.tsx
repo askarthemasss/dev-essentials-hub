@@ -1,3 +1,4 @@
+import { parseSafeJson } from "@/lib/safeJson";
 import { useId, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ const JsonToTsTool = () => {
 
   const convert = () => {
     try {
-      setOutput(jsonToTypeScript(JSON.parse(input)));
+      setOutput(jsonToTypeScript(parseSafeJson(input)));
       setError("");
     } catch (caught) {
       setOutput("");

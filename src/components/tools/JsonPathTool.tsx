@@ -1,3 +1,4 @@
+import { parseSafeJson } from "@/lib/safeJson";
 import { useId, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -16,7 +17,7 @@ const JsonPathTool = () => {
   let error = "";
 
   try {
-    output = formatJsonPathResult(evaluateJsonPath(JSON.parse(json), path));
+    output = formatJsonPathResult(evaluateJsonPath(parseSafeJson(json), path));
   } catch (caught) {
     error = `Invalid JSON or path: ${
       caught instanceof Error ? caught.message : "the expression could not be evaluated"

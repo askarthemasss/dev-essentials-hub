@@ -15,7 +15,7 @@ const Base58Tool = () => {
     try {
       output = mode === "encode" ? encodeBase58(input) : decodeBase58(input);
     } catch {
-      error = "Invalid Base58 character. Use the Bitcoin Base58 alphabet: 1–9, A–H, J–N, P–Z, a–k, m–z.";
+      error = "Invalid Base58 character. Use the Bitcoin Base58 alphabet: 1–9, A–H, J–N, P–Z, a–k, m–z. Encoded bytes must represent valid UTF-8 text.";
     }
   }
 

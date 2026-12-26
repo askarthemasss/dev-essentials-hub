@@ -16,7 +16,7 @@ const HexEncodeTool = () => {
       setError("");
     } catch {
       setOutput("");
-      setError("Invalid hexadecimal input. Use pairs of 0–9 or a–f, for example 68 69.");
+      setError("Invalid hexadecimal input. Use pairs of 0–9 or a–f, for example 68 69. Encoded bytes must represent valid UTF-8 text.");
     }
   };
 

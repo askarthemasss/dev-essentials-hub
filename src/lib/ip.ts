@@ -49,8 +49,9 @@ export function parseIPv6(input: string): bigint | null {
   if (!address.includes(":")) return null;
 
   if (address.startsWith("[") && address.endsWith("]")) address = address.slice(1, -1);
-  const zoneIndex = address.indexOf("%");
-  if (zoneIndex !== -1) address = address.slice(0, zoneIndex);
+  // This tool handles bare addresses, not interface-scoped socket addresses.
+  // Never silently remove a scope identifier, including in CIDR calculations.
+  if (address.includes("%")) return null;
 
   // Rewrite an embedded IPv4 tail (e.g. ::ffff:192.168.1.1) as two hex groups.
   const lastColon = address.lastIndexOf(":");

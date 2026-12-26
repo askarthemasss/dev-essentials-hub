@@ -1,8 +1,17 @@
+import { parseSafeJson } from "@/lib/safeJson";
 import { useState } from "react";
-import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
+import { parseDocument, stringify as stringifyYaml } from "yaml";
+import { normalizeYamlNumbers } from "@/lib/safeYamlNumbers";
 import DualPane from "./DualPane";
 import { Button } from "@/components/ui/button";
 import { isConversionResult } from "@/lib/conversion";
+
+function parseYaml(text: string): unknown {
+  const document = parseDocument(text, { intAsBigInt: true });
+  if (document.errors.length) throw document.errors[0];
+  normalizeYamlNumbers(document);
+  return document.toJS();
+}
 
 const JsonYamlTool = () => {
   const [input, setInput] = useState("");
@@ -20,7 +29,7 @@ const JsonYamlTool = () => {
     try {
       setOutput(
         nextMode === "toYaml"
-          ? stringifyYaml(JSON.parse(text), { indent: 2, lineWidth: 0 })
+          ? stringifyYaml(parseSafeJson(text), { indent: 2, lineWidth: 0 })
           : JSON.stringify(parseYaml(text), null, 2),
       );
       setError("");

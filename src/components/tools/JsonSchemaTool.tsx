@@ -1,3 +1,4 @@
+import { parseSafeJson } from "@/lib/safeJson";
 import { useId, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -55,7 +56,7 @@ const JsonSchemaTool = () => {
 
   const generate = () => {
     try {
-      const parsed = JSON.parse(input);
+      const parsed = parseSafeJson(input);
       const schema = { $schema: "https://json-schema.org/draft/2020-12/schema", ...jsonToSchema(parsed) };
       setOutput(JSON.stringify(schema, null, 2));
       setError("");

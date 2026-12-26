@@ -51,7 +51,7 @@ test("reject unknown names, argument shape and oversized, deep, non-finite input
     callOperation("json_format",{text:"1e999"}),
     callOperation("hash_text",{text:"",algorithm:"md5"}),
   ]) assert.equal(result.ok,false);
-  assert.deepEqual(success("json_validate",{text:"{"}),{valid:false,error:"Invalid JSON syntax or unsupported non-finite value."});
+  assert.deepEqual(success("json_validate",{text:"{"}),{valid:false,error:"Invalid JSON syntax or unsupported numeric precision/range."});
   const sensitive = "SECRET-FIXTURE-MUST-NOT-APPEAR";
   assert.ok(!JSON.stringify(callOperation("json_format",{text:sensitive})).includes(sensitive));
 });
@@ -118,4 +118,90 @@ test("URL and timestamp operations do not contact network or expose credential/q
   assert.equal(callOperation("timestamp_convert",{value:"2025-02-30T00:00:00Z",unit:"iso"}).ok,false);
   assert.equal(callOperation("timestamp_convert",{value:"2025-01-01T00:00:00",unit:"iso"}).ok,false);
   assert.equal((success("timestamp_convert",{value:"2024-02-29T00:00:00Z",unit:"iso"}) as {iso:string}).iso,"2024-02-29T00:00:00.000Z");
+});
+
+test("redaction handles quoted configuration keys, escaped quotes and complete long values", () => {
+  const text = JSON.stringify({password: 'synthetic"value with tail',api_key:"x".repeat(1030),authorization:"Bearer fake-value"});
+  const scan = success("secret_scan",{text}) as {count:number};
+  assert.equal(scan.count,3);
+  assert.ok(!JSON.stringify(scan).includes("synthetic"));
+  const masked = success("secret_redact",{text}) as {text:string;redacted:number};
+  assert.deepEqual(JSON.parse(masked.text),{password:"[REDACTED]",api_key:"[REDACTED]",authorization:"[REDACTED]"});
+  assert.equal(masked.redacted,3);
+  const unquoted = success("secret_redact",{text:"password="+"x".repeat(1030)}) as {text:string};
+  assert.equal(unquoted.text,"password=[REDACTED]");
+  const unfinished = success("secret_redact",{text:'password="synthetic unfinished'}) as {text:string};
+  assert.equal(unfinished.text,'password="[REDACTED]');
+  assert.equal((success("secret_scan",{text:"API_KEY=<placeholder>"}) as {count:number}).count,0);
+});
+
+test("rejects unsupported numeric precision before conversion, comparison or schema validation", () => {
+  const text = '{"id":9007199254740993}';
+  for (const name of ["json_format","json_to_yaml","schema_infer","json_to_typescript"]) {
+    assert.equal(callOperation(name,{text}).ok,false,name);
+  }
+  assert.equal(callOperation("json_structural_diff",{before:'{"id":9007199254740992}',after:text}).ok,false);
+  assert.equal(callOperation("schema_validate",{text:"9007199254740993",schema:'{"const":9007199254740992}'}).ok,false);
+  assert.equal(callOperation("schema_validate",{text:"1",schema:'{"const":9007199254740993}'}).ok,false);
+  assert.equal(callOperation("yaml_to_json",{text:"id: 9007199254740993"}).ok,false);
+  assert.equal(callOperation("yaml_to_json",{text:"id: 0.123456789012345678"}).ok,false);
+  assert.equal(callOperation("json_to_csv",{text:'['+text+']'}).ok,false);
+  assert.deepEqual(success("yaml_to_json",{text:"a: .5\nb: 0x123"}),{data:{a:0.5,b:291},text:'{\n  "a": 0.5,\n  "b": 291\n}'});
+  assert.equal((success("json_validate",{text}) as {valid:boolean}).valid,false);
+});
+
+test("UTF-8 MCP encoding and decoding preserve intentional leading BOM", () => {
+  for (const [encode, decode] of [["base64_encode","base64_decode"],["hex_encode","hex_decode"]]) {
+    const original = "\uFEFFhello😀";
+    const {text} = success(encode,{text:original}) as {text:string};
+    assert.deepEqual(success(decode,{text}),{text:original});
+  }
+});
+
+test("IP and CIDR operations reject all scope suffixes rather than stripping them", () => {
+  for (const value of ["fe80::1%","fe80::1%eth0","fe80::1%eth0%eth1"]) {
+    assert.deepEqual(success("ip_parse",{value}),{valid:false});
+    assert.equal(callOperation("cidr_inspect",{value:value+"/64"}).ok,false);
+  }
+  assert.equal((success("ip_parse",{value:"fe80::1"}) as {valid:boolean}).valid,true);
+});
+
+test("timestamps convert signed decimal seconds exactly to integer milliseconds", () => {
+  for (const [value, milliseconds] of [["1.001",1001],["1.003",1003],["1.005",1005],["-1.001",-1001],["-0.001",-1],["8.001",8001],["8640000000000",8640000000000000]] as const) {
+    const result = success("timestamp_convert",{value,unit:"seconds"}) as {milliseconds:number;iso:string};
+    assert.equal(result.milliseconds,milliseconds);
+    assert.equal(result.iso,new Date(milliseconds).toISOString());
+  }
+  for (const [value,unit] of [["1.0001","seconds"],["1.001","milliseconds"],["8640000000000.001","seconds"],["-8640000000000001","milliseconds"]]) {
+    assert.equal(callOperation("timestamp_convert",{value,unit}).ok,false);
+  }
+  assert.equal((success("timestamp_convert",{value:"1001.000",unit:"milliseconds"}) as {milliseconds:number}).milliseconds,1001);
+});
+
+test("chunk count preflight accepts the exact 200-chunk boundary", () => {
+  const args = {size:250,overlap:100};
+  const exactly = success("chunk_text",{...args,text:"a".repeat(30100)}) as {chunks:Array<{start:number;end:number}>};
+  assert.equal(exactly.chunks.length,200);
+  assert.equal(exactly.chunks.at(-1)?.end,30100);
+  assert.equal(callOperation("chunk_text",{...args,text:"a".repeat(30101)}).ok,false);
+  assert.equal((success("chunk_text",{...args,text:""}) as {chunks:unknown[]}).chunks.length,0);
+  assert.equal((success("chunk_text",{...args,text:"🌍".repeat(250)}) as {chunks:unknown[]}).chunks.length,1);
+});
+
+test("spreadsheet escaping does not change genuine numeric negative values", () => {
+  const result = success("json_to_csv",{text:'[{"numeric":-42,"text":"-42","flag":true}]'}) as {text:string};
+  assert.equal(result.text,'"numeric","text","flag"\r\n"-42","\'-42","true"');
+});
+
+test("spreadsheet escape covers multiline headers and text and whitespace-prefixed formulas", () => {
+  const sample = JSON.stringify([{"=1+1\nrest":" \t=2+2\nrest",name:"\n@abc"}]);
+  const result = success("json_to_csv",{text:sample}) as {text:string};
+  assert.ok(result.text.includes("'=1+1\nrest"));
+  assert.ok(result.text.includes("' \t=2+2\nrest"));
+  assert.ok(result.text.includes("'\n@abc"));
+});
+
+test("spreadsheet-safe CSV rejects headers that would collide after escaping", () => {
+  const text = JSON.stringify([{"=amount":1,"'=amount":2}]);
+  assert.equal(callOperation("json_to_csv",{text}).ok,false);
 });
