@@ -1,48 +1,10 @@
 import { parseSafeJson } from "@/lib/safeJson";
+import { inferSchema } from "@/lib/jsonTools";
+import { ToolFailure } from "@/lib/structuredData";
 import { useId, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import CopyButton from "@/components/CopyButton";
-
-interface JsonSchema {
-  type?: string;
-  items?: JsonSchema;
-  properties?: Record<string, JsonSchema>;
-  required?: string[];
-  [key: string]: unknown;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function jsonToSchema(value: unknown): JsonSchema {
-  if (value === null) return { type: "null" };
-  if (Array.isArray(value)) {
-    if (value.length === 0) return { type: "array", items: {} };
-    return { type: "array", items: jsonToSchema(value[0]) };
-  }
-  switch (typeof value) {
-    case "string":
-      return { type: "string" };
-    case "number":
-      return Number.isInteger(value) ? { type: "integer" } : { type: "number" };
-    case "boolean":
-      return { type: "boolean" };
-    case "object": {
-      if (!isRecord(value)) return {};
-      const properties: Record<string, JsonSchema> = {};
-      const required: string[] = [];
-      for (const [key, child] of Object.entries(value)) {
-        properties[key] = jsonToSchema(child);
-        required.push(key);
-      }
-      return { type: "object", properties, required };
-    }
-    default:
-      return {};
-  }
-}
 
 const JsonSchemaTool = () => {
   const inputId = useId();
@@ -57,13 +19,13 @@ const JsonSchemaTool = () => {
   const generate = () => {
     try {
       const parsed = parseSafeJson(input);
-      const schema = { $schema: "https://json-schema.org/draft/2020-12/schema", ...jsonToSchema(parsed) };
+      const schema = { $schema: "https://json-schema.org/draft/2020-12/schema", ...inferSchema(parsed) };
       setOutput(JSON.stringify(schema, null, 2));
       setError("");
     } catch (caught) {
       setOutput("");
       setError(
-        `Invalid JSON: ${
+        caught instanceof ToolFailure ? caught.message : `Invalid JSON: ${
           caught instanceof Error ? caught.message : "the document could not be parsed"
         }. Check quotes, commas and brackets.`,
       );
@@ -93,6 +55,9 @@ const JsonSchemaTool = () => {
         )}
       </div>
       <Button onClick={generate}>Generate schema</Button>
+      <p className="text-xs text-muted-foreground">
+        Inferred from the supplied sample. Mixed arrays keep their item schema unconstrained.
+      </p>
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
           <label htmlFor={outputId} className="text-sm font-medium text-foreground">
