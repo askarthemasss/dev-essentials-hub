@@ -2,7 +2,7 @@
 
 <!-- What does this change and why? Link the issue it closes. -->
 
-Closes #
+<!-- Link the relevant issue if applicable. Do not invent issue numbers. -->
 
 ## Type of change
 
@@ -31,3 +31,14 @@ Closes #
 - [ ] `npm test` passes.
 - [ ] `npm run build` passes and generates SEO pages.
 - [ ] I updated documentation or screenshots where needed.
+
+- [ ] MCP changes were verified with `npm run typecheck:mcp` and `npm run test:mcp`; relevant E2E checks were run.
+- [ ] No secrets, personal data, external tool calls or manual production deployments are included.
+
+## Final merge gate (maintainer)
+
+- [ ] Small logical commits preserved; normal merge (not squash).
+- [ ] CI passed on the latest exact PR head.
+- [ ] Actual Codex review completed on that same head; actionable findings addressed and threads resolved.
+- [ ] Any subsequent commit was rechecked and re-reviewed; no stale approval was reused.
+- [ ] Post-merge main CI and any existing authorized automatic deployment will be checked separately.
