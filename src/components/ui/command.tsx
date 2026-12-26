@@ -22,20 +22,21 @@ const Command = React.forwardRef<
 Command.displayName = CommandPrimitive.displayName;
 
 type CommandDialogProps = DialogProps &
-  Pick<React.ComponentPropsWithoutRef<typeof DialogContent>, "onCloseAutoFocus">;
+  Pick<React.ComponentPropsWithoutRef<typeof DialogContent>, "onCloseAutoFocus"> &
+  Pick<React.ComponentPropsWithoutRef<typeof CommandPrimitive>, "shouldFilter" | "value" | "onValueChange">;
 
-const CommandDialog = ({ children, onCloseAutoFocus, ...props }: CommandDialogProps) => {
+const CommandDialog = ({ children, onCloseAutoFocus, shouldFilter, value, onValueChange, ...props }: CommandDialogProps) => {
   return (
     <Dialog {...props}>
       <DialogContent
         onCloseAutoFocus={onCloseAutoFocus}
-        className="top-[8dvh] w-[calc(100%-2rem)] max-w-lg translate-y-0 gap-0 overflow-hidden rounded-lg border-border bg-popover p-0 shadow-lg sm:top-1/2 sm:-translate-y-1/2"
+        className="top-[8dvh] w-[calc(100%-2rem)] max-w-2xl translate-y-0 gap-0 overflow-hidden rounded-lg border-border bg-popover p-0 shadow-lg sm:top-1/2 sm:-translate-y-1/2"
       >
-        <DialogTitle className="sr-only">Search developer tools</DialogTitle>
+        <DialogTitle className="sr-only">Quick Find</DialogTitle>
         <DialogDescription className="sr-only">
-          Type to filter the tool list, then press Enter to open the highlighted tool.
+          Search the toolbox, then press Enter to open the highlighted result.
         </DialogDescription>
-        <Command className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-group]]:px-2 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:min-h-11 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-2.5 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5">
+        <Command shouldFilter={shouldFilter} value={value} onValueChange={onValueChange} className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-group]]:px-2 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:min-h-11 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-2.5 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5">
           {children}
         </Command>
       </DialogContent>

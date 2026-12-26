@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { expectNoAccessibilityViolations, expectNamedControls, openTool } from "./helpers";
 
 const searchTools = (page: import("@playwright/test").Page) =>
-  page.getByRole("combobox", { name: "Search tools, resources, skills and security tools" });
+  page.getByRole("combobox", { name: "Search tools, MCP operations, resources, skills and security references" });
 
 test.describe("catalogue shell", () => {
   test("quick search is visible, labelled and returns focus on Escape", async ({ page }) => {
@@ -52,6 +52,50 @@ test.describe("catalogue shell", () => {
     await expect(popup).toHaveURL(/excalidraw\.com/);
     await popup.close();
     await expect(page.getByRole("dialog")).toBeHidden();
+  });
+
+  test("quick search groups relevant matches, supports related suggestions and opens MCP metadata", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+k");
+    const input = searchTools(page);
+    await input.fill("JSON formatter");
+    const first = page.getByRole("option").first();
+    await expect(first).toContainText("JSON Formatter");
+    const related = page.getByRole("group", { name: "Related suggestions" });
+    await expect(related.getByRole("option", { name: /Format JSON/ })).toBeVisible();
+    await input.fill("json");
+    await expect(page.getByRole("group", { name: "Local MCP operations" })).toBeVisible();
+    await input.fill("json_validate");
+    await expect(page.getByRole("option").first()).toContainText("Validate JSON");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/agents\?mode=callable&q=json_validate#catalog$/);
+    await expect(page.getByRole("searchbox", { name: "Search capabilities" })).toHaveValue("json_validate");
+  });
+
+  test("quick search arrows navigate to a related operation", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /Quick open/ }).click();
+    const input = searchTools(page);
+    await input.fill("json formatter");
+    await expect(page.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: /Quick open/ })).toBeFocused();
+  });
+
+  test("quick search clears stale matches and selects the newly ranked first result with Enter", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /Quick open/ }).click();
+    const input = searchTools(page);
+    await input.fill("json");
+    await page.keyboard.press("ArrowDown");
+    await input.fill("zzxqwerewq");
+    await expect(page.getByText("No matching items")).toBeVisible();
+    await expect(page.getByRole("option")).toHaveCount(0);
+    await input.fill("GUID");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/tool\/uuid-generator$/);
   });
 
   test("skip link reveals and moves focus to the catalogue", async ({ page }) => {
@@ -220,6 +264,19 @@ test.describe("mobile controls", () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test("quick search fits mobile and opens a result by touch", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /Quick open/ }).tap();
+    await searchTools(page).fill("json formatter");
+    const result = page.getByRole("option").first();
+    await expect(result).toContainText("JSON Formatter");
+    expect((await result.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    const dialog = page.getByRole("dialog");
+    expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await result.tap();
+    await expect(page).toHaveURL(/\/tool\/json-formatter$/);
   });
 
   test("header nav and quick open fit 360px without overflow", async ({ page }) => {
