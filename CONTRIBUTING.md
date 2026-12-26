@@ -102,6 +102,7 @@ npm run test:e2e
 - Include screenshots or a short recording for UI changes.
 - Make small, logically separate commits and push incrementally. Preserve individual commits with a normal merge; do not squash.
 - Wait for CI and actual Codex review of the latest PR head. Address actionable review findings, resolve threads with evidence, and repeat checks after any subsequent commit. A maintainer verifies the final head before merging and verifies main afterward.
+- Dependency audit findings are reported in CI. The initial audit is advisory-only while [the existing baseline](https://github.com/askarthemasss/devtoolbox/issues/51) is triaged; a green build is not proof of zero vulnerabilities. Do not force dependency upgrades.
 - Use synthetic fixtures; do not add keys, private data, paid provider calls or manual deployment to the verification workflow.
 
 Small, well-tested pull requests are reviewed fastest. Please avoid unrelated refactors in a bug-fix PR.

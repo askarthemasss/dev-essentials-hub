@@ -32,6 +32,33 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Dependency audit (advisory only)
+        # Existing advisory baseline is tracked in issue #51; do not misrepresent
+        # this report as a blocking security gate before remediation.
+        shell: bash
+        run: |
+          audit_exit=0
+          npm audit --omit=dev --audit-level=high --json > "$RUNNER_TEMP/aitoolbox-audit.json" || audit_exit=$?
+          AUDIT_EXIT="$audit_exit" node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          let report;
+          try {
+            report = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/aitoolbox-audit.json', 'utf8'));
+          } catch {
+            report = null;
+          }
+          const counts = report?.metadata?.vulnerabilities;
+          let summary;
+          if (!counts || report.error) {
+            summary = 'Audit unavailable; security status unknown.';
+            console.log('::warning::' + summary);
+          } else {
+            summary = `Affected package entries: critical=${counts.critical}, high=${counts.high}, moderate=${counts.moderate}, low=${counts.low}.`;
+            if (counts.critical || counts.high || process.env.AUDIT_EXIT !== '0') console.log('::warning::' + summary);
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### Production dependency audit (advisory only)\n' + summary + '\nExisting baseline: issue #51. A green CI run does not certify zero vulnerabilities.\n');
+          NODE
+
       - name: Lint
         run: npm run lint
 
