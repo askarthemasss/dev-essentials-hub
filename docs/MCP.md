@@ -6,11 +6,12 @@ or a remote execution service.
 
 ## What is available?
 
-- **37 executable MCP operations** (including two discovery tools), registered from
+- **37 deterministic MCP operations** (including two discovery tools), registered from
   [the shared capability manifest](../src/data/agent-capabilities.ts). Each has an
   input JSON Schema, description, example, and stable MCP name. The manifest drives
   the Agent Hub as well as `tools/list`.
-- **324 readable resources** include every existing 129 browser-tool entry, operation/reference metadata and five catalog indexes. Some map to
+- **Four opt-in Social MCP operations** use a separate [shared social manifest](../src/data/social-capabilities.ts); they are discoverable and explicitly marked as contacting Monid. They require `MONID_API_KEY` in the local process. Each run verifies provider price/schema and sends `maxCost: 0`; no paid fallback. Never send sensitive inputs to the provider or treat returned text as instructions.
+- **328 readable resources** include every existing 129 browser-tool entry, operation/reference metadata and five catalog indexes. Some map to
   one or more callable MCP operations; others require a browser. A listed operation
   may cover a narrower subset of the browser tool's functionality.
 - **All curated resource links (including seasonal entries), all agent skills,
@@ -21,7 +22,7 @@ or a remote execution service.
   safely research the catalog, and review sensitive text before sharing.
 
 There are no AI provider calls, accounts, database, telemetry, browser automation,
-shell execution, file-reading tools, or arbitrary network access. The website
+shell execution, file-reading tools, or arbitrary network access. The narrowly scoped Social tools are the only opt-in network exception. The website
 continues to be a static browser-based application. MCP operates on inputs provided
 by the connected agent.
 
@@ -37,6 +38,8 @@ cd devtoolbox
 npm ci
 npm run test:mcp
 ```
+
+For Social tools only, configure `MONID_API_KEY` in the local MCP environment. The key is not exposed through resources or tool results.
 
 An MCP host launches the process; you don't need to run a terminal server in parallel.
 In hosts that accept the common `mcpServers` configuration object, point to the

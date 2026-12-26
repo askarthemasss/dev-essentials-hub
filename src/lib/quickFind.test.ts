@@ -25,6 +25,10 @@ describe("Quick Find", () => {
     }
   });
 
+  it("separately labels opt-in social operations",()=>{
+    expect(results("social_search")[0]).toMatchObject({id:"mcp:social_search",kind:"Social data operations"});
+  });
+
   it("groups matches and offers real mapped related operations without duplicate entries", () => {
     const found = searchQuickFind("json formatter");
     expect(found.groups[0].entries[0].id).toBe("tool:json-formatter");

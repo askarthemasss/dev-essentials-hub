@@ -6,6 +6,7 @@ import AgentHub from "./pages/AgentHub";
 import Resources from "./pages/Resources";
 import Skills from "./pages/Skills";
 import Security from "./pages/Security";
+import Social from "./pages/Social";
 import Usage from "./pages/Usage";
 import ToolPage from "./pages/ToolPage";
 import NotFound from "./pages/NotFound";
@@ -32,6 +33,7 @@ const App = () => (
             <Route path="/resources" element={<Resources />} />
             <Route path="/skills" element={<Skills />} />
             <Route path="/security" element={<Security />} />
+            <Route path="/social" element={<Social />} />
             <Route path="/usage" element={<Usage />} />
             <Route path="/tool/:toolId" element={<ToolPage />} />
             <Route path="*" element={<NotFound />} />

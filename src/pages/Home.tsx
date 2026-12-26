@@ -133,7 +133,7 @@ const Home = () => {
               <Button asChild variant="outline" className="touch-target">
                 <Link to="/agents">Connect an AI agent <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
               </Button>
-              <span className="font-mono text-xs text-muted-foreground">{agentCapabilities.length} callable MCP operations</span>
+              <span className="font-mono text-xs text-muted-foreground">{agentCapabilities.length} deterministic MCP operations</span>
             </div>
 
             <Link
@@ -271,6 +271,24 @@ const Home = () => {
             </div>
             <Link to="/security" className={`${guideLinkClass} mt-4 shrink-0 sm:mt-0`}>
               Browse security
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+
+        <section aria-labelledby="social-heading" className="mt-4 rounded-lg border border-border bg-card p-5 sm:p-6">
+          <div className="sm:flex sm:items-center sm:justify-between sm:gap-6">
+            <div className="min-w-0">
+              <h2 id="social-heading" className="font-mono text-base font-bold text-foreground">
+                Social data for people and agents
+              </h2>
+              <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
+                Search Reddit, TikTok and YouTube, read comments and transcripts, and check
+                creator profiles using four opt-in tools, with 17 reference endpoints. Run locally or over MCP with your own free key.
+              </p>
+            </div>
+            <Link to="/social" className={`${guideLinkClass} mt-4 shrink-0 sm:mt-0`}>
+              Browse social
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>

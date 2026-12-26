@@ -77,13 +77,13 @@ const anatomy = [
 const privacyPoints = [
   {
     icon: ShieldCheck,
-    title: "Tool input stays in the browser",
-    body: "Browser input is processed with browser APIs. There is no hosted upload endpoint, account system or remote storage. The separate local MCP server processes tool arguments on your machine; your agent host may send model context to its provider. Markdown and Open Graph previews block external images by default; enabling them contacts the image host and can expose your IP address and image URL. Opening external links also contacts their hosts.",
+    title: "Deterministic tool input stays in the browser",
+    body: "Browser input is processed with browser APIs. There is no hosted upload endpoint, account system or remote storage. The separate local MCP server processes tool arguments on your machine; your agent host may send model context to its provider. Markdown and Open Graph previews block external images by default; enabling them contacts the image host and can expose your IP address and image URL. Opening external links also contacts their hosts. Opt-in Social searches run in a local process and send the selected query to Monid; the hosted Social page does not contact the provider.",
   },
   {
     icon: CloudOff,
     title: "No analytics or tracking",
-    body: "There are no analytics scripts, tracking pixels, advertising SDKs or third-party requests for tool data.",
+    body: "There are no analytics scripts, tracking pixels or advertising SDKs. Deterministic utilities do not send tool data to third parties.",
   },
   {
     icon: HardDrive,

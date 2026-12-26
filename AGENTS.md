@@ -9,7 +9,7 @@ AIToolbox is a local-first utility workspace for people and AI agents. The stati
 Non-negotiables:
 
 - Keep the MIT license and the existing README screenshots.
-- Do not add a hosted execution backend, API key, analytics, tracking or remote storage. Local MCP is explicitly supported; do not add arbitrary code execution, external network access or automatic third-party actions. Keep web and server capability claims tied to the shared manifest.
+- Do not add a hosted execution backend, embedded API key, analytics, tracking or remote storage. Local MCP is explicitly supported; do not add arbitrary code execution, arbitrary network access or automatic third-party actions. Social tools are the explicit opt-in exception: only approved Monid free endpoints, a local process environment key, live schema/price checks and maxCost 0. The public /social page is a catalogue/request builder; its local runner is loopback-only, never hosted. Keep web and server capability claims tied to the shared manifest.
 - Do not add Lovable artifacts, generated landing-page copy or unrelated branding.
 - Keep the current major versions: React 18, TypeScript 5, Tailwind CSS 3, Vite 8, React Router 7.
 - Do not redesign the product as part of a bug fix. Visual changes need an explicit request and a UI review.

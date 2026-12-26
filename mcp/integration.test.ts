@@ -9,13 +9,15 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { agentCapabilities } from "../src/data/agent-capabilities.ts";
 import { catalogResources } from "./catalog.ts";
 import { createMcpHttpServer } from "./http.ts";
+import { SOCIAL_EXECUTION_BUDGET_MS } from "../src/lib/social.ts";
 
 const makeClient = () => new Client({name:"aitoolbox-integration",version:"1.0.0"});
 async function verifyClient(client: Client) {
   assert.equal(client.getServerVersion()?.name,"aitoolbox");
   const listed = await client.listTools();
-  assert.deepEqual(new Set(listed.tools.map((tool) => tool.name)),new Set(agentCapabilities.map((tool) => tool.name)));
-  assert.ok(listed.tools.every((tool) => tool.annotations?.readOnlyHint && tool.annotations.openWorldHint === false));
+  assert.deepEqual(new Set(listed.tools.map((tool) => tool.name)),new Set([...agentCapabilities.map((tool) => tool.name),"social_search","social_comments","social_transcript","creator_profile"]));
+  assert.ok(listed.tools.every((tool) => tool.annotations?.readOnlyHint));
+  assert.ok(listed.tools.filter((tool) => !tool.name.startsWith("social_") && tool.name !== "creator_profile").every((tool) => tool.annotations?.openWorldHint === false));
   const result = await client.callTool({name:"json_format",arguments:{text:'{"value":1}',indent:0}});
   assert.deepEqual(result.structuredContent,{ok:true,data:{text:'{"value":1}'}});
   assert.ok(!result.isError);
@@ -101,4 +103,9 @@ test("real SDK client initializes and uses tools, resources and prompts over loo
     server.closeAllConnections();
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
+});
+
+ test("local HTTP timeout permits the complete bounded Social execution budget", () => {
+  const server=createMcpHttpServer();
+  assert.ok(server.timeout > SOCIAL_EXECUTION_BUDGET_MS);
 });

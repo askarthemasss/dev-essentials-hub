@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { pathToFileURL } from "node:url";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createMcpServer } from "./server.ts";
+import { SOCIAL_EXECUTION_BUDGET_MS } from "../src/lib/social.ts";
 
 const HOST = "127.0.0.1";
 const DEFAULT_PORT = 8765;
@@ -113,7 +114,8 @@ export function createMcpHttpServer() {
   );
   server.maxConnections = 32;
   server.maxRequestsPerSocket = 100;
-  server.setTimeout(15_000, (socket) => socket.destroy());
+  // Allow the bounded local Social queue and provider request to return a structured result.
+  server.setTimeout(SOCIAL_EXECUTION_BUDGET_MS + 15_000, (socket) => socket.destroy());
   return server;
 }
 

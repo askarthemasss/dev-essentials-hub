@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { agentCapabilities, MAX_TOOL_TEXT_LENGTH } from "../src/data/agent-capabilities.ts";
+import { socialToolDefinitions } from "../src/data/social-capabilities.ts";
 import { tools } from "../src/data/tools.ts";
 import { resources } from "../src/data/resources.ts";
 import { skills } from "../src/data/skills.ts";
@@ -27,7 +28,7 @@ test("every advertised operation has a working example, unique name, and schema"
 test("all built-in and curated catalog entries are accessible with exact local URIs", () => {
   assert.equal(new Set(catalogResources.map((item) => item.uri)).size,catalogResources.length);
   for (const [kind, count] of [
-    ["tools",tools.length],["agent-tools",agentCapabilities.length],["resources",resources.length],
+    ["tools",tools.length],["agent-tools",agentCapabilities.length + socialToolDefinitions.length],["resources",resources.length],
     ["skills",skills.length],["security",securityTools.length + 1],
   ]) assert.equal(catalogSummaries.filter((item) => item.kind === kind).length,count);
   for (const resource of catalogResources) assert.notEqual(readCatalog(resource.uri),undefined,resource.uri);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { agentCapabilities, isMcpExecutable } from "@/data/agent-capabilities";
+import { socialToolDefinitions } from "@/data/social-capabilities";
 import { tools } from "@/data/tools";
 import { resources } from "@/data/resources";
 import { skills } from "@/data/skills";
@@ -9,8 +10,8 @@ import { agentCatalog, parseCatalogMode, searchAgentCatalog } from "./agentCatal
 describe("Agent Hub capability catalog", () => {
   it("only advertises executable operations registered in the shared manifest", () => {
     const callable = agentCatalog.filter((entry) => entry.mode === "callable");
-    expect(callable.length).toBe(agentCapabilities.length);
-    expect(callable.map((entry) => entry.capability.name)).toEqual(agentCapabilities.map((entry) => entry.name));
+    expect(callable.length).toBe(agentCapabilities.length + socialToolDefinitions.length);
+    expect(callable.map((entry) => entry.capability.name)).toEqual([...agentCapabilities, ...socialToolDefinitions].map((entry) => entry.name));
     expect(callable.every((entry) => Object.keys(entry.capability.inputSchema.properties).length > 0)).toBe(true);
   });
   it("preserves every existing browser tool and precisely labels non-executable ones", () => {
