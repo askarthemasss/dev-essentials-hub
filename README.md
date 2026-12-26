@@ -73,7 +73,7 @@ Real browser screenshots of the Agent Hub and browser workbench (catalog counts 
 | Editors & data | `marked`, `turndown`, `yaml`, `papaparse`, `sql-formatter`, `dompurify`, `qrcode` |
 | Testing | [Vitest 5](https://vitest.dev) + Testing Library (jsdom) + [Playwright](https://playwright.dev) browser E2E with axe accessibility checks |
 | Quality | ESLint 9 + TypeScript strict mode |
-| CI/CD | GitHub Actions + Cloudflare Pages (Vercel alias) |
+| CI/CD | GitHub Actions + Cloudflare Pages (primary; temporary redirects for legacy Vercel hosts) |
 | Fonts | Inter + JetBrains Mono |
 
 The public web app is static: React, local storage and browser APIs. The optional MCP runtime is a separate local process; there is no hosted database or public execution endpoint.
@@ -384,7 +384,13 @@ npm run build
 
 `VITE_SITE_URL` drives canonical links, Open Graph URLs, the sitemap and robots.txt. When unset, the build falls back to `https://devtoolbox-hub.pages.dev`, so canonical URLs stay on the primary domain even on the Vercel alias deployment. On hosts that do not rewrite unknown paths, configure a fallback to `index.html` so client-side routes resolve.
 
-The production site is deployed from `main` to Cloudflare Pages at [devtoolbox-hub.pages.dev](https://devtoolbox-hub.pages.dev); the Vercel deployment remains as an alias.
+The production site is deployed from `main` to Cloudflare Pages at [devtoolbox-hub.pages.dev](https://devtoolbox-hub.pages.dev). Cloudflare's Git integration builds and publishes the static app, not the local MCP process. The legacy Vercel hosts `devtoolbox-hub.vercel.app` and `dev-essentials-hub.vercel.app` have host-specific temporary (307) redirects configured in [vercel.json](vercel.json) to the primary Cloudflare origin. Vercel's free deployment quota currently blocks activation; these redirects are pending a successful eligible deployment and live path/query checks. Until then the previous deployment may still be served. Other preview hosts are not redirected. No paid bulk redirect service is required.
+
+### Configured GitHub Actions
+
+- [CI (`.github/workflows/ci.yml`)](.github/workflows/ci.yml): runs on pull requests and pushes to `main`; the `verify` job uses the pinned Node version, `npm ci`, a blocking production high/critical dependency audit, ESLint, design contract, app/MCP/E2E typechecks, MCP SDK integration and Vitest tests, static SEO build, and Chromium Playwright end-to-end tests. Failed runs upload the Playwright report for seven days.
+- Superseded PR runs cancel automatically; each merged main revision can finish. Action permissions are read-only. [Dependabot](.github/dependabot.yml) proposes bounded weekly dependency updates; routine major upgrades are ignored, not security fixes. Review actual [Actions results](https://github.com/askarthemasss/devtoolbox/actions) and the exact latest Codex PR review before merging.
+- Cloudflare Pages deployment is handled by the hosting integration, not a GitHub Actions deploy job. Public hosting never exposes an MCP endpoint.
 
 ## Contributing
 
