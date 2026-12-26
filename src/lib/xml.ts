@@ -169,6 +169,7 @@ export function formatXml(source: string): string {
       const name = tagName(token);
       if (!name) return source;
       if (parent) parent.hasElement = true;
+      if (stack.length >= 256) return source; // Bound indentation growth for deeply nested documents.
       stack.push({ start: i, end: i, name, hasElement: false, preserve: preservesSpace(token) });
     } else if (token.type === "self") {
       if (parent) parent.hasElement = true;
