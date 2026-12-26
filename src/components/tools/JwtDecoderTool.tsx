@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
-import { decodeJwt } from "@/lib/jwt";
+import { decodeJwt, inspectJwtExpiry } from "@/lib/jwt";
 
 const JwtDecoderTool = () => {
   const [input, setInput] = useState("");
@@ -14,15 +14,10 @@ const JwtDecoderTool = () => {
     }
   }, [input]);
 
-  const expiry = useMemo(() => {
-    const exp = result?.token?.payload.exp;
-    if (typeof exp !== "number") return null;
-    const expiresAt = new Date(exp * 1000);
-    return {
-      date: expiresAt.toUTCString(),
-      expired: expiresAt.getTime() <= Date.now(),
-    };
-  }, [result]);
+  const expiry = useMemo(
+    () => result?.token ? inspectJwtExpiry(result.token.payload) : null,
+    [result],
+  );
 
   return (
     <div className="space-y-4">
@@ -43,15 +38,19 @@ const JwtDecoderTool = () => {
             </p>
           ) : result.token ? (
             <>
-              {expiry && (
+              {expiry?.state === "invalid" ? (
+                <p role="alert" className="rounded border border-danger/40 bg-danger/10 p-3 font-mono text-xs text-danger">
+                  Invalid expiration claim: expected a numeric date within the supported date range. Expiration status is unknown.
+                </p>
+              ) : expiry && (
                 <div
                   className={`rounded border p-3 font-mono text-xs ${
-                    expiry.expired
+                    expiry.state === "expired"
                       ? "border-danger/40 bg-danger/10 text-danger"
                       : "border-success/40 bg-success/10 text-success"
                   }`}
                 >
-                  {expiry.expired ? "Expired" : "Expires"}: {expiry.date}
+                  {expiry.state === "expired" ? "Expired" : "Expires"}: {expiry.date}
                 </div>
               )}
               <div>

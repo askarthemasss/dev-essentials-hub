@@ -32,7 +32,11 @@ export function base64UrlDecodeText(part: string): string {
   const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
   const binary = atob(padded);
   const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new Error("Invalid UTF-8 encoding");
+  }
 }
 
 export interface DecodedJwt {
@@ -57,6 +61,25 @@ export function decodeJwt(token: string): DecodedJwt {
   if (typeof header.alg !== "string") throw new Error('Token header is missing a string "alg" field');
 
   return { header, payload, signature: parts[2] };
+}
+
+export type JwtExpiry =
+  | { state: "invalid" }
+  | { state: "expired" | "future"; date: string };
+
+/** A JWT NumericDate is seconds since the Unix epoch (fractional seconds
+ * are valid). An invalid claim must not imply a non-expired token. */
+export function inspectJwtExpiry(
+  payload: Record<string, unknown>,
+  now = Date.now(),
+): JwtExpiry | null {
+  if (!Object.prototype.hasOwnProperty.call(payload, "exp")) return null;
+  const exp = payload.exp;
+  if (typeof exp !== "number" || !Number.isFinite(exp)) return { state: "invalid" };
+  const milliseconds = exp * 1000;
+  const expiresAt = new Date(milliseconds);
+  if (!Number.isFinite(expiresAt.getTime())) return { state: "invalid" };
+  return { state: milliseconds <= now ? "expired" : "future", date: expiresAt.toUTCString() };
 }
 
 /**

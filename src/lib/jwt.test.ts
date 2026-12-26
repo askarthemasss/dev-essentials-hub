@@ -2,8 +2,10 @@ import { createHmac, webcrypto } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   base64UrlDecodeText,
+  base64UrlEncodeBytes,
   base64UrlEncodeText,
   decodeJwt,
+  inspectJwtExpiry,
   signJwt,
 } from "./jwt";
 
@@ -33,6 +35,33 @@ describe("JWT helpers", () => {
   it("rejects malformed tokens", () => {
     expect(() => decodeJwt("not-a-token")).toThrow("three dot-separated parts");
     expect(() => decodeJwt("a.b.c")).toThrow("Could not decode token");
+  });
+
+  it("rejects invalid UTF-8 rather than replacing malformed bytes", () => {
+    expect(() => base64UrlDecodeText(base64UrlEncodeBytes(Uint8Array.of(0xc3)))).toThrow("Invalid UTF-8");
+    const invalidHeader = Buffer.concat([Buffer.from('{"alg":"HS256","name":"'), Buffer.from([0xc3]), Buffer.from('"}')]).toString("base64url");
+    const invalidPayload = Buffer.concat([Buffer.from('{"name":"'), Buffer.from([0xc3]), Buffer.from('"}')]).toString("base64url");
+    const header = base64UrlEncodeText('{"alg":"HS256"}');
+    const payload = base64UrlEncodeText('{"name":"世界 �"}');
+    expect(() => decodeJwt(`${invalidHeader}.${payload}.`)).toThrow("Invalid UTF-8");
+    expect(() => decodeJwt(`${header}.${invalidPayload}.`)).toThrow("Invalid UTF-8");
+    expect(decodeJwt(`${header}.${payload}.`).payload).toEqual({ name: "世界 �" });
+  });
+
+  it("reports expiration only for finite numeric dates representable in JavaScript", () => {
+    expect(inspectJwtExpiry({})).toBeNull();
+    for (const exp of [null, "123", {}, Infinity, NaN, Number.MAX_SAFE_INTEGER, -Number.MAX_SAFE_INTEGER]) {
+      expect(inspectJwtExpiry({ exp })).toEqual({ state: "invalid" });
+    }
+    expect(inspectJwtExpiry({ exp: 0 }, 0)).toEqual({
+      state: "expired", date: "Thu, 01 Jan 1970 00:00:00 GMT",
+    });
+    expect(inspectJwtExpiry({ exp: 1.5 }, 1000)).toEqual({
+      state: "future", date: "Thu, 01 Jan 1970 00:00:01 GMT",
+    });
+    expect(inspectJwtExpiry({ exp: -1 }, 0)?.state).toBe("expired");
+    expect(inspectJwtExpiry({ exp: 8_640_000_000_000 }, 0)?.state).toBe("future");
+    expect(inspectJwtExpiry({ exp: 8_640_000_000_001 }, 0)).toEqual({ state: "invalid" });
   });
 
   it("signs HS256 tokens with a real HMAC", async () => {
