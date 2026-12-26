@@ -187,3 +187,8 @@ test("chunk count preflight accepts the exact 200-chunk boundary", () => {
   assert.equal((success("chunk_text",{...args,text:""}) as {chunks:unknown[]}).chunks.length,0);
   assert.equal((success("chunk_text",{...args,text:"🌍".repeat(250)}) as {chunks:unknown[]}).chunks.length,1);
 });
+
+test("spreadsheet escaping does not change genuine numeric negative values", () => {
+  const result = success("json_to_csv",{text:'[{"numeric":-42,"text":"-42","flag":true}]'}) as {text:string};
+  assert.equal(result.text,'"numeric","text","flag"\r\n"-42","\'-42","true"');
+});

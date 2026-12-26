@@ -70,10 +70,10 @@ function jsonToCsv(text: string) {
   const rows = data.map((row) => columns.map((column) => {
     const item = has(row, column) ? row[column] : null;
     if (item !== null && typeof item === "object") return fail("CSV cells must be scalar JSON values.");
-    return item === null ? "" : String(item);
+    return item === null ? "" : item as string | number | boolean;
   }));
   // Quote fields and escape spreadsheet formulas defensively. Announce this
-  // difference from raw browser conversion so callers know data changed.
+  // behavior so callers know text fields may change; numeric values are not formulas.
   return { columns, text: Papa.unparse({ fields: columns, data: rows }, { newline: "\r\n", quotes: true, escapeFormulae: true }),
     note: "CSV fields that could be interpreted as spreadsheet formulas are prefixed with an apostrophe." };
 }

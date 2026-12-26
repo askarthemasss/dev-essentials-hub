@@ -27,10 +27,10 @@ test("CSV export escapes formula-like headers and values by default and offers e
   await openTool(page, "json-csv");
   const input = page.getByLabel("JSON", {exact:true});
   const output = page.getByLabel("CSV", {exact:true});
-  await input.fill('[{"=1+1":"=2+2","name":"Ada","count":42}]');
-  await expect(output).toHaveValue(/'=1\+1.*name,count\r?\n.*'=2\+2.*Ada,42/);
+  await input.fill('[{"=1+1":"=2+2","name":"Ada","count":-42}]');
+  await expect(output).toHaveValue(/'=1\+1.*name,count\r?\n.*'=2\+2.*Ada,-42/);
   await page.getByRole("checkbox", {name:"Spreadsheet-safe export"}).uncheck();
-  await expect(output).toHaveValue("=1+1,name,count\n=2+2,Ada,42");
+  await expect(output).toHaveValue("=1+1,name,count\n=2+2,Ada,-42");
   await expect(page.getByText(/spreadsheet applications may run formula-like cells/)).toBeVisible();
   await page.getByRole("checkbox", {name:"Spreadsheet-safe export"}).check();
   await expect(output).toHaveValue(/'=1\+1/);

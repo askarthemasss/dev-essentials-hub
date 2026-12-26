@@ -15,7 +15,7 @@ const BinaryTextTool = () => {
     try {
       output = mode === "toBin" ? encodeBinary(input) : decodeBinary(input);
     } catch {
-      error = "Binary input must be 8-bit groups, for example 01001000 01101001.";
+      error = "Binary input must be 8-bit groups, for example 01001000 01101001. Encoded bytes must represent valid UTF-8 text.";
     }
   }
 

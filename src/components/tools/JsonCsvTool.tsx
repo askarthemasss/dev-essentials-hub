@@ -34,7 +34,7 @@ const JsonCsvTool = () => {
           return { output: "", error: "CSV supports scalar cell values only. Flatten nested objects and arrays before converting." };
         }
         const data = parsed.map((row) => columns.map((key) =>
-          Object.prototype.hasOwnProperty.call(row, key) && row[key] != null ? String(row[key]) : ""));
+          Object.prototype.hasOwnProperty.call(row, key) && row[key] != null ? row[key] as string | number | boolean : ""));
         return { output: Papa.unparse({ fields: columns, data }, { quotes: (value) => value === "", escapeFormulae: safeExport }), error: "" };
       }
 
@@ -80,10 +80,10 @@ const JsonCsvTool = () => {
     {mode === "toCsv" && (
       <div className="space-y-1">
         <label htmlFor={safeExportId} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-foreground">
-          <Checkbox id={safeExportId} checked={safeExport} onCheckedChange={(checked) => setSafeExport(checked === true)} />
+          <Checkbox id={safeExportId} name="spreadsheetSafe" aria-describedby={safeExportId + "-hint"} checked={safeExport} onCheckedChange={(checked) => setSafeExport(checked === true)} />
           Spreadsheet-safe export
         </label>
-        <p className="text-xs text-muted-foreground" aria-live="polite">{safeExport
+        <p id={safeExportId + "-hint"} className="text-xs text-muted-foreground" aria-live="polite">{safeExport
           ? "Formula-like headers and cells are prefixed with an apostrophe. This changes those strings on round-trip."
           : "Raw CSV preserves text exactly but spreadsheet applications may run formula-like cells. Only use raw mode for trusted data."}</p>
       </div>
