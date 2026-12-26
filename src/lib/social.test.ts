@@ -123,6 +123,11 @@ describe("social provider layer", () => {
     expect(init.headers).toMatchObject({ Authorization: "Bearer fixture" });
     expect(init.redirect).toBe("error");
   });
+  it("accepts empty unused inspected parameter locations", () => {
+    expect(buildCompositeInput(req, {...meta.input, pathParams:{}, queryParams:{type:"object"}})).toEqual({body:{query:"angular",limit:10}});
+    expect(buildCompositeInput(req, {...meta.input, pathParams:{required:["id"]}})).toBeUndefined();
+    expect(buildCompositeInput(req, {...meta.input, queryParams:{type:"string"}})).toBeUndefined();
+  });
   it("places known identifier aliases in inspected query/path locations and refuses incompatible fields", () => {
     const request = {
       tool: "social_comments",

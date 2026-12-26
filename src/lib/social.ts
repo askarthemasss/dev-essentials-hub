@@ -319,8 +319,18 @@ export function buildCompositeInput(
   for (const location of LOCATIONS) {
     const group = input[location];
     if (group === undefined) continue;
+    if (!isObject(group) || (group.type !== undefined && group.type !== "object"))
+      return undefined;
+    // Inspect can emit empty schemas for unused body/query/path locations.
+    // Only skip genuinely empty object schemas, not unknown constraints.
+    if (group.properties === undefined) {
+      const empty = Object.keys(group).every(key =>
+        ["type", "title", "description", "additionalProperties", "required"].includes(key)) &&
+        (group.required === undefined || Array.isArray(group.required) && group.required.length === 0);
+      if (empty) continue;
+      return undefined;
+    }
     if (
-      !isObject(group) ||
       !isObject(group.properties) ||
       (group.required !== undefined &&
         (!Array.isArray(group.required) ||
