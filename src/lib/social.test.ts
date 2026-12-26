@@ -326,6 +326,20 @@ describe("social provider layer", () => {
     });
     expect(await pending).toMatchObject({ ok: false });
   });
+  it("refuses expired queued work before consuming provider allowance", async () => {
+    let now=0;
+    let finish:(value:Awaited<ReturnType<SocialProvider["run"]>>)=>void=()=>{};
+    const run=vi.fn<SocialProvider["run"]>(()=>new Promise(resolve=>{finish=resolve;}));
+    const client=new SocialClient(fakeProvider(run),600000,()=>now);
+    const first=client.run(req,"fixture");
+    await Promise.resolve();
+    const later=client.run({...req,query:"different"},"fixture");
+    now=6000;
+    finish({ok:true,tool:req.tool,platform:req.platform,endpoint,cached:false,data:{}});
+    expect(await first).toMatchObject({ok:true});
+    expect(await later).toMatchObject({ok:false,error:{code:"BUSY"}});
+    expect(run).toHaveBeenCalledTimes(1);
+  });
   it("honors the actual oldest rolling-hour attempt, including failed attempts", async () => {
     let now = Date.parse("2026-12-26T12:05:00Z");
     const client = new SocialClient(fakeProvider(), 600000, () => now);

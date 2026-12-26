@@ -70,6 +70,9 @@ const MAX_RESPONSE_BYTES = 256 * 1024;
 const MAX_CACHE_ENTRIES = 32;
 const MAX_QUEUE = 8;
 const TIMEOUT_MS = 30_000;
+const MAX_QUEUE_WAIT_MS = 5_000;
+/** Upper bound before a queued request finishes or is refused; used by local transports. */
+export const SOCIAL_EXECUTION_BUDGET_MS = TIMEOUT_MS + MAX_QUEUE_WAIT_MS;
 export const SOCIAL_ENDPOINTS: Record<
   SocialToolName,
   Partial<Record<SocialPlatform, string>>
@@ -703,6 +706,7 @@ export class SocialClient {
         socialError("BUSY", "Social request queue is full. Retry later."),
       );
     this.queued++;
+    const queuedAt = this.now();
     const task = this.queue
       .then(async (): Promise<SocialResponse> => {
         if (scope !== this.scope)
@@ -713,6 +717,8 @@ export class SocialClient {
         this.prune(scope);
         const cached = scope.cache.get(key);
         if (cached) return { ...cached.result, cached: true };
+        if (this.now() - queuedAt > MAX_QUEUE_WAIT_MS)
+          return socialError("BUSY", "Social request waited too long in the queue; no provider call was submitted.", "Try again when the current request completes.");
         const now = new Date(this.now());
         if (
           scope.cooldown?.error.resetAt &&

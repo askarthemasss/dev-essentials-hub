@@ -9,6 +9,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { agentCapabilities } from "../src/data/agent-capabilities.ts";
 import { catalogResources } from "./catalog.ts";
 import { createMcpHttpServer } from "./http.ts";
+import { SOCIAL_EXECUTION_BUDGET_MS } from "../src/lib/social.ts";
 
 const makeClient = () => new Client({name:"aitoolbox-integration",version:"1.0.0"});
 async function verifyClient(client: Client) {
@@ -102,4 +103,9 @@ test("real SDK client initializes and uses tools, resources and prompts over loo
     server.closeAllConnections();
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
+});
+
+ test("local HTTP timeout permits the complete bounded Social execution budget", () => {
+  const server=createMcpHttpServer();
+  assert.ok(server.timeout > SOCIAL_EXECUTION_BUDGET_MS);
 });
