@@ -1,5 +1,19 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { openTool } from "./helpers";
+
+// Set only large test fixtures through the native textarea input event. This
+// exercises React's input handler and diff rendering while avoiding Playwright's
+// massive-text insertion overhead; small inputs and checkbox use real UI actions.
+async function setLargeTextareaFixture(locator: Locator, text: string) {
+  await locator.evaluate((element, value) => {
+    const textarea = element as HTMLTextAreaElement;
+    const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
+    if (!setValue) throw new Error("Textarea value setter missing");
+    setValue.call(textarea, value);
+    textarea.dispatchEvent(new Event("input", { bubbles: true }));
+  }, text);
+  await expect(locator).toHaveValue(text);
+}
 
 test("JSON formatter rejects duplicate decoded object keys with no partial output", async ({ page }) => {
   await openTool(page, "json-formatter");
@@ -27,14 +41,14 @@ test("text diff handles large small-edit files and explains excessive work witho
   const original = page.getByLabel("Original text");
   const modified = page.getByLabel("Modified text");
   const lines = Array.from({ length: 3500 }, (_, i) => `line ${i}`);
-  await original.fill(lines.join("\n"));
+  await setLargeTextareaFixture(original, lines.join("\n"));
   lines[1749] = "changed line";
-  await modified.fill(lines.join("\n"));
+  await setLargeTextareaFixture(modified, lines.join("\n"));
   await expect(page.getByRole("status")).toContainText("of 3501 lines");
   await page.getByRole("checkbox", { name: "Show changes only" }).check();
   const result = page.getByRole("region", { name: "Comparison results" });
   await expect(result.getByText("+ changed line", { exact: true })).toBeVisible();
-  await modified.fill(Array.from({ length: 3500 }, (_, i) => `different ${i}`).join("\n"));
+  await setLargeTextareaFixture(modified, Array.from({ length: 3500 }, (_, i) => `different ${i}`).join("\n"));
   await expect(page.getByRole("alert")).toContainText("too many differing lines");
   await expect(result).toHaveCount(0);
   // The user can recover immediately by replacing the comparison.
